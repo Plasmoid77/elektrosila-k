@@ -1,0 +1,68 @@
+{
+  "case": "Book ADFR160kW1000rpm",
+  "source": "printed p.126/PDF127",
+  "values": [
+    {
+      "id": "height",
+      "value": 315,
+      "unit": "mm"
+    },
+    {
+      "id": "dn1",
+      "value": 590,
+      "unit": "mm"
+    },
+    {
+      "id": "d1",
+      "value": 424,
+      "unit": "mm",
+      "approval": "user retains424; selection rule unresolved"
+    },
+    {
+      "id": "kn",
+      "value": 0.98,
+      "unit": "1"
+    },
+    {
+      "id": "eta_preliminary",
+      "value": 0.93,
+      "unit": "1"
+    },
+    {
+      "id": "cos_phi_preliminary",
+      "value": 0.88,
+      "unit": "1"
+    },
+    {
+      "id": "calculation_power",
+      "value": 191600,
+      "unit": "VA"
+    },
+    {
+      "id": "a1_preliminary",
+      "value": 503,
+      "unit": "A/cm"
+    },
+    {
+      "id": "b_delta_preliminary",
+      "value": 0.875,
+      "unit": "T"
+    },
+    {
+      "id": "winding_factor_preliminary",
+      "value": 0.93,
+      "unit": "1"
+    },
+    {
+      "id": "l1_effective",
+      "value": 226.6,
+      "unit": "mm"
+    },
+    {
+      "id": "l1",
+      "value": 225,
+      "unit": "mm"
+    }
+  ],
+  "comparison_policy": "Show raw differences; numerical per-quantity acceptance tolerances not yet agreed"
+}

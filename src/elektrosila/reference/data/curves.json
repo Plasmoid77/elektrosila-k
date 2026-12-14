@@ -1,0 +1,3523 @@
+{
+  "9-1_p2": {
+    "id": "9-1_p2",
+    "quantity": "k_n = E1/U1",
+    "unit": "1",
+    "branch": "2p=2",
+    "domain": [
+      0.10246191204243471,
+      974.1826206511604
+    ],
+    "approval": "PROVISIONAL_SCAN_DIGITIZATION",
+    "printed_page": 117,
+    "pdf_page": 118,
+    "function": "smooth_monotone_logarithmic",
+    "smooth_model": {
+      "kind": "logarithmic",
+      "parameters": [
+        0.009920070472254279,
+        1.9101428812500658,
+        2.2962698701001574
+      ],
+      "n_parameters": 3,
+      "rmse": 0.009274140030998843,
+      "max_res": 0.029031463002858082,
+      "x_transform": "log10(x)",
+      "t0": -0.98943754401179,
+      "tspan": 3.9780779215339037,
+      "offset": 0.9630922693266833,
+      "scale": 0.027930174563590926,
+      "direction": 1
+    }
+  },
+  "9-1_p4": {
+    "id": "9-1_p4",
+    "quantity": "k_n = E1/U1",
+    "unit": "1",
+    "branch": "2p=4",
+    "domain": [
+      0.10246191204243471,
+      974.1826206511604
+    ],
+    "approval": "PROVISIONAL_SCAN_DIGITIZATION",
+    "printed_page": 117,
+    "pdf_page": 118,
+    "function": "smooth_monotone_cubic",
+    "smooth_model": {
+      "kind": "cubic",
+      "parameters": [
+        0.014301191156477749,
+        0.9554746681450844,
+        1.7107340797246409,
+        0.2996219878609478
+      ],
+      "n_parameters": 4,
+      "rmse": 0.005641365438217054,
+      "max_res": 0.02005429354289323,
+      "x_transform": "log10(x)",
+      "t0": -0.98943754401179,
+      "tspan": 3.9780779215339037,
+      "offset": 0.94713216957606,
+      "scale": 0.043640897755610863,
+      "direction": 1
+    }
+  },
+  "9-1_p6": {
+    "id": "9-1_p6",
+    "quantity": "k_n = E1/U1",
+    "unit": "1",
+    "branch": "2p=6",
+    "domain": [
+      0.10246191204243471,
+      974.1826206511604
+    ],
+    "approval": "PROVISIONAL_SCAN_DIGITIZATION",
+    "printed_page": 117,
+    "pdf_page": 118,
+    "function": "smooth_monotone_quadratic",
+    "smooth_model": {
+      "kind": "quadratic",
+      "parameters": [
+        -0.011285379900864896,
+        1.6682729486014483,
+        0.36460748237496465
+      ],
+      "n_parameters": 3,
+      "rmse": 0.006715355516526061,
+      "max_res": 0.014856026681897064,
+      "x_transform": "log10(x)",
+      "t0": -0.98943754401179,
+      "tspan": 3.9780779215339037,
+      "offset": 0.9182044887780549,
+      "scale": 0.07032418952618447,
+      "direction": 1
+    }
+  },
+  "9-1_p8": {
+    "id": "9-1_p8",
+    "quantity": "k_n = E1/U1",
+    "unit": "1",
+    "branch": "2p=8",
+    "domain": [
+      0.3428564734047384,
+      974.1826206511604
+    ],
+    "approval": "PROVISIONAL_SCAN_DIGITIZATION",
+    "printed_page": 117,
+    "pdf_page": 118,
+    "function": "smooth_monotone_cubic",
+    "smooth_model": {
+      "kind": "cubic",
+      "parameters": [
+        -0.0010883071697205123,
+        1.4801725663093226,
+        1.5069679651417662,
+        0.013139335949045271
+      ],
+      "n_parameters": 4,
+      "rmse": 0.0029295061522051327,
+      "max_res": 0.014484715283688221,
+      "x_transform": "log10(x)",
+      "t0": -0.46488764629364365,
+      "tspan": 3.4535280238157573,
+      "offset": 0.900498753117207,
+      "scale": 0.0785536159600998,
+      "direction": 1
+    }
+  },
+  "9-1_p10": {
+    "id": "9-1_p10",
+    "quantity": "k_n = E1/U1",
+    "unit": "1",
+    "branch": "2p=10",
+    "domain": [
+      14.422306295008411,
+      974.1826206511604
+    ],
+    "approval": "PROVISIONAL_SCAN_DIGITIZATION",
+    "printed_page": 117,
+    "pdf_page": 118,
+    "function": "smooth_monotone_quadratic",
+    "smooth_model": {
+      "kind": "quadratic",
+      "parameters": [
+        0.007287121461321953,
+        1.5237400978879363,
+        0.4797764044106426
+      ],
+      "n_parameters": 3,
+      "rmse": 0.011709220759666144,
+      "max_res": 0.0693297327710024,
+      "x_transform": "log10(x)",
+      "t0": 1.1590347146904052,
+      "tspan": 1.8296056628317086,
+      "offset": 0.9374064837905237,
+      "scale": 0.034289276807979996,
+      "direction": 1
+    }
+  },
+  "9-1_p12": {
+    "id": "9-1_p12",
+    "quantity": "k_n = E1/U1",
+    "unit": "1",
+    "branch": "2p=12",
+    "domain": [
+      16.4373887722331,
+      974.1826206511604
+    ],
+    "approval": "PROVISIONAL_SCAN_DIGITIZATION",
+    "printed_page": 117,
+    "pdf_page": 118,
+    "function": "smooth_monotone_quadratic",
+    "smooth_model": {
+      "kind": "quadratic",
+      "parameters": [
+        -0.0014492785831912028,
+        1.4572078837101199,
+        0.569191213196138
+      ],
+      "n_parameters": 3,
+      "rmse": 0.0068296982820589,
+      "max_res": 0.02903450736676616,
+      "x_transform": "log10(x)",
+      "t0": 1.2158328270798355,
+      "tspan": 1.772807550442278,
+      "offset": 0.929925187032419,
+      "scale": 0.03665835411471319,
+      "direction": 1
+    }
+  },
+  "9-2a_p2": {
+    "id": "9-2a_p2",
+    "quantity": "eta_baseline",
+    "unit": "1",
+    "branch": "IP44/IC0141; 2p=2",
+    "domain": [
+      0.10270180507087728,
+      974.1826206511604
+    ],
+    "approval": "PROVISIONAL_SCAN_DIGITIZATION",
+    "printed_page": 118,
+    "pdf_page": 119,
+    "function": "smooth_monotone_logistic",
+    "smooth_model": {
+      "kind": "logistic",
+      "parameters": [
+        -0.7958537923828601,
+        1.8154198542950406,
+        4.55045522332513,
+        0.05293736093461064
+      ],
+      "n_parameters": 4,
+      "rmse": 0.0052285836609584965,
+      "max_res": 0.023177218310882708,
+      "x_transform": "log10(x)",
+      "t0": -0.9884219232436928,
+      "tspan": 3.9770623007658066,
+      "offset": 0.6153886314121126,
+      "scale": 0.33588594123594284,
+      "direction": 1
+    }
+  },
+  "9-2a_p4": {
+    "id": "9-2a_p4",
+    "quantity": "eta_baseline",
+    "unit": "1",
+    "branch": "IP44/IC0141; 2p=4",
+    "domain": [
+      0.10270180507087728,
+      974.1826206511604
+    ],
+    "approval": "PROVISIONAL_SCAN_DIGITIZATION",
+    "printed_page": 118,
+    "pdf_page": 119,
+    "function": "smooth_monotone_logistic",
+    "smooth_model": {
+      "kind": "logistic",
+      "parameters": [
+        -0.6687954368735783,
+        1.6968268383672085,
+        4.520739632898872,
+        0.08933117734809212
+      ],
+      "n_parameters": 4,
+      "rmse": 0.005347149685796239,
+      "max_res": 0.017811792071026455,
+      "x_transform": "log10(x)",
+      "t0": -0.9884219232436928,
+      "tspan": 3.9770623007658066,
+      "offset": 0.5769483906609034,
+      "scale": 0.37432618198715206,
+      "direction": 1
+    }
+  },
+  "9-2a_p6": {
+    "id": "9-2a_p6",
+    "quantity": "eta_baseline",
+    "unit": "1",
+    "branch": "IP44/IC0141; 2p=6",
+    "domain": [
+      0.1573357102062611,
+      974.1826206511604
+    ],
+    "approval": "PROVISIONAL_SCAN_DIGITIZATION",
+    "printed_page": 118,
+    "pdf_page": 119,
+    "function": "smooth_monotone_quartic_flat",
+    "smooth_model": {
+      "kind": "quartic_flat",
+      "parameters": [
+        0.0060119773341490695,
+        2.2892179491473077,
+        1.3244400127913787,
+        0.3638250390715144
+      ],
+      "n_parameters": 4,
+      "x_transform": "log10(x)",
+      "t0": -0.8031726951427813,
+      "tspan": 3.791813072664895,
+      "offset": 0.5515811077570335,
+      "scale": 0.3985333990516309,
+      "direction": 1
+    }
+  },
+  "9-2a_p8-10-12": {
+    "id": "9-2a_p8-10-12",
+    "quantity": "eta_baseline",
+    "unit": "1",
+    "branch": "IP44/IC0141; 2p=8-10-12",
+    "domain": [
+      0.2220796957539873,
+      974.1826206511604
+    ],
+    "approval": "PROVISIONAL_SCAN_DIGITIZATION",
+    "printed_page": 118,
+    "pdf_page": 119,
+    "function": "smooth_monotone_quartic_flat",
+    "smooth_model": {
+      "kind": "quartic_flat",
+      "parameters": [
+        0.006049634554700379,
+        2.5216229007142505,
+        0.9586273961826306,
+        0.5041547424433396
+      ],
+      "n_parameters": 4,
+      "x_transform": "log10(x)",
+      "t0": -0.6534911462020716,
+      "tspan": 3.6421315237241854,
+      "offset": 0.5389787974989526,
+      "scale": 0.41113570930971177,
+      "direction": 1
+    }
+  },
+  "9-2b_p2-4-6-8_main": {
+    "id": "9-2b_p2-4-6-8_main",
+    "quantity": "eta_baseline",
+    "unit": "1",
+    "branch": "IP23/IC01; 2p=2,4,6,8; main visible segment",
+    "domain": [
+      11.272574685951803,
+      468.2957659982903
+    ],
+    "approval": "PROVISIONAL_SCAN_DIGITIZATION",
+    "printed_page": 118,
+    "pdf_page": 119,
+    "function": "smooth_monotone_logarithmic",
+    "smooth_model": {
+      "kind": "logarithmic",
+      "parameters": [
+        -0.008329388443631519,
+        2.259719777185853,
+        3.2489856943847104
+      ],
+      "n_parameters": 3,
+      "rmse": 0.004343987416132567,
+      "max_res": 0.008329388443631519,
+      "x_transform": "log10(x)",
+      "t0": 1.0520231213872835,
+      "tspan": 1.618497109826589,
+      "offset": 0.8605800464037122,
+      "scale": 0.09132250580046408,
+      "direction": 1
+    }
+  },
+  "9-2b_p2-4-6-8_high": {
+    "id": "9-2b_p2-4-6-8_high",
+    "quantity": "eta_baseline",
+    "unit": "1",
+    "branch": "IP23/IC01; upper-power continuation; mapping among p=2,4,6,8 requires confirmation",
+    "domain": [
+      404.51666323218967,
+      973.7316946003558
+    ],
+    "approval": "BRANCH_MAPPING_REQUIRES_CONFIRMATION",
+    "printed_page": 118,
+    "pdf_page": 119,
+    "function": "smooth_monotone_linear",
+    "smooth_model": {
+      "kind": "linear",
+      "parameters": [
+        -0.03203084525565098,
+        1.014605666919063
+      ],
+      "n_parameters": 2,
+      "x_transform": "log10(x)",
+      "t0": 2.606936416184971,
+      "tspan": 0.38150289017341077,
+      "offset": 0.9421577726218098,
+      "scale": 0.012807424593967442,
+      "direction": 1
+    }
+  },
+  "9-2b_p10-12_main": {
+    "id": "9-2b_p10-12_main",
+    "quantity": "eta_baseline",
+    "unit": "1",
+    "branch": "IP23/IC01; 2p=10,12; main visible segment",
+    "domain": [
+      37.346880777266854,
+      197.15041148854456
+    ],
+    "approval": "PROVISIONAL_SCAN_DIGITIZATION",
+    "printed_page": 118,
+    "pdf_page": 119,
+    "function": "smooth_monotone_exponential",
+    "smooth_model": {
+      "kind": "exponential",
+      "parameters": [
+        0.00017190868712674826,
+        1.3629575844899597,
+        -0.6432081687496223
+      ],
+      "n_parameters": 3,
+      "rmse": 0.0061861285443649645,
+      "max_res": 0.013259625073691494,
+      "x_transform": "log10(x)",
+      "t0": 1.572254335260116,
+      "tspan": 0.7225433526011562,
+      "offset": 0.8967749419953597,
+      "scale": 0.03146171693735489,
+      "direction": 1
+    }
+  },
+  "9-2b_p10-12_high": {
+    "id": "9-2b_p10-12_high",
+    "quantity": "eta_baseline",
+    "unit": "1",
+    "branch": "IP23/IC01; 2p=10,12; separate visible segment",
+    "domain": [
+      213.5402607939981,
+      426.6362992068168
+    ],
+    "approval": "PROVISIONAL_SCAN_DIGITIZATION",
+    "printed_page": 118,
+    "pdf_page": 119,
+    "function": "smooth_monotone_linear",
+    "smooth_model": {
+      "kind": "linear",
+      "parameters": [
+        0.01710171017101651,
+        0.9950328366169949
+      ],
+      "n_parameters": 2,
+      "x_transform": "log10(x)",
+      "t0": 2.3294797687861273,
+      "tspan": 0.300578034682081,
+      "offset": 0.921415313225058,
+      "scale": 0.01378190255220424,
+      "direction": 1
+    }
+  },
+  "9-3a_p2": {
+    "id": "9-3a_p2",
+    "quantity": "cos_phi_baseline",
+    "unit": "1",
+    "branch": "IP44/IC0141; 2p=2",
+    "domain": [
+      0.10273038749592629,
+      368.4006870136169
+    ],
+    "approval": "PROVISIONAL_SCAN_DIGITIZATION",
+    "printed_page": 119,
+    "pdf_page": 120,
+    "function": "smooth_monotone_rational",
+    "smooth_model": {
+      "kind": "rational",
+      "parameters": [
+        -0.0055373701830121426,
+        3.447021428943811,
+        2.3820656901783983
+      ],
+      "n_parameters": 3,
+      "rmse": 0.005381960887062486,
+      "max_res": 0.01366856628180746,
+      "x_transform": "log10(x)",
+      "t0": -0.9883010737370678,
+      "tspan": 3.5546215051585794,
+      "offset": 0.7010065172100642,
+      "scale": 0.2176735826757047,
+      "direction": 1
+    }
+  },
+  "9-3a_p4": {
+    "id": "9-3a_p4",
+    "quantity": "cos_phi_baseline",
+    "unit": "1",
+    "branch": "IP44/IC0141; 2p=4",
+    "domain": [
+      0.10841653645819799,
+      368.4006870136169
+    ],
+    "approval": "PROVISIONAL_SCAN_DIGITIZATION",
+    "printed_page": 119,
+    "pdf_page": 120,
+    "function": "smooth_monotone_logistic",
+    "smooth_model": {
+      "kind": "logistic",
+      "parameters": [
+        -0.8103074629401182,
+        1.8700695347350393,
+        3.8009802308219,
+        0.06757102341116115
+      ],
+      "n_parameters": 4,
+      "rmse": 0.006895211547949495,
+      "max_res": 0.01543486102725633,
+      "x_transform": "log10(x)",
+      "t0": -0.9649044710742329,
+      "tspan": 3.5312249024957447,
+      "offset": 0.6601427146952512,
+      "scale": 0.2592227715837382,
+      "direction": 1
+    }
+  },
+  "9-3a_p6": {
+    "id": "9-3a_p6",
+    "quantity": "cos_phi_baseline",
+    "unit": "1",
+    "branch": "IP44/IC0141; 2p=6",
+    "domain": [
+      0.4163604783825799,
+      368.4006870136169
+    ],
+    "approval": "PROVISIONAL_SCAN_DIGITIZATION",
+    "printed_page": 119,
+    "pdf_page": 120,
+    "function": "smooth_monotone_logistic",
+    "smooth_model": {
+      "kind": "logistic",
+      "parameters": [
+        -0.5973447121121217,
+        1.6254060197979234,
+        4.427106358507558,
+        0.11944937705036582
+      ],
+      "n_parameters": 4,
+      "rmse": 0.005082266825570389,
+      "max_res": 0.020989329679138247,
+      "x_transform": "log10(x)",
+      "t0": -0.3805305011474623,
+      "tspan": 2.9468509325689745,
+      "offset": 0.6901091423386881,
+      "scale": 0.2153201539448174,
+      "direction": 1
+    }
+  },
+  "9-3a_p8": {
+    "id": "9-3a_p8",
+    "quantity": "cos_phi_baseline",
+    "unit": "1",
+    "branch": "IP44/IC0141; 2p=8",
+    "domain": [
+      1.0381266339813073,
+      179.35532931648987
+    ],
+    "approval": "PROVISIONAL_SCAN_DIGITIZATION",
+    "printed_page": 119,
+    "pdf_page": 120,
+    "function": "smooth_monotone_logistic",
+    "smooth_model": {
+      "kind": "logistic",
+      "parameters": [
+        -0.8060294283383822,
+        1.836447899769599,
+        4.0099384005463286,
+        0.060382872128048576
+      ],
+      "n_parameters": 4,
+      "rmse": 0.005608127913128949,
+      "max_res": 0.019749709027352624,
+      "x_transform": "log10(x)",
+      "t0": 0.016250333362965746,
+      "tspan": 2.2374639523513187,
+      "offset": 0.6776491243666104,
+      "scale": 0.1768365899191039,
+      "direction": 1
+    }
+  },
+  "9-3a_p10-12": {
+    "id": "9-3a_p10-12",
+    "quantity": "cos_phi_baseline",
+    "unit": "1",
+    "branch": "IP44/IC0141; 2p=10-12",
+    "domain": [
+      8.521527643889597,
+      170.0381518464367
+    ],
+    "approval": "PROVISIONAL_SCAN_DIGITIZATION",
+    "printed_page": 119,
+    "pdf_page": 120,
+    "function": "smooth_monotone_logistic",
+    "smooth_model": {
+      "kind": "logistic",
+      "parameters": [
+        -0.7721841761971857,
+        1.9148480734679856,
+        2.964545558186637,
+        0.12856755965769204
+      ],
+      "n_parameters": 4,
+      "rmse": 0.0057534057986752644,
+      "max_res": 0.011723945319102924,
+      "x_transform": "log10(x)",
+      "t0": 0.9305174571892723,
+      "tspan": 1.3000289187620337,
+      "offset": 0.7390163519667634,
+      "scale": 0.0893946216225554,
+      "direction": 1
+    }
+  },
+  "9-3a_p4_high": {
+    "id": "9-3a_p4_high",
+    "quantity": "cos_phi_baseline",
+    "unit": "1",
+    "branch": "IP44/IC0141; 2p=4; high-power segment",
+    "domain": [
+      353.96577060555614,
+      973.739264121132
+    ],
+    "approval": "PROVISIONAL_SCAN_DIGITIZATION",
+    "printed_page": 119,
+    "pdf_page": 120,
+    "function": "smooth_monotone_quadratic",
+    "smooth_model": {
+      "kind": "quadratic",
+      "parameters": [
+        0.006343464765349165,
+        1.0848404754633487,
+        0.9145388820466914
+      ],
+      "n_parameters": 3,
+      "rmse": 0.004886034785303291,
+      "max_res": 0.00943965034963351,
+      "x_transform": "log10(x)",
+      "t0": 2.548961266670208,
+      "tspan": 0.4394814157601906,
+      "offset": 0.8642938738643005,
+      "scale": 0.022228046101717802,
+      "direction": 1
+    }
+  },
+  "9-3a_p6_high": {
+    "id": "9-3a_p6_high",
+    "quantity": "cos_phi_baseline",
+    "unit": "1",
+    "branch": "IP44/IC0141; 2p=6; high-power segment",
+    "domain": [
+      301.6583723378658,
+      973.739264121132
+    ],
+    "approval": "PROVISIONAL_SCAN_DIGITIZATION",
+    "printed_page": 119,
+    "pdf_page": 120,
+    "function": "smooth_monotone_quadratic",
+    "smooth_model": {
+      "kind": "quadratic",
+      "parameters": [
+        0.03130287077662225,
+        1.373047532129784,
+        0.5708276551689272
+      ],
+      "n_parameters": 3,
+      "rmse": 0.02288830784658169,
+      "max_res": 0.0607497118575277,
+      "x_transform": "log10(x)",
+      "t0": 2.4795153833891277,
+      "tspan": 0.5089272990412707,
+      "offset": 0.8359118444125617,
+      "scale": 0.014079748656587454,
+      "direction": 1
+    }
+  },
+  "9-3a_p8_high": {
+    "id": "9-3a_p8_high",
+    "quantity": "cos_phi_baseline",
+    "unit": "1",
+    "branch": "IP44/IC0141; 2p=8; high-power segment",
+    "domain": [
+      204.9400684430183,
+      707.4943157024829
+    ],
+    "approval": "PROVISIONAL_SCAN_DIGITIZATION",
+    "printed_page": 119,
+    "pdf_page": 120,
+    "function": "smooth_monotone_linear",
+    "smooth_model": {
+      "kind": "linear",
+      "parameters": [
+        0.005431787776699719,
+        0.9972273508042301
+      ],
+      "n_parameters": 2,
+      "rmse": 0.016560042570154802,
+      "max_res": 0.058739741689888825,
+      "x_transform": "log10(x)",
+      "t0": 2.3116268769101285,
+      "tspan": 0.5380960780014468,
+      "offset": 0.7704205607476635,
+      "scale": 0.059374178051040616,
+      "direction": 1
+    }
+  },
+  "9-3a_p10-12_high": {
+    "id": "9-3a_p10-12_high",
+    "quantity": "cos_phi_baseline",
+    "unit": "1",
+    "branch": "IP44/IC0141; 2p=10-12; high-power segment",
+    "domain": [
+      213.3038299959252,
+      480.8666195549776
+    ],
+    "approval": "PROVISIONAL_SCAN_DIGITIZATION",
+    "printed_page": 119,
+    "pdf_page": 120,
+    "function": "smooth_monotone_cubic",
+    "smooth_model": {
+      "kind": "cubic",
+      "parameters": [
+        0.004929345802512735,
+        0.9035288385983758,
+        1.3800827610170534,
+        0.6996146595419929
+      ],
+      "n_parameters": 4,
+      "rmse": 0.011533289376082181,
+      "max_res": 0.022986637701068263,
+      "x_transform": "log10(x)",
+      "t0": 2.3289986535327043,
+      "tspan": 0.35302597705278044,
+      "offset": 0.7503233293175536,
+      "scale": 0.036853070441627556,
+      "direction": 1
+    }
+  },
+  "9-3b_p2": {
+    "id": "9-3b_p2",
+    "quantity": "cos_phi_baseline",
+    "unit": "1",
+    "branch": "IP23/IC01; 2p=2",
+    "domain": [
+      18.90849924368595,
+      355.1667299043989
+    ],
+    "approval": "PROVISIONAL_SCAN_DIGITIZATION",
+    "printed_page": 119,
+    "pdf_page": 120,
+    "function": "smooth_monotone_quadratic",
+    "smooth_model": {
+      "kind": "quadratic",
+      "parameters": [
+        -0.007080464266042737,
+        1.415031307861581,
+        0.5807064585740793
+      ],
+      "n_parameters": 3,
+      "rmse": 0.00841324415969803,
+      "max_res": 0.038415283712953,
+      "x_transform": "log10(x)",
+      "t0": 1.276657060518731,
+      "tspan": 1.2737752161383284,
+      "offset": 0.8753456221198157,
+      "scale": 0.04516129032258065,
+      "direction": 1
+    }
+  },
+  "9-3b_p4": {
+    "id": "9-3b_p4",
+    "quantity": "cos_phi_baseline",
+    "unit": "1",
+    "branch": "IP23/IC01; 2p=4",
+    "domain": [
+      18.90849924368595,
+      463.1333461883256
+    ],
+    "approval": "PROVISIONAL_SCAN_DIGITIZATION",
+    "printed_page": 119,
+    "pdf_page": 120,
+    "function": "smooth_monotone_quadratic",
+    "smooth_model": {
+      "kind": "quadratic",
+      "parameters": [
+        -0.011594582791011204,
+        1.5435419235800825,
+        0.49636342306887965
+      ],
+      "n_parameters": 3,
+      "rmse": 0.005229855894564108,
+      "max_res": 0.01537872321807654,
+      "x_transform": "log10(x)",
+      "t0": 1.276657060518731,
+      "tspan": 1.3890489913544675,
+      "offset": 0.8705069124423963,
+      "scale": 0.04354838709677422,
+      "direction": 1
+    }
+  },
+  "9-3b_p6": {
+    "id": "9-3b_p6",
+    "quantity": "cos_phi_baseline",
+    "unit": "1",
+    "branch": "IP23/IC01; 2p=6",
+    "domain": [
+      16.77968724024888,
+      457.0275317119884
+    ],
+    "approval": "PROVISIONAL_SCAN_DIGITIZATION",
+    "printed_page": 119,
+    "pdf_page": 120,
+    "function": "smooth_monotone_quadratic",
+    "smooth_model": {
+      "kind": "quadratic",
+      "parameters": [
+        -0.007692248482586537,
+        1.5513395147256581,
+        0.5028323899094982
+      ],
+      "n_parameters": 3,
+      "rmse": 0.007176790066046274,
+      "max_res": 0.019393703834991616,
+      "x_transform": "log10(x)",
+      "t0": 1.224783861671469,
+      "tspan": 1.4351585014409212,
+      "offset": 0.8488479262672811,
+      "scale": 0.054147465437788034,
+      "direction": 1
+    }
+  },
+  "9-3b_p8": {
+    "id": "9-3b_p8",
+    "quantity": "cos_phi_baseline",
+    "unit": "1",
+    "branch": "IP23/IC01; 2p=8",
+    "domain": [
+      14.694234762232746,
+      175.77486470739586
+    ],
+    "approval": "PROVISIONAL_SCAN_DIGITIZATION",
+    "printed_page": 119,
+    "pdf_page": 120,
+    "function": "smooth_monotone_exponential",
+    "smooth_model": {
+      "kind": "exponential",
+      "parameters": [
+        -0.05171164883252595,
+        1.8326167309269061,
+        -1.2270600573057269
+      ],
+      "n_parameters": 3,
+      "rmse": 0.0035823540355073256,
+      "max_res": 0.005960914140841045,
+      "x_transform": "log10(x)",
+      "t0": 1.1671469740633997,
+      "tspan": 1.077809798270893,
+      "offset": 0.8018433179723503,
+      "scale": 0.06186635944700458,
+      "direction": 1
+    }
+  },
+  "9-3b_p10": {
+    "id": "9-3b_p10",
+    "quantity": "cos_phi_baseline",
+    "unit": "1",
+    "branch": "IP23/IC01; 2p=10",
+    "domain": [
+      37.20533225897484,
+      166.68711014599228
+    ],
+    "approval": "PROVISIONAL_SCAN_DIGITIZATION",
+    "printed_page": 119,
+    "pdf_page": 120,
+    "function": "smooth_monotone_quadratic",
+    "smooth_model": {
+      "kind": "quadratic",
+      "parameters": [
+        0.0026719563133450236,
+        1.3748646774838638,
+        0.6516401010918217
+      ],
+      "n_parameters": 3,
+      "rmse": 0.008032692964952272,
+      "max_res": 0.023557933387445606,
+      "x_transform": "log10(x)",
+      "t0": 1.5706051873198836,
+      "tspan": 0.6512968299711817,
+      "offset": 0.8055299539170507,
+      "scale": 0.03018433179723501,
+      "direction": 1
+    }
+  },
+  "9-3b_p4_high": {
+    "id": "9-3b_p4_high",
+    "quantity": "cos_phi_baseline",
+    "unit": "1",
+    "branch": "IP23/IC01; 2p=4; high-power segment",
+    "domain": [
+      410.9915123044474,
+      973.8063955410707
+    ],
+    "approval": "PROVISIONAL_SCAN_DIGITIZATION",
+    "printed_page": 119,
+    "pdf_page": 120,
+    "function": "smooth_monotone_linear",
+    "smooth_model": {
+      "kind": "linear",
+      "parameters": [
+        0.0038301298534579283,
+        1.0114987507797717
+      ],
+      "n_parameters": 2,
+      "rmse": 0.007858895004487148,
+      "max_res": 0.01532888063322968,
+      "x_transform": "log10(x)",
+      "t0": 2.6138328530259347,
+      "tspan": 0.3746397694524503,
+      "offset": 0.8741935483870968,
+      "scale": 0.014285714285714235,
+      "direction": 1
+    }
+  },
+  "9-3b_p6_high": {
+    "id": "9-3b_p6_high",
+    "quantity": "cos_phi_baseline",
+    "unit": "1",
+    "branch": "IP23/IC01; 2p=6; high-power segment",
+    "domain": [
+      364.7200629721255,
+      960.9680170568191
+    ],
+    "approval": "PROVISIONAL_SCAN_DIGITIZATION",
+    "printed_page": 119,
+    "pdf_page": 120,
+    "function": "smooth_monotone_quadratic",
+    "smooth_model": {
+      "kind": "quadratic",
+      "parameters": [
+        0.056705593936634394,
+        1.4170993720309808,
+        0.47586002238812686
+      ],
+      "n_parameters": 3,
+      "rmse": 0.046090270091437166,
+      "max_res": 0.13978540522413768,
+      "x_transform": "log10(x)",
+      "t0": 2.561959654178673,
+      "tspan": 0.4207492795389049,
+      "offset": 0.8539170506912442,
+      "scale": 0.005069124423963123,
+      "direction": 1
+    }
+  },
+  "9-3b_p8_high": {
+    "id": "9-3b_p8_high",
+    "quantity": "cos_phi_baseline",
+    "unit": "1",
+    "branch": "IP23/IC01; 2p=8; high-power segment",
+    "domain": [
+      276.0083305232421,
+      960.9680170568191
+    ],
+    "approval": "PROVISIONAL_SCAN_DIGITIZATION",
+    "printed_page": 119,
+    "pdf_page": 120,
+    "function": "smooth_monotone_logarithmic",
+    "smooth_model": {
+      "kind": "logarithmic",
+      "parameters": [
+        0.002371399867368038,
+        1.9135159537946882,
+        2.2189965669195506
+      ],
+      "n_parameters": 3,
+      "rmse": 0.023347830534268636,
+      "max_res": 0.06342221455903463,
+      "x_transform": "log10(x)",
+      "t0": 2.4409221902017277,
+      "tspan": 0.5417867435158498,
+      "offset": 0.8133640552995391,
+      "scale": 0.021658986175115302,
+      "direction": 1
+    }
+  },
+  "9-3b_p10-12_high": {
+    "id": "9-3b_p10-12_high",
+    "quantity": "cos_phi_baseline",
+    "unit": "1",
+    "branch": "IP23/IC01; 2p=10-12; high-power segment",
+    "domain": [
+      235.3736949631796,
+      469.3207333661556
+    ],
+    "approval": "PROVISIONAL_SCAN_DIGITIZATION",
+    "printed_page": 119,
+    "pdf_page": 120,
+    "function": "smooth_monotone_cubic",
+    "smooth_model": {
+      "kind": "cubic",
+      "parameters": [
+        0.00484878134770174,
+        0.9294590944022122,
+        1.466457365919274,
+        0.6088217321852137
+      ],
+      "n_parameters": 4,
+      "rmse": 0.009199315620708214,
+      "max_res": 0.01793090969926181,
+      "x_transform": "log10(x)",
+      "t0": 2.3717579250720453,
+      "tspan": 0.29971181556195886,
+      "offset": 0.8002304147465439,
+      "scale": 0.020967741935483786,
+      "direction": 1
+    }
+  },
+  "9-4A_b1": {
+    "id": "9-4A_b1",
+    "quantity": "A1_preliminary",
+    "unit": "A/cm",
+    "branch": "IP44/IC0141; semi_closed; layers=1; 2p=4; class F",
+    "domain": [
+      91.88078108941413,
+      250.31860226104834
+    ],
+    "approval": "PROVISIONAL_SCAN_DIGITIZATION",
+    "printed_page": 120,
+    "pdf_page": 121,
+    "function": "smooth_monotone_quadratic",
+    "smooth_model": {
+      "kind": "quadratic",
+      "parameters": [
+        -0.009670707544340174,
+        1.518944520865202,
+        0.5087099948537261
+      ],
+      "n_parameters": 3,
+      "rmse": 0.0040751489092562074,
+      "max_res": 0.009670707544340174,
+      "x_transform": "x",
+      "t0": 91.88078108941413,
+      "tspan": 158.4378211716342,
+      "offset": 178.98305084745752,
+      "scale": 124.18886198547241,
+      "direction": 1
+    }
+  },
+  "9-4A_b2": {
+    "id": "9-4A_b2",
+    "quantity": "A1_preliminary",
+    "unit": "A/cm",
+    "branch": "IP44/IC0141; semi_closed; layers=2; 2p=4; class F",
+    "domain": [
+      250.31860226104834,
+      492.8057553956835
+    ],
+    "approval": "PROVISIONAL_SCAN_DIGITIZATION",
+    "printed_page": 120,
+    "pdf_page": 121,
+    "function": "smooth_monotone_exponential",
+    "smooth_model": {
+      "kind": "exponential",
+      "parameters": [
+        0.01466277739443355,
+        1.8740414194957926,
+        -1.5346919610665954
+      ],
+      "n_parameters": 3,
+      "rmse": 0.011989114509477804,
+      "max_res": 0.03994296222689503,
+      "x_transform": "x",
+      "t0": 250.31860226104834,
+      "tspan": 242.48715313463515,
+      "offset": 332.68765133171917,
+      "scale": 62.37288135593212,
+      "direction": 1
+    }
+  },
+  "9-4A_b3": {
+    "id": "9-4A_b3",
+    "quantity": "A1_preliminary",
+    "unit": "A/cm",
+    "branch": "IP44/IC0141; semi_open; layers=2; ventilated rotor; 2p=4; class F",
+    "domain": [
+      495.70400822199383,
+      795.1901336073997
+    ],
+    "approval": "PROVISIONAL_SCAN_DIGITIZATION",
+    "printed_page": 120,
+    "pdf_page": 121,
+    "function": "smooth_monotone_exponential",
+    "smooth_model": {
+      "kind": "exponential",
+      "parameters": [
+        0.0370514680917164,
+        1.9456628822827975,
+        -1.5952959256473047
+      ],
+      "n_parameters": 3,
+      "rmse": 0.01511579624671262,
+      "max_res": 0.0370514680917164,
+      "x_transform": "x",
+      "t0": 495.70400822199383,
+      "tspan": 299.4861253854059,
+      "offset": 428.47457627118644,
+      "scale": 30.629539951573804,
+      "direction": 1
+    }
+  },
+  "9-4A_b4": {
+    "id": "9-4A_b4",
+    "quantity": "A1_preliminary",
+    "unit": "A/cm",
+    "branch": "IP44/IC0141; open; layers=2; U=6000V; 2p=4; class F",
+    "domain": [
+      698.5817060637205,
+      997.1017471736897
+    ],
+    "approval": "PROVISIONAL_SCAN_DIGITIZATION",
+    "printed_page": 120,
+    "pdf_page": 121,
+    "function": "smooth_monotone_linear",
+    "smooth_model": {
+      "kind": "linear",
+      "parameters": [
+        0.007651766198708112,
+        0.9778455539282515
+      ],
+      "n_parameters": 2,
+      "rmse": 0.007732951781251835,
+      "max_res": 0.019658540310426353,
+      "x_transform": "x",
+      "t0": 698.5817060637205,
+      "tspan": 298.52004110996916,
+      "offset": 408.42615012106535,
+      "scale": 60.14527845036321,
+      "direction": 1
+    }
+  },
+  "9-4A_b5": {
+    "id": "9-4A_b5",
+    "quantity": "A1_preliminary",
+    "unit": "A/cm",
+    "branch": "IP23/IC01; semi_closed; layers=1; 2p=4; class F",
+    "domain": [
+      91.88078108941417,
+      248.38643371017474
+    ],
+    "approval": "PROVISIONAL_SCAN_DIGITIZATION",
+    "printed_page": 120,
+    "pdf_page": 121,
+    "function": "smooth_monotone_quadratic",
+    "smooth_model": {
+      "kind": "quadratic",
+      "parameters": [
+        -0.004490662485266786,
+        1.435191053083602,
+        0.6045864206415205
+      ],
+      "n_parameters": 3,
+      "rmse": 0.006434601997576937,
+      "max_res": 0.02297383195305225,
+      "x_transform": "x",
+      "t0": 91.88078108941417,
+      "tspan": 156.50565262076057,
+      "offset": 193.46246973365612,
+      "scale": 147.0217917675546,
+      "direction": 1
+    }
+  },
+  "9-4A_b6": {
+    "id": "9-4A_b6",
+    "quantity": "A1_preliminary",
+    "unit": "A/cm",
+    "branch": "IP23/IC01; semi_closed; layers=2; 2p=4; class F",
+    "domain": [
+      251.28468653648517,
+      491.83967112024663
+    ],
+    "approval": "PROVISIONAL_SCAN_DIGITIZATION",
+    "printed_page": 120,
+    "pdf_page": 121,
+    "function": "smooth_monotone_quadratic",
+    "smooth_model": {
+      "kind": "quadratic",
+      "parameters": [
+        0.00945313185033376,
+        1.6272114945430471,
+        0.3626921144912918
+      ],
+      "n_parameters": 3,
+      "rmse": 0.007428959527915975,
+      "max_res": 0.024459882434389235,
+      "x_transform": "x",
+      "t0": 251.28468653648517,
+      "tspan": 240.55498458376147,
+      "offset": 402.85714285714295,
+      "scale": 75.18159806295398,
+      "direction": 1
+    }
+  },
+  "9-4A_b7": {
+    "id": "9-4A_b7",
+    "quantity": "A1_preliminary",
+    "unit": "A/cm",
+    "branch": "IP23/IC01; semi_open; layers=2; 2p=4; class F",
+    "domain": [
+      495.70400822199383,
+      693.7512846865365
+    ],
+    "approval": "PROVISIONAL_SCAN_DIGITIZATION",
+    "printed_page": 120,
+    "pdf_page": 121,
+    "function": "smooth_monotone_linear",
+    "smooth_model": {
+      "kind": "linear",
+      "parameters": [
+        0.007285120362617046,
+        0.9946909257329509
+      ],
+      "n_parameters": 2,
+      "rmse": 0.005001157952686815,
+      "max_res": 0.010719860292103034,
+      "x_transform": "x",
+      "t0": 495.70400822199383,
+      "tspan": 198.04727646454262,
+      "offset": 505.32687651331725,
+      "scale": 125.85956416464893,
+      "direction": 1
+    }
+  },
+  "9-4A_b8": {
+    "id": "9-4A_b8",
+    "quantity": "A1_preliminary",
+    "unit": "A/cm",
+    "branch": "IP23/IC01; open; layers=2; U=6000V; 2p=4; class F",
+    "domain": [
+      700.5138746145941,
+      997.1017471736897
+    ],
+    "approval": "PROVISIONAL_SCAN_DIGITIZATION",
+    "printed_page": 120,
+    "pdf_page": 121,
+    "function": "smooth_monotone_linear",
+    "smooth_model": {
+      "kind": "linear",
+      "parameters": [
+        0.007698823275918164,
+        0.9996912129072042
+      ],
+      "n_parameters": 2,
+      "rmse": 0.009889418857133452,
+      "max_res": 0.023117856608414977,
+      "x_transform": "x",
+      "t0": 700.5138746145941,
+      "tspan": 296.58787255909556,
+      "offset": 473.0266343825666,
+      "scale": 51.23486682808709,
+      "direction": 1
+    }
+  },
+  "9-4B_b1": {
+    "id": "9-4B_b1",
+    "quantity": "B_delta_preliminary",
+    "unit": "T",
+    "branch": "IP44/IC0141; semi_closed; layers=1; 2p=4; class F",
+    "domain": [
+      67.68916155419221,
+      257.99591002044974
+    ],
+    "approval": "PROVISIONAL_SCAN_DIGITIZATION",
+    "printed_page": 120,
+    "pdf_page": 121,
+    "function": "smooth_monotone_rational",
+    "smooth_model": {
+      "kind": "rational",
+      "parameters": [
+        -0.01444763961143768,
+        3.340618403024989,
+        2.286684784782147
+      ],
+      "n_parameters": 3,
+      "rmse": 0.007601732939335223,
+      "max_res": 0.0154131340241348,
+      "x_transform": "x",
+      "t0": 67.68916155419221,
+      "tspan": 190.30674846625755,
+      "offset": 0.7689732142857143,
+      "scale": 0.1255580357142857,
+      "direction": 1
+    }
+  },
+  "9-4B_b2": {
+    "id": "9-4B_b2",
+    "quantity": "B_delta_preliminary",
+    "unit": "T",
+    "branch": "IP44/IC0141; semi_closed; layers=2; 2p=4; class F",
+    "domain": [
+      257.03476482617566,
+      491.5541922290386
+    ],
+    "approval": "PROVISIONAL_SCAN_DIGITIZATION",
+    "printed_page": 120,
+    "pdf_page": 121,
+    "function": "smooth_monotone_rational",
+    "smooth_model": {
+      "kind": "rational",
+      "parameters": [
+        0.0011466819486520227,
+        1.757416358652119,
+        0.7564909402336282
+      ],
+      "n_parameters": 3,
+      "rmse": 0.012387006405646318,
+      "max_res": 0.029377404503472482,
+      "x_transform": "x",
+      "t0": 257.03476482617566,
+      "tspan": 234.51942740286296,
+      "offset": 0.7628348214285714,
+      "scale": 0.021484375,
+      "direction": 1
+    }
+  },
+  "9-4B_b3": {
+    "id": "9-4B_b3",
+    "quantity": "B_delta_preliminary",
+    "unit": "T",
+    "branch": "IP44/IC0141; semi_open; layers=2; ventilated rotor; 2p=4; class F",
+    "domain": [
+      494.4376278118607,
+      694.3558282208587
+    ],
+    "approval": "PROVISIONAL_SCAN_DIGITIZATION",
+    "printed_page": 120,
+    "pdf_page": 121,
+    "function": "smooth_monotone_logarithmic",
+    "smooth_model": {
+      "kind": "logarithmic",
+      "parameters": [
+        0.019016696162873988,
+        2.1565514216670034,
+        3.043421220251361
+      ],
+      "n_parameters": 3,
+      "rmse": 0.01394821593032299,
+      "max_res": 0.030998181494742094,
+      "x_transform": "x",
+      "t0": 494.4376278118607,
+      "tspan": 199.91820040899802,
+      "offset": 0.7723214285714285,
+      "scale": 0.015625,
+      "direction": 1
+    }
+  },
+  "9-4B_b4": {
+    "id": "9-4B_b4",
+    "quantity": "B_delta_preliminary",
+    "unit": "T",
+    "branch": "IP44/IC0141; open; layers=2; U=6000V; 2p=4; class F",
+    "domain": [
+      750.1022494887524,
+      876.0122699386502
+    ],
+    "approval": "PROVISIONAL_SCAN_DIGITIZATION",
+    "printed_page": 120,
+    "pdf_page": 121,
+    "function": "smooth_monotone_quadratic",
+    "smooth_model": {
+      "kind": "quadratic",
+      "parameters": [
+        0.025842444768250216,
+        1.128415683554652,
+        0.8529585268233632
+      ],
+      "n_parameters": 3,
+      "rmse": 0.013489085640592037,
+      "max_res": 0.025842444768250216,
+      "x_transform": "x",
+      "t0": 750.1022494887524,
+      "tspan": 125.91002044989784,
+      "offset": 0.8158482142857143,
+      "scale": 0.015625,
+      "direction": 1
+    }
+  },
+  "9-4B_b5": {
+    "id": "9-4B_b5",
+    "quantity": "B_delta_preliminary",
+    "unit": "T",
+    "branch": "IP23/IC01; semi_closed; layers=1; 2p=4; class F",
+    "domain": [
+      73.45603271983634,
+      251.2678936605315
+    ],
+    "approval": "PROVISIONAL_SCAN_DIGITIZATION",
+    "printed_page": 120,
+    "pdf_page": 121,
+    "function": "smooth_monotone_logarithmic",
+    "smooth_model": {
+      "kind": "logarithmic",
+      "parameters": [
+        -0.007267402088900654,
+        3.4885711521712675,
+        7.3702863469149875
+      ],
+      "n_parameters": 3,
+      "rmse": 0.005153895801256505,
+      "max_res": 0.009863845057283438,
+      "x_transform": "x",
+      "t0": 73.45603271983634,
+      "tspan": 177.81186094069517,
+      "offset": 0.8052455357142857,
+      "scale": 0.17689732142857129,
+      "direction": 1
+    }
+  },
+  "9-4B_b6": {
+    "id": "9-4B_b6",
+    "quantity": "B_delta_preliminary",
+    "unit": "T",
+    "branch": "IP23/IC01; semi_closed; layers=2; 2p=4; class F",
+    "domain": [
+      254.15132924335362,
+      492.5153374233126
+    ],
+    "approval": "PROVISIONAL_SCAN_DIGITIZATION",
+    "printed_page": 120,
+    "pdf_page": 121,
+    "function": "smooth_monotone_quadratic",
+    "smooth_model": {
+      "kind": "quadratic",
+      "parameters": [
+        0.008322400409445324,
+        1.3668471340310258,
+        0.6087982875838237
+      ],
+      "n_parameters": 3,
+      "rmse": 0.016957624044122155,
+      "max_res": 0.0752497628684492,
+      "x_transform": "x",
+      "t0": 254.15132924335362,
+      "tspan": 238.36400817995897,
+      "offset": 0.7907366071428571,
+      "scale": 0.078125,
+      "direction": 1
+    }
+  },
+  "9-4B_b7": {
+    "id": "9-4B_b7",
+    "quantity": "B_delta_preliminary",
+    "unit": "T",
+    "branch": "IP23/IC01; semi_open; layers=2; 2p=4; class F",
+    "domain": [
+      494.4376278118607,
+      695.3169734151326
+    ],
+    "approval": "PROVISIONAL_SCAN_DIGITIZATION",
+    "printed_page": 120,
+    "pdf_page": 121,
+    "function": "smooth_monotone_quadratic",
+    "smooth_model": {
+      "kind": "quadratic",
+      "parameters": [
+        0.013520578238462722,
+        1.2995814980674965,
+        0.6861904853479642
+      ],
+      "n_parameters": 3,
+      "rmse": 0.016458153949186812,
+      "max_res": 0.07632965227228072,
+      "x_transform": "x",
+      "t0": 494.4376278118607,
+      "tspan": 200.87934560327187,
+      "offset": 0.8331473214285714,
+      "scale": 0.0558035714285714,
+      "direction": 1
+    }
+  },
+  "9-4B_b8": {
+    "id": "9-4B_b8",
+    "quantity": "B_delta_preliminary",
+    "unit": "T",
+    "branch": "IP23/IC01; open; layers=2; U=6000V; 2p=4; class F",
+    "domain": [
+      750.1022494887524,
+      876.0122699386502
+    ],
+    "approval": "PROVISIONAL_SCAN_DIGITIZATION",
+    "printed_page": 120,
+    "pdf_page": 121,
+    "function": "smooth_monotone_quadratic",
+    "smooth_model": {
+      "kind": "quadratic",
+      "parameters": [
+        0.025842444768250216,
+        1.128415683554652,
+        0.8529585268233632
+      ],
+      "n_parameters": 3,
+      "rmse": 0.013489085640592037,
+      "max_res": 0.025842444768250216,
+      "x_transform": "x",
+      "t0": 750.1022494887524,
+      "tspan": 125.91002044989784,
+      "offset": 0.8158482142857143,
+      "scale": 0.015625,
+      "direction": 1
+    }
+  },
+  "9-8_b1": {
+    "id": "9-8_b1",
+    "quantity": "AJ1_limit",
+    "unit": "A2/(cm mm2)",
+    "branch": "IP44/IC0141; semi_closed; layers=1; 2p=4; class F",
+    "domain": [
+      82.75340393343419,
+      249.1376701966716
+    ],
+    "approval": "PROVISIONAL_SCAN_DIGITIZATION",
+    "printed_page": 133,
+    "pdf_page": 134,
+    "function": "smooth_monotone_exponential",
+    "smooth_model": {
+      "kind": "exponential",
+      "parameters": [
+        0.0030659167013739694,
+        1.7750873622505021,
+        -1.273062189958667
+      ],
+      "n_parameters": 3,
+      "rmse": 0.008557248405101695,
+      "max_res": 0.02683412009696784,
+      "x_transform": "x",
+      "t0": 82.75340393343419,
+      "tspan": 166.3842662632374,
+      "offset": 1767.605633802817,
+      "scale": 387.3239436619715,
+      "direction": 1
+    }
+  },
+  "9-8_b2": {
+    "id": "9-8_b2",
+    "quantity": "AJ1_limit",
+    "unit": "A2/(cm mm2)",
+    "branch": "IP44/IC0141; semi_closed; layers=2; 2p=4; class F",
+    "domain": [
+      250.55975794251125,
+      495.1588502269288
+    ],
+    "approval": "PROVISIONAL_SCAN_DIGITIZATION",
+    "printed_page": 133,
+    "pdf_page": 134,
+    "function": "smooth_monotone_rational",
+    "smooth_model": {
+      "kind": "rational",
+      "parameters": [
+        0.024005630168751874,
+        2.9154957579508793,
+        1.959244066657425
+      ],
+      "n_parameters": 3,
+      "rmse": 0.015443601337551932,
+      "max_res": 0.030172721740407416,
+      "x_transform": "x",
+      "t0": 250.55975794251125,
+      "tspan": 244.59909228441754,
+      "offset": 2028.1690140845071,
+      "scale": 95.07042253521104,
+      "direction": 1
+    }
+  },
+  "9-8_b3": {
+    "id": "9-8_b3",
+    "quantity": "AJ1_limit",
+    "unit": "A2/(cm mm2)",
+    "branch": "IP44/IC0141; semi_open; layers=2; ventilated rotor; 2p=4; class F",
+    "domain": [
+      495.1588502269288,
+      702.7836611195156
+    ],
+    "approval": "PROVISIONAL_SCAN_DIGITIZATION",
+    "printed_page": 133,
+    "pdf_page": 134,
+    "function": "smooth_monotone_logarithmic",
+    "smooth_model": {
+      "kind": "logarithmic",
+      "parameters": [
+        0.10668895937389192,
+        2.009779987262878,
+        3.0578161253064104
+      ],
+      "n_parameters": 3,
+      "rmse": 0.05815386058018568,
+      "max_res": 0.18517147247605026,
+      "x_transform": "x",
+      "t0": 495.1588502269288,
+      "tspan": 207.62481089258682,
+      "offset": 2035.2112676056338,
+      "scale": 66.9014084507046,
+      "direction": 1
+    }
+  },
+  "9-8_b4": {
+    "id": "9-8_b4",
+    "quantity": "AJ1_limit",
+    "unit": "A2/(cm mm2)",
+    "branch": "IP44/IC0141; open; layers=2; U=6000V; 2p=4; class F",
+    "domain": [
+      597.5491679273825,
+      998.5779122541602
+    ],
+    "approval": "PROVISIONAL_SCAN_DIGITIZATION",
+    "printed_page": 133,
+    "pdf_page": 134,
+    "function": "smooth_monotone_linear",
+    "smooth_model": {
+      "kind": "linear",
+      "parameters": [
+        0.05483479410002737,
+        0.9865256112985203
+      ],
+      "n_parameters": 2,
+      "rmse": 0.08287510537681295,
+      "max_res": 0.1966449450875507,
+      "x_transform": "x",
+      "t0": 597.5491679273825,
+      "tspan": 401.02874432677766,
+      "offset": 1781.6901408450703,
+      "scale": 91.54929577464804,
+      "direction": 1
+    }
+  },
+  "9-8_b5": {
+    "id": "9-8_b5",
+    "quantity": "AJ1_limit",
+    "unit": "A2/(cm mm2)",
+    "branch": "IP23/IC01; semi_closed; layers=1; 2p=4; class F",
+    "domain": [
+      82.75340393343419,
+      250.55975794251125
+    ],
+    "approval": "PROVISIONAL_SCAN_DIGITIZATION",
+    "printed_page": 133,
+    "pdf_page": 134,
+    "function": "smooth_monotone_logarithmic",
+    "smooth_model": {
+      "kind": "logarithmic",
+      "parameters": [
+        0.007614895605635996,
+        1.076612174924919,
+        0.17715433854734283
+      ],
+      "n_parameters": 3,
+      "rmse": 0.0056118783754752705,
+      "max_res": 0.012864540735505359,
+      "x_transform": "x",
+      "t0": 82.75340393343419,
+      "tspan": 167.80635400907707,
+      "offset": 1880.2816901408448,
+      "scale": 690.1408450704228,
+      "direction": 1
+    }
+  },
+  "9-8_b6": {
+    "id": "9-8_b6",
+    "quantity": "AJ1_limit",
+    "unit": "A2/(cm mm2)",
+    "branch": "IP23/IC01; semi_closed; layers=2; 2p=4; class F",
+    "domain": [
+      230.6505295007564,
+      470.983358547655
+    ],
+    "approval": "PROVISIONAL_SCAN_DIGITIZATION",
+    "printed_page": 133,
+    "pdf_page": 134,
+    "function": "smooth_monotone_logarithmic",
+    "smooth_model": {
+      "kind": "logarithmic",
+      "parameters": [
+        0.027468163615452734,
+        1.2680179766298365,
+        0.7394961828177339
+      ],
+      "n_parameters": 3,
+      "rmse": 0.00926453649709362,
+      "max_res": 0.027468163615452734,
+      "x_transform": "x",
+      "t0": 230.6505295007564,
+      "tspan": 240.33282904689858,
+      "offset": 3077.4647887323945,
+      "scale": 309.859154929577,
+      "direction": 1
+    }
+  },
+  "9-8_b7": {
+    "id": "9-8_b7",
+    "quantity": "AJ1_limit",
+    "unit": "A2/(cm mm2)",
+    "branch": "IP23/IC01; semi_open; layers=2; 2p=4; class F",
+    "domain": [
+      470.983358547655,
+      708.4720121028741
+    ],
+    "approval": "PROVISIONAL_SCAN_DIGITIZATION",
+    "printed_page": 133,
+    "pdf_page": 134,
+    "function": "smooth_monotone_cubic",
+    "smooth_model": {
+      "kind": "cubic",
+      "parameters": [
+        0.032969282907564845,
+        1.4898607047508463,
+        0.5878151962420137,
+        0.8118179448826466
+      ],
+      "n_parameters": 4,
+      "rmse": 0.01271522552117768,
+      "max_res": 0.032969282907564845,
+      "x_transform": "x",
+      "t0": 470.983358547655,
+      "tspan": 237.48865355521917,
+      "offset": 3169.0140845070423,
+      "scale": 232.394366197183,
+      "direction": 1
+    }
+  },
+  "9-8_b8": {
+    "id": "9-8_b8",
+    "quantity": "AJ1_limit",
+    "unit": "A2/(cm mm2)",
+    "branch": "IP23/IC01; open; layers=2; U=6000V; 2p=4; class F",
+    "domain": [
+      598.9712556732222,
+      997.1558245083205
+    ],
+    "approval": "PROVISIONAL_SCAN_DIGITIZATION",
+    "printed_page": 133,
+    "pdf_page": 134,
+    "function": "smooth_monotone_exponential",
+    "smooth_model": {
+      "kind": "exponential",
+      "parameters": [
+        0.012933858015754415,
+        1.825950305904,
+        -1.4570285911633756
+      ],
+      "n_parameters": 3,
+      "rmse": 0.019306086375240256,
+      "max_res": 0.05029548750313273,
+      "x_transform": "x",
+      "t0": 598.9712556732222,
+      "tspan": 398.1845688350983,
+      "offset": 2394.3661971830984,
+      "scale": 154.92957746478942,
+      "direction": 1
+    }
+  },
+  "9-24_a_1": {
+    "id": "9-24_a_1",
+    "quantity": "alpha1",
+    "unit": "W/(mm2 K)",
+    "branch": "IP44/IC0141; U<=660V; 2p=2; Dn1=80..500mm",
+    "domain": [
+      5.242085661080075,
+      42.16014897579144
+    ],
+    "approval": "PROVISIONAL_SCAN_DIGITIZATION",
+    "printed_page": 190,
+    "pdf_page": 191,
+    "function": "smooth_monotone_rational",
+    "smooth_model": {
+      "kind": "rational",
+      "parameters": [
+        0.0034141130435757774,
+        2.4611995996093166,
+        1.4788553138673013
+      ],
+      "n_parameters": 3,
+      "rmse": 0.003907749748407386,
+      "max_res": 0.01636907210411845,
+      "x_transform": "x",
+      "t0": 5.242085661080075,
+      "tspan": 36.91806331471136,
+      "offset": 0.00012097902097902088,
+      "scale": 6.713286713286719e-05,
+      "direction": 1
+    }
+  },
+  "9-24_a_2": {
+    "id": "9-24_a_2",
+    "quantity": "alpha1",
+    "unit": "W/(mm2 K)",
+    "branch": "IP44/IC0141; U<=660V; 2p=2; Dn1>500..700mm",
+    "domain": [
+      40.1024208566108,
+      69.51582867783985
+    ],
+    "approval": "PROVISIONAL_SCAN_DIGITIZATION",
+    "printed_page": 190,
+    "pdf_page": 191,
+    "function": "smooth_monotone_logarithmic",
+    "smooth_model": {
+      "kind": "logarithmic",
+      "parameters": [
+        0.011822667684036408,
+        1.966863828564107,
+        2.480995412388038
+      ],
+      "n_parameters": 3,
+      "rmse": 0.0067681147533753695,
+      "max_res": 0.01567824581576449,
+      "x_transform": "x",
+      "t0": 40.1024208566108,
+      "tspan": 29.41340782122905,
+      "offset": 0.000122027972027972,
+      "scale": 2.569930069930076e-05,
+      "direction": 1
+    }
+  },
+  "9-24_b_1": {
+    "id": "9-24_b_1",
+    "quantity": "alpha1",
+    "unit": "W/(mm2 K)",
+    "branch": "IP44/IC0141; U<=660V; 2p=4,6,8,10,12; Dn1=80..500; 2p=4,6,8",
+    "domain": [
+      0.5947955390334512,
+      29.81412639405204
+    ],
+    "approval": "PROVISIONAL_SCAN_DIGITIZATION",
+    "printed_page": 190,
+    "pdf_page": 191,
+    "function": "smooth_monotone_exponential",
+    "smooth_model": {
+      "kind": "exponential",
+      "parameters": [
+        0.01070575577509238,
+        1.7447449386760867,
+        -1.2626274554932428
+      ],
+      "n_parameters": 3,
+      "rmse": 0.00390201626570311,
+      "max_res": 0.012288244273914228,
+      "x_transform": "x",
+      "t0": 0.5947955390334512,
+      "tspan": 29.219330855018587,
+      "offset": 6.557093425605542e-05,
+      "scale": 7.577854671280275e-05,
+      "direction": 1
+    }
+  },
+  "9-24_b_2": {
+    "id": "9-24_b_2",
+    "quantity": "alpha1",
+    "unit": "W/(mm2 K)",
+    "branch": "IP44/IC0141; U<=660V; 2p=4,6,8,10,12; Dn1>500..700; 2p=4,6,8",
+    "domain": [
+      9.591078066914488,
+      39.47955390334572
+    ],
+    "approval": "PROVISIONAL_SCAN_DIGITIZATION",
+    "printed_page": 190,
+    "pdf_page": 191,
+    "function": "smooth_monotone_quadratic",
+    "smooth_model": {
+      "kind": "quadratic",
+      "parameters": [
+        -0.015593672677253853,
+        1.6510404680673616,
+        0.375330507762455
+      ],
+      "n_parameters": 3,
+      "rmse": 0.008470622482775305,
+      "max_res": 0.03758254817975937,
+      "x_transform": "x",
+      "t0": 9.591078066914488,
+      "tspan": 29.88847583643123,
+      "offset": 7.698961937716263e-05,
+      "scale": 4.619377162629763e-05,
+      "direction": 1
+    }
+  },
+  "9-24_b_3": {
+    "id": "9-24_b_3",
+    "quantity": "alpha1",
+    "unit": "W/(mm2 K)",
+    "branch": "IP44/IC0141; U<=660V; 2p=4,6,8,10,12; Dn1>500..700; 2p=10,12",
+    "domain": [
+      5.576208178438655,
+      19.62825278810409
+    ],
+    "approval": "PROVISIONAL_SCAN_DIGITIZATION",
+    "printed_page": 190,
+    "pdf_page": 191,
+    "function": "smooth_monotone_logarithmic",
+    "smooth_model": {
+      "kind": "logarithmic",
+      "parameters": [
+        0.002214987390524183,
+        1.0686888369637089,
+        0.19455539351805667
+      ],
+      "n_parameters": 3,
+      "rmse": 0.009575433803915236,
+      "max_res": 0.02127569799109741,
+      "x_transform": "x",
+      "t0": 5.576208178438655,
+      "tspan": 14.052044609665433,
+      "offset": 5.311418685121106e-05,
+      "scale": 2.9065743944636716e-05,
+      "direction": 1
+    }
+  },
+  "9-24_c_1": {
+    "id": "9-24_c_1",
+    "quantity": "alpha1",
+    "unit": "W/(mm2 K)",
+    "branch": "IP44/IC0151; U=6000V; 2p=4,6,8,10,12; single visible curve",
+    "domain": [
+      4.452690166975879,
+      57.10575139146568
+    ],
+    "approval": "PROVISIONAL_SCAN_DIGITIZATION",
+    "printed_page": 190,
+    "pdf_page": 191,
+    "function": "smooth_monotone_linear_exp",
+    "smooth_model": {
+      "kind": "linear_exp",
+      "parameters": [
+        -0.005810675907627545,
+        0.8641538519445459,
+        0.1374209287310948,
+        18.70006155711659
+      ],
+      "n_parameters": 4,
+      "x_transform": "x",
+      "t0": 4.452690166975879,
+      "tspan": 52.653061224489804,
+      "offset": 7.662116040955632e-05,
+      "scale": 9.343003412969284e-05,
+      "direction": 1
+    }
+  },
+  "9-24_d_1": {
+    "id": "9-24_d_1",
+    "quantity": "alpha1",
+    "unit": "W/(mm2 K)",
+    "branch": "IP23/IC01; U<=660V; 2p=2; Dn1=80..500",
+    "domain": [
+      5.1205936920222435,
+      42.14285714285712
+    ],
+    "approval": "PROVISIONAL_SCAN_DIGITIZATION",
+    "printed_page": 190,
+    "pdf_page": 191,
+    "function": "smooth_monotone_cubic",
+    "smooth_model": {
+      "kind": "cubic",
+      "parameters": [
+        0.00937602061474713,
+        0.8989111933923168,
+        1.392416092827634,
+        0.7018083602918195
+      ],
+      "n_parameters": 4,
+      "rmse": 0.004740063412960619,
+      "max_res": 0.00937602061474713,
+      "x_transform": "x",
+      "t0": 5.1205936920222435,
+      "tspan": 37.02226345083487,
+      "offset": 0.00011689419795221846,
+      "scale": 0.00013105802047781566,
+      "direction": 1
+    }
+  },
+  "9-24_d_2": {
+    "id": "9-24_d_2",
+    "quantity": "alpha1",
+    "unit": "W/(mm2 K)",
+    "branch": "IP23/IC01; U<=660V; 2p=2; Dn1>500..700",
+    "domain": [
+      40.454545454545446,
+      67.5881261595547
+    ],
+    "approval": "PROVISIONAL_SCAN_DIGITIZATION",
+    "printed_page": 190,
+    "pdf_page": 191,
+    "function": "smooth_monotone_quadratic",
+    "smooth_model": {
+      "kind": "quadratic",
+      "parameters": [
+        0.0031024824998684974,
+        1.2122223080033223,
+        0.7895144483013782
+      ],
+      "n_parameters": 3,
+      "rmse": 0.009568863489201855,
+      "max_res": 0.03355437406690687,
+      "x_transform": "x",
+      "t0": 40.454545454545446,
+      "tspan": 27.13358070500926,
+      "offset": 0.00014351535836177475,
+      "scale": 2.303754266211601e-05,
+      "direction": 1
+    }
+  },
+  "9-24_e_1": {
+    "id": "9-24_e_1",
+    "quantity": "alpha1",
+    "unit": "W/(mm2 K)",
+    "branch": "IP23/IC01; U<=660V; 2p=4,6,8,10,12; Dn1=80..500; 2p=4,6,8",
+    "domain": [
+      0.9719626168224262,
+      30.130841121495315
+    ],
+    "approval": "PROVISIONAL_SCAN_DIGITIZATION",
+    "printed_page": 190,
+    "pdf_page": 191,
+    "function": "smooth_monotone_quadratic",
+    "smooth_model": {
+      "kind": "quadratic",
+      "parameters": [
+        0.004129230560903637,
+        1.1759338986381884,
+        0.8197764135016796
+      ],
+      "n_parameters": 3,
+      "rmse": 0.006357289196919633,
+      "max_res": 0.034665196257087305,
+      "x_transform": "x",
+      "t0": 0.9719626168224262,
+      "tspan": 29.158878504672888,
+      "offset": 6.587030716723557e-05,
+      "scale": 0.00012337883959044363,
+      "direction": 1
+    }
+  },
+  "9-24_e_2": {
+    "id": "9-24_e_2",
+    "quantity": "alpha1",
+    "unit": "W/(mm2 K)",
+    "branch": "IP23/IC01; U<=660V; 2p=4,6,8,10,12; Dn1>500..700; 2p=4,6,8",
+    "domain": [
+      9.271028037383163,
+      39.77570093457943
+    ],
+    "approval": "PROVISIONAL_SCAN_DIGITIZATION",
+    "printed_page": 190,
+    "pdf_page": 191,
+    "function": "smooth_monotone_quadratic",
+    "smooth_model": {
+      "kind": "quadratic",
+      "parameters": [
+        -0.0025907367316898577,
+        1.149211892312827,
+        0.8709164239855893
+      ],
+      "n_parameters": 3,
+      "rmse": 0.0032512330826058988,
+      "max_res": 0.0143227364860119,
+      "x_transform": "x",
+      "t0": 9.271028037383163,
+      "tspan": 30.504672897196272,
+      "offset": 8.225255972696253e-05,
+      "scale": 7.474402730375413e-05,
+      "direction": 1
+    }
+  },
+  "9-24_e_3": {
+    "id": "9-24_e_3",
+    "quantity": "alpha1",
+    "unit": "W/(mm2 K)",
+    "branch": "IP23/IC01; U<=660V; 2p=4,6,8,10,12; Dn1>500..700; 2p=10,12",
+    "domain": [
+      6.429906542056064,
+      19.58878504672895
+    ],
+    "approval": "PROVISIONAL_SCAN_DIGITIZATION",
+    "printed_page": 190,
+    "pdf_page": 191,
+    "function": "smooth_monotone_quadratic",
+    "smooth_model": {
+      "kind": "quadratic",
+      "parameters": [
+        -0.004849727516784702,
+        1.132819973289754,
+        0.9035016852288879
+      ],
+      "n_parameters": 3,
+      "rmse": 0.006096689044349935,
+      "max_res": 0.021311101742536698,
+      "x_transform": "x",
+      "t0": 6.429906542056064,
+      "tspan": 13.158878504672888,
+      "offset": 6.126279863481226e-05,
+      "scale": 3.1996587030716785e-05,
+      "direction": 1
+    }
+  },
+  "9-24_f_1": {
+    "id": "9-24_f_1",
+    "quantity": "alpha1",
+    "unit": "W/(mm2 K)",
+    "branch": "IP23/IC01; U=6000V; 2p=4,6,8,10,12; single visible curve",
+    "domain": [
+      5.009276437847868,
+      57.773654916512065
+    ],
+    "approval": "PROVISIONAL_SCAN_DIGITIZATION",
+    "printed_page": 190,
+    "pdf_page": 191,
+    "function": "smooth_monotone_quadratic",
+    "smooth_model": {
+      "kind": "quadratic",
+      "parameters": [
+        -0.004886505513403494,
+        1.4810821362060747,
+        0.5284415417867898
+      ],
+      "n_parameters": 3,
+      "rmse": 0.005336569020395321,
+      "max_res": 0.02255192716794574,
+      "x_transform": "x",
+      "t0": 5.009276437847868,
+      "tspan": 52.7643784786642,
+      "offset": 9.263698630136987e-05,
+      "scale": 7.34589041095891e-05,
+      "direction": 1
+    }
+  },
+  "9-25_a_1": {
+    "id": "9-25_a_1",
+    "quantity": "alpha_air",
+    "unit": "W/(mm2 K)",
+    "branch": "IP44/IC0141; U<=660V; 2p=2; Dn1=80..300",
+    "domain": [
+      5.240295748613682,
+      26.987060998151577
+    ],
+    "approval": "PROVISIONAL_SCAN_DIGITIZATION",
+    "printed_page": 191,
+    "pdf_page": 192,
+    "function": "smooth_monotone_quadratic",
+    "smooth_model": {
+      "kind": "quadratic",
+      "parameters": [
+        0.005978345754303127,
+        1.252920776043916,
+        0.7435795231404453
+      ],
+      "n_parameters": 3,
+      "rmse": 0.00440965870560066,
+      "max_res": 0.012775503893492357,
+      "x_transform": "x",
+      "t0": 5.240295748613682,
+      "tspan": 21.746765249537894,
+      "offset": 1.3125000000000004e-05,
+      "scale": 1.2187500000000001e-05,
+      "direction": 1
+    }
+  },
+  "9-25_a_2": {
+    "id": "9-25_a_2",
+    "quantity": "alpha_air",
+    "unit": "W/(mm2 K)",
+    "branch": "IP44/IC0141; U<=660V; 2p=2; Dn1>300..500",
+    "domain": [
+      24.944547134935306,
+      42.12569316081331
+    ],
+    "approval": "PROVISIONAL_SCAN_DIGITIZATION",
+    "printed_page": 191,
+    "pdf_page": 192,
+    "function": "smooth_monotone_quadratic",
+    "smooth_model": {
+      "kind": "quadratic",
+      "parameters": [
+        -0.0031591661420072976,
+        1.1434029817972515,
+        0.8712662822533681
+      ],
+      "n_parameters": 3,
+      "rmse": 0.0037933876701543075,
+      "max_res": 0.008514792922320713,
+      "x_transform": "x",
+      "t0": 24.944547134935306,
+      "tspan": 17.181146025878007,
+      "offset": 2.052083333333334e-05,
+      "scale": 1.0104166666666667e-05,
+      "direction": 1
+    }
+  },
+  "9-25_a_3": {
+    "id": "9-25_a_3",
+    "quantity": "alpha_air",
+    "unit": "W/(mm2 K)",
+    "branch": "IP44/IC0141; U<=660V; 2p=2; Dn1>500..700",
+    "domain": [
+      39.72273567467653,
+      70.00000000000001
+    ],
+    "approval": "PROVISIONAL_SCAN_DIGITIZATION",
+    "printed_page": 191,
+    "pdf_page": 192,
+    "function": "smooth_monotone_quadratic",
+    "smooth_model": {
+      "kind": "quadratic",
+      "parameters": [
+        0.01602151904964486,
+        1.5127335561123376,
+        0.4879157322470834
+      ],
+      "n_parameters": 3,
+      "rmse": 0.006834871964549874,
+      "max_res": 0.018099299325231105,
+      "x_transform": "x",
+      "t0": 39.72273567467653,
+      "tspan": 30.277264325323486,
+      "offset": 1.854166666666667e-05,
+      "scale": 1.0104166666666667e-05,
+      "direction": 1
+    }
+  },
+  "9-25_b_1": {
+    "id": "9-25_b_1",
+    "quantity": "alpha_air",
+    "unit": "W/(mm2 K)",
+    "branch": "IP44/IC0141; U<=660V; 2p=4,6,8,10,12; Dn1=80..300; 2p=4,6,8",
+    "domain": [
+      1.694290976058932,
+      29.686924493554336
+    ],
+    "approval": "PROVISIONAL_SCAN_DIGITIZATION",
+    "printed_page": 191,
+    "pdf_page": 192,
+    "function": "smooth_monotone_rational",
+    "smooth_model": {
+      "kind": "rational",
+      "parameters": [
+        -0.0168442689168288,
+        3.273001146033936,
+        2.2133125064458543
+      ],
+      "n_parameters": 3,
+      "rmse": 0.005966855835250766,
+      "max_res": 0.0168442689168288,
+      "x_transform": "x",
+      "t0": 1.694290976058932,
+      "tspan": 27.992633517495406,
+      "offset": 1.0311418685121105e-05,
+      "scale": 2.3771626297577862e-05,
+      "direction": 1
+    }
+  },
+  "9-25_b_2": {
+    "id": "9-25_b_2",
+    "quantity": "alpha_air",
+    "unit": "W/(mm2 K)",
+    "branch": "IP44/IC0141; U<=660V; 2p=4,6,8,10,12; Dn1>300..700; 2p=4,6,8,10,12",
+    "domain": [
+      6.187845303867405,
+      37.716390423572754
+    ],
+    "approval": "PROVISIONAL_SCAN_DIGITIZATION",
+    "printed_page": 191,
+    "pdf_page": 192,
+    "function": "smooth_monotone_logarithmic",
+    "smooth_model": {
+      "kind": "logarithmic",
+      "parameters": [
+        0.009278200955755832,
+        2.1778409541171793,
+        3.227882610002323
+      ],
+      "n_parameters": 3,
+      "rmse": 0.007813967447649652,
+      "max_res": 0.01839249948578414,
+      "x_transform": "x",
+      "t0": 6.187845303867405,
+      "tspan": 31.52854511970535,
+      "offset": 1.041522491349481e-05,
+      "scale": 2.641868512110727e-05,
+      "direction": 1
+    }
+  },
+  "9-25_c_1": {
+    "id": "9-25_c_1",
+    "quantity": "alpha_air",
+    "unit": "W/(mm2 K)",
+    "branch": "IP44/IC0151; U=6000V; 2p=4,6,8,10,12; single visible curve",
+    "domain": [
+      5.202952029520292,
+      56.125461254612524
+    ],
+    "approval": "PROVISIONAL_SCAN_DIGITIZATION",
+    "printed_page": 191,
+    "pdf_page": 192,
+    "function": "smooth_monotone_logistic",
+    "smooth_model": {
+      "kind": "logistic",
+      "parameters": [
+        -0.47263362577081514,
+        1.5320152724280498,
+        4.246807930458321,
+        0.17926303737881694
+      ],
+      "n_parameters": 4,
+      "rmse": 0.006736959963265754,
+      "max_res": 0.015106453630992778,
+      "x_transform": "x",
+      "t0": 5.202952029520292,
+      "tspan": 50.922509225092234,
+      "offset": 0.00026132404181184723,
+      "scale": 0.0012282229965156787,
+      "direction": 1
+    }
+  },
+  "9-25_d_1": {
+    "id": "9-25_d_1",
+    "quantity": "alpha_air",
+    "unit": "W/(mm2 K)",
+    "branch": "IP23/IC01; U<=660V; 2p=2; Dn1=80..500",
+    "domain": [
+      5.119047619047633,
+      43.69047619047619
+    ],
+    "approval": "PROVISIONAL_SCAN_DIGITIZATION",
+    "printed_page": 191,
+    "pdf_page": 192,
+    "function": "smooth_monotone_logarithmic",
+    "smooth_model": {
+      "kind": "logarithmic",
+      "parameters": [
+        0.0004585639872889249,
+        1.9987421097574791,
+        2.5225311020593693
+      ],
+      "n_parameters": 3,
+      "rmse": 0.011262769864379794,
+      "max_res": 0.0480761710200589,
+      "x_transform": "x",
+      "t0": 5.119047619047633,
+      "tspan": 38.571428571428555,
+      "offset": 0.0005156794425087103,
+      "scale": 0.0012909407665505222,
+      "direction": 1
+    }
+  },
+  "9-25_d_2": {
+    "id": "9-25_d_2",
+    "quantity": "alpha_air",
+    "unit": "W/(mm2 K)",
+    "branch": "IP23/IC01; U<=660V; 2p=2; Dn1>500..700",
+    "domain": [
+      40.000000000000014,
+      69.76190476190477
+    ],
+    "approval": "PROVISIONAL_SCAN_DIGITIZATION",
+    "printed_page": 191,
+    "pdf_page": 192,
+    "function": "smooth_monotone_quadratic",
+    "smooth_model": {
+      "kind": "quadratic",
+      "parameters": [
+        -0.0050677096247209105,
+        1.1400690739455628,
+        0.8842949753031742
+      ],
+      "n_parameters": 3,
+      "rmse": 0.005017116612319177,
+      "max_res": 0.01575265361576063,
+      "x_transform": "x",
+      "t0": 40.000000000000014,
+      "tspan": 29.76190476190476,
+      "offset": 0.0009181184668989543,
+      "scale": 0.0004965156794425087,
+      "direction": 1
+    }
+  },
+  "9-25_e_1": {
+    "id": "9-25_e_1",
+    "quantity": "alpha_air",
+    "unit": "W/(mm2 K)",
+    "branch": "IP23/IC01; U<=660V; 2p=4,6,8,10,12; Dn1=80..500; 2p=4,6,8",
+    "domain": [
+      4.666666666666664,
+      29.629629629629623
+    ],
+    "approval": "PROVISIONAL_SCAN_DIGITIZATION",
+    "printed_page": 191,
+    "pdf_page": 192,
+    "function": "smooth_monotone_logarithmic",
+    "smooth_model": {
+      "kind": "logarithmic",
+      "parameters": [
+        -0.003283468044711317,
+        1.2048888361223842,
+        0.43158996129369925
+      ],
+      "n_parameters": 3,
+      "rmse": 0.003237405686517916,
+      "max_res": 0.011376629761797097,
+      "x_transform": "x",
+      "t0": 4.666666666666664,
+      "tspan": 24.96296296296296,
+      "offset": 0.0005204081632653054,
+      "scale": 0.0010714285714285717,
+      "direction": 1
+    }
+  },
+  "9-25_e_2": {
+    "id": "9-25_e_2",
+    "quantity": "alpha_air",
+    "unit": "W/(mm2 K)",
+    "branch": "IP23/IC01; U<=660V; 2p=4,6,8,10,12; Dn1>500..700; 2p=4,6,8,10,12",
+    "domain": [
+      7.185185185185184,
+      37.481481481481474
+    ],
+    "approval": "PROVISIONAL_SCAN_DIGITIZATION",
+    "printed_page": 191,
+    "pdf_page": 192,
+    "function": "smooth_monotone_logarithmic",
+    "smooth_model": {
+      "kind": "logarithmic",
+      "parameters": [
+        0.008077176589930134,
+        1.3778477413833512,
+        0.8563839909461037
+      ],
+      "n_parameters": 3,
+      "rmse": 0.0024684632312502574,
+      "max_res": 0.008077176589930134,
+      "x_transform": "x",
+      "t0": 7.185185185185184,
+      "tspan": 30.29629629629629,
+      "offset": 0.0005051020408163267,
+      "scale": 0.000913265306122449,
+      "direction": 1
+    }
+  },
+  "9-25_f_1": {
+    "id": "9-25_f_1",
+    "quantity": "alpha_air",
+    "unit": "W/(mm2 K)",
+    "branch": "IP23/IC01; U=6000V; 2p=4,6,8,10,12; single visible curve",
+    "domain": [
+      5.164835164835159,
+      58.021978021978015
+    ],
+    "approval": "PROVISIONAL_SCAN_DIGITIZATION",
+    "printed_page": 191,
+    "pdf_page": 192,
+    "function": "smooth_monotone_quadratic",
+    "smooth_model": {
+      "kind": "quadratic",
+      "parameters": [
+        -0.02832969304175172,
+        1.9351473544991613,
+        0.13081988449024193
+      ],
+      "n_parameters": 3,
+      "rmse": 0.00836930741823311,
+      "max_res": 0.02832969304175172,
+      "x_transform": "x",
+      "t0": 5.164835164835159,
+      "tspan": 52.857142857142854,
+      "offset": 0.0005612244897959177,
+      "scale": 0.0015816326530612248,
+      "direction": 1
+    }
+  },
+  "9-26": {
+    "id": "9-26",
+    "quantity": "lambda_eq",
+    "unit": "W/(mm K)",
+    "branch": "d=bare conductor diameter; d_prime=insulated; x=d/d_prime<1",
+    "domain": [
+      0.5083333333333331,
+      0.9483333333333328
+    ],
+    "approval": "PROVISIONAL_SCAN_DIGITIZATION",
+    "printed_page": 191,
+    "pdf_page": 192,
+    "function": "smooth_monotone_logarithmic",
+    "smooth_model": {
+      "kind": "logarithmic",
+      "parameters": [
+        -0.005333350714777945,
+        0.26832388487292985,
+        -0.9739318833103836
+      ],
+      "n_parameters": 3,
+      "rmse": 0.008652542677635653,
+      "max_res": 0.03227215048346577,
+      "x_transform": "x",
+      "t0": 0.5083333333333331,
+      "tspan": 0.4399999999999997,
+      "offset": 0.0003145380434782608,
+      "scale": 0.0011820652173913045,
+      "direction": 1
+    }
+  },
+  "9-27_a_p4": {
+    "id": "9-27_a_p4",
+    "quantity": "alpha2",
+    "unit": "W/(mm2 K)",
+    "branch": "IP44/IC0141; Dn1=380..660mm; U<=660V; 2p=4",
+    "domain": [
+      20.088495575221238,
+      36.637168141592916
+    ],
+    "approval": "PROVISIONAL_SCAN_DIGITIZATION",
+    "printed_page": 193,
+    "pdf_page": 194,
+    "function": "smooth_monotone_logarithmic",
+    "smooth_model": {
+      "kind": "logarithmic",
+      "parameters": [
+        0.014020673973820556,
+        1.3628744229163459,
+        0.8230315191645436
+      ],
+      "n_parameters": 3,
+      "rmse": 0.006917794220365867,
+      "max_res": 0.017844298660343427,
+      "x_transform": "x",
+      "t0": 20.088495575221238,
+      "tspan": 16.54867256637168,
+      "offset": 0.0004815789473684211,
+      "scale": 5.877192982456142e-05,
+      "direction": 1
+    }
+  },
+  "9-27_a_p6-8": {
+    "id": "9-27_a_p6-8",
+    "quantity": "alpha2",
+    "unit": "W/(mm2 K)",
+    "branch": "IP44/IC0141; Dn1=380..660mm; U<=660V; 2p=6-8",
+    "domain": [
+      8.761061946902654,
+      27.43362831858407
+    ],
+    "approval": "PROVISIONAL_SCAN_DIGITIZATION",
+    "printed_page": 193,
+    "pdf_page": 194,
+    "function": "smooth_monotone_logarithmic",
+    "smooth_model": {
+      "kind": "logarithmic",
+      "parameters": [
+        0.013454489160092484,
+        1.3614647545015102,
+        0.8330801929744537
+      ],
+      "n_parameters": 3,
+      "rmse": 0.009205738253408011,
+      "max_res": 0.02295688410354231,
+      "x_transform": "x",
+      "t0": 8.761061946902654,
+      "tspan": 18.672566371681416,
+      "offset": 0.0003614035087719299,
+      "scale": 5.701754385964913e-05,
+      "direction": 1
+    }
+  },
+  "9-27_a_p10-12": {
+    "id": "9-27_a_p10-12",
+    "quantity": "alpha2",
+    "unit": "W/(mm2 K)",
+    "branch": "IP44/IC0141; Dn1=380..660mm; U<=660V; 2p=10-12",
+    "domain": [
+      8.053097345132741,
+      17.787610619469024
+    ],
+    "approval": "PROVISIONAL_SCAN_DIGITIZATION",
+    "printed_page": 193,
+    "pdf_page": 194,
+    "function": "smooth_monotone_exponential",
+    "smooth_model": {
+      "kind": "exponential",
+      "parameters": [
+        0.003066132946833608,
+        1.5456979550883057,
+        -0.930663849367819
+      ],
+      "n_parameters": 3,
+      "rmse": 0.003718862859776375,
+      "max_res": 0.009059665227106883,
+      "x_transform": "x",
+      "t0": 8.053097345132741,
+      "tspan": 9.734513274336283,
+      "offset": 0.0002228070175438597,
+      "scale": 0.0001403508771929825,
+      "direction": 1
+    }
+  },
+  "9-27_b_p4": {
+    "id": "9-27_b_p4",
+    "quantity": "alpha2",
+    "unit": "W/(mm2 K)",
+    "branch": "IP44/IC0141; Dn1=661..990mm; U=6000V; 2p=4",
+    "domain": [
+      31.362637362637376,
+      52.901098901098905
+    ],
+    "approval": "PROVISIONAL_SCAN_DIGITIZATION",
+    "printed_page": 193,
+    "pdf_page": 194,
+    "function": "smooth_monotone_quadratic",
+    "smooth_model": {
+      "kind": "quadratic",
+      "parameters": [
+        0.005967467687207982,
+        1.2239874150460304,
+        0.7609998597313186
+      ],
+      "n_parameters": 3,
+      "rmse": 0.005611661362997927,
+      "max_res": 0.023447812896958353,
+      "x_transform": "x",
+      "t0": 31.362637362637376,
+      "tspan": 21.53846153846153,
+      "offset": 0.00014529411764705892,
+      "scale": 4.764705882352938e-05,
+      "direction": 1
+    }
+  },
+  "9-27_b_p6-8": {
+    "id": "9-27_b_p6-8",
+    "quantity": "alpha2",
+    "unit": "W/(mm2 K)",
+    "branch": "IP44/IC0141; Dn1=661..990mm; U=6000V; 2p=6-8",
+    "domain": [
+      25.296703296703306,
+      40.06593406593408
+    ],
+    "approval": "PROVISIONAL_SCAN_DIGITIZATION",
+    "printed_page": 193,
+    "pdf_page": 194,
+    "function": "smooth_monotone_linear",
+    "smooth_model": {
+      "kind": "linear",
+      "parameters": [
+        0.015785144802378196,
+        0.996605408954004
+      ],
+      "n_parameters": 2,
+      "rmse": 0.006124950285084886,
+      "max_res": 0.015785144802378196,
+      "x_transform": "x",
+      "t0": 25.296703296703306,
+      "tspan": 14.769230769230774,
+      "offset": 0.00011794117647058832,
+      "scale": 3.4852941176470565e-05,
+      "direction": 1
+    }
+  },
+  "9-27_b_p10-12": {
+    "id": "9-27_b_p10-12",
+    "quantity": "alpha2",
+    "unit": "W/(mm2 K)",
+    "branch": "IP44/IC0141; Dn1=661..990mm; U=6000V; 2p=10-12",
+    "domain": [
+      15.714285714285722,
+      33.91208791208793
+    ],
+    "approval": "PROVISIONAL_SCAN_DIGITIZATION",
+    "printed_page": 193,
+    "pdf_page": 194,
+    "function": "smooth_monotone_logarithmic",
+    "smooth_model": {
+      "kind": "logarithmic",
+      "parameters": [
+        0.005790735929144068,
+        1.2333176091462454,
+        0.4996146755720609
+      ],
+      "n_parameters": 3,
+      "rmse": 0.007121819826901239,
+      "max_res": 0.020720807926552176,
+      "x_transform": "x",
+      "t0": 15.714285714285722,
+      "tspan": 18.197802197802204,
+      "offset": 7.4264705882353e-05,
+      "scale": 4.500000000000001e-05,
+      "direction": 1
+    }
+  },
+  "9-27_c_p4": {
+    "id": "9-27_c_p4",
+    "quantity": "alpha2",
+    "unit": "W/(mm2 K)",
+    "branch": "IP23/IC01; Dn1=380..660mm; U<=660V; 2p=4",
+    "domain": [
+      22.207792207792206,
+      34.4
+    ],
+    "approval": "BRANCH_MAPPING_REQUIRES_CONFIRMATION",
+    "printed_page": 193,
+    "pdf_page": 194,
+    "function": "smooth_monotone_quadratic",
+    "smooth_model": {
+      "kind": "quadratic",
+      "parameters": [
+        0.001210314017842112,
+        1.8657182700159065,
+        0.13530123440677586
+      ],
+      "n_parameters": 3,
+      "rmse": 0.005385986344423905,
+      "max_res": 0.011191158682534785,
+      "x_transform": "x",
+      "t0": 22.207792207792206,
+      "tspan": 12.192207792207792,
+      "offset": 8.922413793103448e-05,
+      "scale": 6.01293103448276e-05,
+      "direction": 1
+    }
+  },
+  "9-27_c_p6": {
+    "id": "9-27_c_p6",
+    "quantity": "alpha2",
+    "unit": "W/(mm2 K)",
+    "branch": "IP23/IC01; Dn1=380..660mm; U<=660V; 2p=6",
+    "domain": [
+      15.866666666666667,
+      23.96103896103896
+    ],
+    "approval": "BRANCH_MAPPING_REQUIRES_CONFIRMATION",
+    "printed_page": 193,
+    "pdf_page": 194,
+    "function": "smooth_monotone_logarithmic",
+    "smooth_model": {
+      "kind": "logarithmic",
+      "parameters": [
+        -0.00644821755825665,
+        1.4017553268116125,
+        0.8751641138333771
+      ],
+      "n_parameters": 3,
+      "rmse": 0.005242476039954275,
+      "max_res": 0.010770310466512723,
+      "x_transform": "x",
+      "t0": 15.866666666666667,
+      "tspan": 8.094372294372292,
+      "offset": 9.008620689655175e-05,
+      "scale": 3.53448275862069e-05,
+      "direction": 1
+    }
+  },
+  "9-27_c_p8-10": {
+    "id": "9-27_c_p8-10",
+    "quantity": "alpha2",
+    "unit": "W/(mm2 K)",
+    "branch": "IP23/IC01; Dn1=380..660mm; U<=660V; 2p=8-10",
+    "domain": [
+      7.2368421052631575,
+      18.53333333333333
+    ],
+    "approval": "BRANCH_MAPPING_REQUIRES_CONFIRMATION",
+    "printed_page": 193,
+    "pdf_page": 194,
+    "function": "smooth_monotone_cubic",
+    "smooth_model": {
+      "kind": "cubic",
+      "parameters": [
+        0.0028958154040805667,
+        0.5793499794188683,
+        1.589100337565662,
+        0.8467678165615118
+      ],
+      "n_parameters": 4,
+      "rmse": 0.009673330596690273,
+      "max_res": 0.029545907309270758,
+      "x_transform": "x",
+      "t0": 7.2368421052631575,
+      "tspan": 11.296491228070174,
+      "offset": 5.517241379310345e-05,
+      "scale": 5.775862068965519e-05,
+      "direction": 1
+    }
+  },
+  "9-27_c_p12": {
+    "id": "9-27_c_p12",
+    "quantity": "alpha2",
+    "unit": "W/(mm2 K)",
+    "branch": "IP23/IC01; Dn1=380..660mm; U<=660V; 2p=12",
+    "domain": [
+      4.473684210526316,
+      14.041095890410958
+    ],
+    "approval": "BRANCH_MAPPING_REQUIRES_CONFIRMATION",
+    "printed_page": 193,
+    "pdf_page": 194,
+    "function": "smooth_monotone_exponential",
+    "smooth_model": {
+      "kind": "exponential",
+      "parameters": [
+        0.01254480742301614,
+        0.5746773381394618,
+        1.0259217471989406
+      ],
+      "n_parameters": 3,
+      "rmse": 0.013687312035367624,
+      "max_res": 0.030226446625555792,
+      "x_transform": "x",
+      "t0": 4.473684210526316,
+      "tspan": 9.567411679884643,
+      "offset": 7.025862068965518e-05,
+      "scale": 3.685344827586206e-05,
+      "direction": 1
+    }
+  },
+  "9-27_d_p4-6": {
+    "id": "9-27_d_p4-6",
+    "quantity": "alpha2",
+    "unit": "W/(mm2 K)",
+    "branch": "IP23/IC01; Dn1=661..990mm; U=6000V; 2p=4-6",
+    "domain": [
+      21.504424778761084,
+      53.36283185840709
+    ],
+    "approval": "PROVISIONAL_SCAN_DIGITIZATION",
+    "printed_page": 193,
+    "pdf_page": 194,
+    "function": "smooth_monotone_quadratic",
+    "smooth_model": {
+      "kind": "quadratic",
+      "parameters": [
+        0.0030057173150903776,
+        1.5907428356424462,
+        0.41553614975019654
+      ],
+      "n_parameters": 3,
+      "rmse": 0.0027595576548805206,
+      "max_res": 0.007993609355527065,
+      "x_transform": "x",
+      "t0": 21.504424778761084,
+      "tspan": 31.858407079646007,
+      "offset": 0.00010752212389380528,
+      "scale": 9.336283185840714e-05,
+      "direction": 1
+    }
+  },
+  "9-27_d_p8-10-12": {
+    "id": "9-27_d_p8-10-12",
+    "quantity": "alpha2",
+    "unit": "W/(mm2 K)",
+    "branch": "IP23/IC01; Dn1=661..990mm; U=6000V; 2p=8-10-12",
+    "domain": [
+      18.230088495575227,
+      39.73451327433631
+    ],
+    "approval": "PROVISIONAL_SCAN_DIGITIZATION",
+    "printed_page": 193,
+    "pdf_page": 194,
+    "function": "smooth_monotone_linear",
+    "smooth_model": {
+      "kind": "linear",
+      "parameters": [
+        0.011826202219047094,
+        0.9964327134376604
+      ],
+      "n_parameters": 2,
+      "rmse": 0.018903854057790694,
+      "max_res": 0.059628858618377856,
+      "x_transform": "x",
+      "t0": 18.230088495575227,
+      "tspan": 21.50442477876108,
+      "offset": 6.106194690265488e-05,
+      "scale": 8.893805309734513e-05,
+      "direction": 1
+    }
+  },
+  "app14_k0": {
+    "id": "app14_k0",
+    "quantity": "H_of_B",
+    "unit": "A/cm",
+    "branch": "steel=2013; kz=0; low-field separation limited by scan",
+    "domain": [
+      1.8,
+      2.384300341296928
+    ],
+    "approval": "PROVISIONAL_SCAN_DIGITIZATION",
+    "printed_page": 395,
+    "pdf_page": 396,
+    "function": "smooth_monotone_exponential",
+    "smooth_model": {
+      "kind": "exponential",
+      "parameters": [
+        -0.0070320866739429205,
+        0.1980250254236939,
+        2.7256512093618728
+      ],
+      "n_parameters": 3,
+      "rmse": 0.004891618185671888,
+      "max_res": 0.029452245457405324,
+      "x_transform": "x",
+      "t0": 1.8027303754266213,
+      "tspan": 0.5815699658703068,
+      "offset": 15.159867695700092,
+      "scale": 192.116868798236,
+      "direction": 1
+    },
+    "left_segment": {
+      "kind": "cubic_hermite",
+      "domain": [
+        1.8,
+        2.0756212713880506
+      ],
+      "coefficients": [
+        15.0,
+        31.821631930972536,
+        -23.423438619522074,
+        26.60180668854811
+      ],
+      "coordinate": "u=(x-left)/(join-left)",
+      "preserved_suffix_from": 2.0756212713880506,
+      "suffix_original_domain": [
+        1.8027303754266213,
+        2.384300341296928
+      ],
+      "C1_join": true
+    }
+  },
+  "app14_k0.8": {
+    "id": "app14_k0.8",
+    "quantity": "H_of_B",
+    "unit": "A/cm",
+    "branch": "steel=2013; kz=0.8; low-field separation limited by scan",
+    "domain": [
+      2.208873720136519,
+      2.400682593856655
+    ],
+    "approval": "PROVISIONAL_SCAN_DIGITIZATION",
+    "printed_page": 395,
+    "pdf_page": 396,
+    "function": "smooth_monotone_quadratic",
+    "smooth_model": {
+      "kind": "quadratic",
+      "parameters": [
+        -0.005755792348346548,
+        0.7316062441338682,
+        1.3009719445201573
+      ],
+      "n_parameters": 3,
+      "rmse": 0.005082953086564659,
+      "max_res": 0.013764024364066318,
+      "x_transform": "x",
+      "t0": 2.2313993174061433,
+      "tspan": 0.1692832764505119,
+      "offset": 99.77949283351707,
+      "scale": 107.49724366041902,
+      "direction": 1
+    },
+    "left_segment": {
+      "kind": "cubic_hermite",
+      "domain": [
+        2.208873720136519,
+        2.2313993174061433
+      ],
+      "coefficients": [
+        90.0,
+        8.8232520915464,
+        -0.6291670994223431,
+        0.9666760288640326
+      ],
+      "coordinate": "u=(x-left)/(join-left)",
+      "preserved_suffix_from": 2.2313993174061433,
+      "suffix_original_domain": [
+        2.2313993174061433,
+        2.400682593856655
+      ],
+      "C1_join": true
+    }
+  },
+  "app14_k1.6": {
+    "id": "app14_k1.6",
+    "quantity": "H_of_B",
+    "unit": "A/cm",
+    "branch": "steel=2013; kz=1.6; low-field separation limited by scan",
+    "domain": [
+      2.1071672354948805,
+      2.417064846416382
+    ],
+    "approval": "PROVISIONAL_SCAN_DIGITIZATION",
+    "printed_page": 395,
+    "pdf_page": 396,
+    "function": "smooth_monotone_exponential",
+    "smooth_model": {
+      "kind": "exponential",
+      "parameters": [
+        0.0002762454808860601,
+        0.5230390893110054,
+        1.1939858061367912
+      ],
+      "n_parameters": 3,
+      "rmse": 0.004399555975074964,
+      "max_res": 0.00871346487455854,
+      "x_transform": "x",
+      "t0": 2.1071672354948805,
+      "tspan": 0.3098976109215017,
+      "offset": 54.85115766262403,
+      "scale": 152.42557883131207,
+      "direction": 1
+    }
+  },
+  "app14_k2.2": {
+    "id": "app14_k2.2",
+    "quantity": "H_of_B",
+    "unit": "A/cm",
+    "branch": "steel=2013; kz=2.2; low-field separation limited by scan",
+    "domain": [
+      2.230716723549488,
+      2.4409556313993175
+    ],
+    "approval": "PROVISIONAL_SCAN_DIGITIZATION",
+    "printed_page": 395,
+    "pdf_page": 396,
+    "function": "smooth_monotone_quadratic",
+    "smooth_model": {
+      "kind": "quadratic",
+      "parameters": [
+        0.0032167881582836452,
+        0.8580217640184803,
+        1.147200730183533
+      ],
+      "n_parameters": 3,
+      "rmse": 0.00382489610088245,
+      "max_res": 0.012515713955468244,
+      "x_transform": "x",
+      "t0": 2.2546075085324233,
+      "tspan": 0.18634812286689417,
+      "offset": 99.77949283351707,
+      "scale": 106.94597574421176,
+      "direction": 1
+    },
+    "left_segment": {
+      "kind": "cubic_hermite",
+      "domain": [
+        2.230716723549488,
+        2.2546075085324233
+      ],
+      "coefficients": [
+        90.0,
+        8.490859532341469,
+        1.624471336414949,
+        0.008184513110712999
+      ],
+      "coordinate": "u=(x-left)/(join-left)",
+      "preserved_suffix_from": 2.2546075085324233,
+      "suffix_original_domain": [
+        2.2546075085324233,
+        2.4409556313993175
+      ],
+      "C1_join": true
+    }
+  },
+  "app14_k2.8": {
+    "id": "app14_k2.8",
+    "quantity": "H_of_B",
+    "unit": "A/cm",
+    "branch": "steel=2013; kz=2.8; low-field separation limited by scan",
+    "domain": [
+      1.8,
+      2.453924914675768
+    ],
+    "approval": "PROVISIONAL_SCAN_DIGITIZATION",
+    "printed_page": 395,
+    "pdf_page": 396,
+    "function": "smooth_monotone_quadratic",
+    "smooth_model": {
+      "kind": "quadratic",
+      "parameters": [
+        0.0010332499161906908,
+        0.5571575964244008,
+        1.4581256619225356
+      ],
+      "n_parameters": 3,
+      "rmse": 0.0039163525162737856,
+      "max_res": 0.013438345897098913,
+      "x_transform": "x",
+      "t0": 2.119453924914676,
+      "tspan": 0.3344709897610918,
+      "offset": 49.88974641675853,
+      "scale": 155.4575523704521,
+      "direction": 1
+    },
+    "left_segment": {
+      "kind": "cubic_hermite",
+      "domain": [
+        1.8,
+        2.119453924914676
+      ],
+      "coefficients": [
+        15.0,
+        36.741077612088425,
+        -51.056584858752345,
+        49.365880166380435
+      ],
+      "coordinate": "u=(x-left)/(join-left)",
+      "preserved_suffix_from": 2.119453924914676,
+      "suffix_original_domain": [
+        2.119453924914676,
+        2.453924914675768
+      ],
+      "C1_join": true
+    }
+  },
+  "app15_k0": {
+    "id": "app15_k0",
+    "quantity": "H_of_B",
+    "unit": "A/cm",
+    "branch": "steel=2312; kz=0; low-field separation limited by scan",
+    "domain": [
+      1.8029090909090912,
+      2.4429090909090907
+    ],
+    "approval": "PROVISIONAL_SCAN_DIGITIZATION",
+    "printed_page": 395,
+    "pdf_page": 396,
+    "function": "smooth_monotone_logarithmic",
+    "smooth_model": {
+      "kind": "logarithmic",
+      "parameters": [
+        0.009317567681437237,
+        0.3456391560342916,
+        -0.9319204002079358
+      ],
+      "n_parameters": 3,
+      "rmse": 0.004966720607571991,
+      "max_res": 0.024431061589220593,
+      "x_transform": "x",
+      "t0": 1.8029090909090912,
+      "tspan": 0.6399999999999995,
+      "offset": 7.368421052631555,
+      "scale": 490.5263157894737,
+      "direction": 1
+    }
+  },
+  "app15_k0.8": {
+    "id": "app15_k0.8",
+    "quantity": "H_of_B",
+    "unit": "A/cm",
+    "branch": "steel=2312; kz=0.8; low-field separation limited by scan",
+    "domain": [
+      2.0705454545454547,
+      2.482181818181818
+    ],
+    "approval": "PROVISIONAL_SCAN_DIGITIZATION",
+    "printed_page": 395,
+    "pdf_page": 396,
+    "function": "smooth_monotone_rational",
+    "smooth_model": {
+      "kind": "rational",
+      "parameters": [
+        -0.009158792615776968,
+        0.5313793338486431,
+        -0.4770922219466996
+      ],
+      "n_parameters": 3,
+      "rmse": 0.003676923981772085,
+      "max_res": 0.012889008383763834,
+      "x_transform": "x",
+      "t0": 2.2654545454545456,
+      "tspan": 0.21672727272727244,
+      "offset": 198.94736842105254,
+      "scale": 296.84210526315803,
+      "direction": 1
+    },
+    "left_segment": {
+      "kind": "cubic_hermite",
+      "domain": [
+        2.0705454545454547,
+        2.2654545454545456
+      ],
+      "coefficients": [
+        100.0,
+        60.9281326502642,
+        24.97337290189381,
+        10.327147587158663
+      ],
+      "coordinate": "u=(x-left)/(join-left)",
+      "preserved_suffix_from": 2.2654545454545456,
+      "suffix_original_domain": [
+        2.2654545454545456,
+        2.482181818181818
+      ],
+      "C1_join": true
+    }
+  },
+  "app15_k1.6": {
+    "id": "app15_k1.6",
+    "quantity": "H_of_B",
+    "unit": "A/cm",
+    "branch": "steel=2312; kz=1.6; low-field separation limited by scan",
+    "domain": [
+      1.9381818181818184,
+      2.5214545454545454
+    ],
+    "approval": "PROVISIONAL_SCAN_DIGITIZATION",
+    "printed_page": 395,
+    "pdf_page": 396,
+    "function": "smooth_monotone_exponential",
+    "smooth_model": {
+      "kind": "exponential",
+      "parameters": [
+        -0.0025314499540355223,
+        0.4693614794362478,
+        1.370474754742019
+      ],
+      "n_parameters": 3,
+      "rmse": 0.003379585720093237,
+      "max_res": 0.009589978877784344,
+      "x_transform": "x",
+      "t0": 2.287272727272727,
+      "tspan": 0.23418181818181827,
+      "offset": 198.94736842105254,
+      "scale": 296.84210526315803,
+      "direction": 1
+    },
+    "left_segment": {
+      "kind": "cubic_hermite",
+      "domain": [
+        1.9381818181818184,
+        2.287272727272727
+      ],
+      "coefficients": [
+        50.0,
+        72.84604521933386,
+        91.20438811712938,
+        -15.85450584913491
+      ],
+      "coordinate": "u=(x-left)/(join-left)",
+      "preserved_suffix_from": 2.287272727272727,
+      "suffix_original_domain": [
+        2.287272727272727,
+        2.5214545454545454
+      ],
+      "C1_join": true
+    }
+  },
+  "app15_k2.2": {
+    "id": "app15_k2.2",
+    "quantity": "H_of_B",
+    "unit": "A/cm",
+    "branch": "steel=2312; kz=2.2; low-field separation limited by scan",
+    "domain": [
+      2.099636363636364,
+      2.5767272727272728
+    ],
+    "approval": "PROVISIONAL_SCAN_DIGITIZATION",
+    "printed_page": 395,
+    "pdf_page": 396,
+    "function": "smooth_monotone_logarithmic",
+    "smooth_model": {
+      "kind": "logarithmic",
+      "parameters": [
+        -0.019306491108872566,
+        0.6478966199576143,
+        -0.6325249687326332
+      ],
+      "n_parameters": 3,
+      "rmse": 0.004811839812212451,
+      "max_res": 0.025787944630625392,
+      "x_transform": "x",
+      "t0": 2.3076363636363637,
+      "tspan": 0.26909090909090905,
+      "offset": 198.94736842105254,
+      "scale": 296.84210526315803,
+      "direction": 1
+    },
+    "left_segment": {
+      "kind": "cubic_hermite",
+      "domain": [
+        2.099636363636364,
+        2.3076363636363637
+      ],
+      "coefficients": [
+        100.0,
+        66.66478990154664,
+        -2.3408914237936074,
+        28.892490477297315
+      ],
+      "coordinate": "u=(x-left)/(join-left)",
+      "preserved_suffix_from": 2.3076363636363637,
+      "suffix_original_domain": [
+        2.3076363636363637,
+        2.5767272727272728
+      ],
+      "C1_join": true
+    }
+  },
+  "app15_k2.8": {
+    "id": "app15_k2.8",
+    "quantity": "H_of_B",
+    "unit": "A/cm",
+    "branch": "steel=2312; kz=2.8; low-field separation limited by scan",
+    "domain": [
+      1.8029090909090912,
+      2.5999999999999996
+    ],
+    "approval": "PROVISIONAL_SCAN_DIGITIZATION",
+    "printed_page": 395,
+    "pdf_page": 396,
+    "function": "smooth_monotone_rational",
+    "smooth_model": {
+      "kind": "rational",
+      "parameters": [
+        0.009573865647513237,
+        0.3465583456758171,
+        -0.6500490300279941
+      ],
+      "n_parameters": 3,
+      "rmse": 0.003708554400102444,
+      "max_res": 0.013387302434389035,
+      "x_transform": "x",
+      "t0": 1.8029090909090912,
+      "tspan": 0.7970909090909084,
+      "offset": 7.368421052631555,
+      "scale": 465.2631578947368,
+      "direction": 1
+    }
+  },
+  "app16_k0": {
+    "id": "app16_k0",
+    "quantity": "H_of_B",
+    "unit": "A/cm",
+    "branch": "steel=2411; kz=0; low-field separation limited by scan",
+    "domain": [
+      1.8,
+      2.347874962358601
+    ],
+    "approval": "PROVISIONAL_SCAN_DIGITIZATION",
+    "printed_page": 396,
+    "pdf_page": 397,
+    "function": "smooth_monotone_rational",
+    "smooth_model": {
+      "kind": "rational",
+      "parameters": [
+        -0.0016320867728878844,
+        0.31068036774500446,
+        -0.6850278739656507
+      ],
+      "n_parameters": 3,
+      "rmse": 0.0069504239093751636,
+      "max_res": 0.015257921996404855,
+      "x_transform": "x",
+      "t0": 1.804119460888832,
+      "tspan": 0.5437555014697688,
+      "offset": 27.57816839711398,
+      "scale": 452.0652650890735,
+      "direction": 1
+    },
+    "left_segment": {
+      "kind": "cubic_hermite",
+      "domain": [
+        1.8,
+        1.9146269191362393
+      ],
+      "coefficients": [
+        30.0,
+        20.632845444523063,
+        8.775567425855229,
+        0.5915871296214021
+      ],
+      "coordinate": "u=(x-left)/(join-left)",
+      "preserved_suffix_from": 1.9146269191362393,
+      "suffix_original_domain": [
+        1.804119460888832,
+        2.347874962358601
+      ],
+      "C1_join": true
+    }
+  },
+  "app16_k0.8": {
+    "id": "app16_k0.8",
+    "quantity": "H_of_B",
+    "unit": "A/cm",
+    "branch": "steel=2411; kz=0.8; low-field separation limited by scan",
+    "domain": [
+      2.103867438993469,
+      2.3885449725846337
+    ],
+    "approval": "PROVISIONAL_SCAN_DIGITIZATION",
+    "printed_page": 396,
+    "pdf_page": 397,
+    "function": "smooth_monotone_exponential",
+    "smooth_model": {
+      "kind": "exponential",
+      "parameters": [
+        0,
+        0.4590119253148724,
+        1.3892717353240616
+      ],
+      "n_parameters": 3,
+      "x_transform": "x",
+      "t0": 2.103867438993469,
+      "tspan": 0.2846775335911649,
+      "offset": 140,
+      "scale": 340.6232653790281,
+      "direction": 1
+    }
+  },
+  "app16_k1.6": {
+    "id": "app16_k1.6",
+    "quantity": "H_of_B",
+    "unit": "A/cm",
+    "branch": "steel=2411; kz=1.6; low-field separation limited by scan",
+    "domain": [
+      2.0314587101175063,
+      2.434643743275463
+    ],
+    "approval": "PROVISIONAL_SCAN_DIGITIZATION",
+    "printed_page": 396,
+    "pdf_page": 397,
+    "function": "smooth_monotone_exponential",
+    "smooth_model": {
+      "kind": "exponential",
+      "parameters": [
+        0,
+        0.41861496664279196,
+        1.5312501221497128
+      ],
+      "n_parameters": 3,
+      "x_transform": "x",
+      "t0": 2.0314587101175063,
+      "tspan": 0.4031850331579565,
+      "offset": 100,
+      "scale": 381.0194217564899,
+      "direction": 1
+    }
+  },
+  "app16_k2.2": {
+    "id": "app16_k2.2",
+    "quantity": "H_of_B",
+    "unit": "A/cm",
+    "branch": "steel=2411; kz=2.2; low-field separation limited by scan",
+    "domain": [
+      2.1103551829984792,
+      2.471906291047305
+    ],
+    "approval": "PROVISIONAL_SCAN_DIGITIZATION",
+    "printed_page": 396,
+    "pdf_page": 397,
+    "function": "smooth_monotone_exponential",
+    "smooth_model": {
+      "kind": "exponential",
+      "parameters": [
+        0,
+        0.5063762490968908,
+        1.2167457294858366
+      ],
+      "n_parameters": 3,
+      "x_transform": "x",
+      "t0": 2.1103551829984792,
+      "tspan": 0.36155110804882584,
+      "offset": 130,
+      "scale": 351.20257537326046,
+      "direction": 1
+    }
+  },
+  "app16_k2.8": {
+    "id": "app16_k2.8",
+    "quantity": "H_of_B",
+    "unit": "A/cm",
+    "branch": "steel=2411; kz=2.8; low-field separation limited by scan",
+    "domain": [
+      1.8,
+      2.5056361470322783
+    ],
+    "approval": "PROVISIONAL_SCAN_DIGITIZATION",
+    "printed_page": 396,
+    "pdf_page": 397,
+    "function": "smooth_monotone_rational",
+    "smooth_model": {
+      "kind": "rational",
+      "parameters": [
+        0.018867797266471274,
+        0.6347301394445882,
+        -0.3426389642723926
+      ],
+      "n_parameters": 3,
+      "rmse": 0.005266102902785842,
+      "max_res": 0.018867797266471274,
+      "x_transform": "x",
+      "t0": 2.2010694739939076,
+      "tspan": 0.3045666730383707,
+      "offset": 163.2389492591862,
+      "scale": 318.0615697205586,
+      "direction": 1
+    },
+    "left_segment": {
+      "kind": "quintic_monotone",
+      "domain": [
+        1.8,
+        2.2010694739939076
+      ],
+      "coefficients": [
+        30.0,
+        30.013099364887005,
+        260.6711814173508,
+        -160.64783558623193,
+        -150.4204588486883,
+        159.62408412761164
+      ],
+      "coordinate": "u=(x-left)/(join-left)",
+      "preserved_suffix_from": 2.2010694739939076,
+      "suffix_original_domain": [
+        2.2010694739939076,
+        2.5056361470322783
+      ],
+      "C1_join": true
+    }
+  },
+  "9-19": {
+    "id": "9-19",
+    "quantity": "k_d2",
+    "unit": "1",
+    "branch": "wound rotor; q2=z2/(2 p m2); no pole-count branch in the chart",
+    "domain": [
+      3,
+      6
+    ],
+    "approval": "PROVISIONAL_SCAN_DIGITIZATION",
+    "printed_page": 164,
+    "pdf_page": 165,
+    "function": "smooth_monotone_logarithmic",
+    "smooth_model": {
+      "kind": "logarithmic",
+      "parameters": [
+        1.0055553015347118,
+        4.10325957408657,
+        9.739549849750794
+      ],
+      "n_parameters": 3,
+      "rmse": 0.0076252463429694415,
+      "max_res": 0.015544461437641433,
+      "x_transform": "x",
+      "t0": 3.0,
+      "tspan": 3.0,
+      "offset": 0.0031025907,
+      "scale": 0.0081354705,
+      "direction": -1
+    }
+  }
+}

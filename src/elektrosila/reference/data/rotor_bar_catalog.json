@@ -1,0 +1,213 @@
+{
+  "coverage": "Audited discrete subset only, not whole appendix2. Dashes absent, no numeric interpolation.",
+  "bars": [
+    {
+      "id": "APP2_19.5x2.10",
+      "height_mm": 19.5,
+      "width_mm": 2.1,
+      "area_mm2": 40.6,
+      "source": "Goldberg et al. 1984 appendix 2 (copper strip, Variant 8)",
+      "insulation_class": "F"
+    },
+    {
+      "id": "APP2_28.0x2.83",
+      "height_mm": 28.0,
+      "width_mm": 2.83,
+      "area_mm2": 77.5,
+      "source": "Goldberg et al.1984 appendix2 printed p.388/PDF p.389",
+      "insulation_class": "F via appendix22, printed p.398"
+    },
+    {
+      "id": "APP2_28.0x3.00",
+      "height_mm": 28.0,
+      "width_mm": 3.0,
+      "area_mm2": 82.1,
+      "source": "Goldberg et al.1984 appendix2 printed p.388/PDF p.389",
+      "insulation_class": "F via appendix22, printed p.398"
+    },
+    {
+      "id": "APP2_30.0x2.83",
+      "height_mm": 30.0,
+      "width_mm": 2.83,
+      "area_mm2": 83.2,
+      "source": "Goldberg et al.1984 appendix2 printed p.388/PDF p.389",
+      "insulation_class": "F via appendix22, printed p.398"
+    },
+    {
+      "id": "APP2_30.0x3.00",
+      "height_mm": 30.0,
+      "width_mm": 3.0,
+      "area_mm2": 88.1,
+      "source": "Goldberg et al.1984 appendix2 printed p.388/PDF p.389",
+      "insulation_class": "F via appendix22, printed p.398"
+    },
+    {
+      "id": "APP2_30.0x3.28",
+      "height_mm": 30.0,
+      "width_mm": 3.28,
+      "area_mm2": 96.1,
+      "source": "Goldberg et al.1984 appendix2 printed p.388/PDF p.389",
+      "insulation_class": "F via appendix22, printed p.398"
+    },
+    {
+      "id": "APP2_32.0x2.83",
+      "height_mm": 32.0,
+      "width_mm": 2.83,
+      "area_mm2": 88.9,
+      "source": "Goldberg et al.1984 appendix2 printed p.388/PDF p.389",
+      "insulation_class": "F via appendix22, printed p.398"
+    },
+    {
+      "id": "APP2_32.0x3.00",
+      "height_mm": 32.0,
+      "width_mm": 3.0,
+      "area_mm2": 94.1,
+      "source": "Goldberg et al.1984 appendix2 printed p.388/PDF p.389",
+      "insulation_class": "F via appendix22, printed p.398"
+    },
+    {
+      "id": "APP2_32.0x3.28",
+      "height_mm": 32.0,
+      "width_mm": 3.28,
+      "area_mm2": 102.7,
+      "source": "Goldberg et al.1984 appendix2 printed p.388/PDF p.389",
+      "insulation_class": "F via appendix22, printed p.398"
+    },
+    {
+      "id": "APP2_32.0x3.53",
+      "height_mm": 32.0,
+      "width_mm": 3.53,
+      "area_mm2": 110.3,
+      "source": "Goldberg et al.1984 appendix2 printed p.388/PDF p.389",
+      "insulation_class": "F via appendix22, printed p.398"
+    },
+    {
+      "id": "APP2_35.0x2.83",
+      "height_mm": 35.0,
+      "width_mm": 2.83,
+      "area_mm2": 97.4,
+      "source": "Goldberg et al.1984 appendix2 printed p.388/PDF p.389",
+      "insulation_class": "F via appendix22, printed p.398"
+    },
+    {
+      "id": "APP2_35.0x3.00",
+      "height_mm": 35.0,
+      "width_mm": 3.0,
+      "area_mm2": 103.1,
+      "source": "Goldberg et al.1984 appendix2 printed p.388/PDF p.389",
+      "insulation_class": "F via appendix22, printed p.398"
+    },
+    {
+      "id": "APP2_35.0x3.28",
+      "height_mm": 35.0,
+      "width_mm": 3.28,
+      "area_mm2": 112.5,
+      "source": "Goldberg et al.1984 appendix2 printed p.388/PDF p.389",
+      "insulation_class": "F via appendix22, printed p.398"
+    },
+    {
+      "id": "APP2_35.0x3.53",
+      "height_mm": 35.0,
+      "width_mm": 3.53,
+      "area_mm2": 120.9,
+      "source": "Goldberg et al.1984 appendix2 printed p.388/PDF p.389",
+      "insulation_class": "F via appendix22, printed p.398"
+    },
+    {
+      "id": "APP2_40.0x2.83",
+      "height_mm": 40.0,
+      "width_mm": 2.83,
+      "area_mm2": 111.5,
+      "source": "Goldberg et al.1984 appendix2 printed p.388/PDF p.389",
+      "insulation_class": "F via appendix22, printed p.398"
+    },
+    {
+      "id": "APP2_40.0x3.00",
+      "height_mm": 40.0,
+      "width_mm": 3.0,
+      "area_mm2": 118.1,
+      "source": "Goldberg et al.1984 appendix2 printed p.388/PDF p.389",
+      "insulation_class": "F via appendix22, printed p.398"
+    },
+    {
+      "id": "APP2_40.0x3.28",
+      "height_mm": 40.0,
+      "width_mm": 3.28,
+      "area_mm2": 128.9,
+      "source": "Goldberg et al.1984 appendix2 printed p.388/PDF p.389",
+      "insulation_class": "F via appendix22, printed p.398"
+    },
+    {
+      "id": "APP2_40.0x3.53",
+      "height_mm": 40.0,
+      "width_mm": 3.53,
+      "area_mm2": 138.5,
+      "source": "Goldberg et al.1984 appendix2 printed p.388/PDF p.389",
+      "insulation_class": "F via appendix22, printed p.398"
+    },
+    {
+      "id": "APP2_45.0x2.83",
+      "height_mm": 45.0,
+      "width_mm": 2.83,
+      "area_mm2": 125.7,
+      "source": "Goldberg et al.1984 appendix2 printed p.388/PDF p.389",
+      "insulation_class": "F via appendix22, printed p.398"
+    },
+    {
+      "id": "APP2_45.0x3.00",
+      "height_mm": 45.0,
+      "width_mm": 3.0,
+      "area_mm2": 133.1,
+      "source": "Goldberg et al.1984 appendix2 printed p.388/PDF p.389",
+      "insulation_class": "F via appendix22, printed p.398"
+    },
+    {
+      "id": "APP2_45.0x3.28",
+      "height_mm": 45.0,
+      "width_mm": 3.28,
+      "area_mm2": 145.3,
+      "source": "Goldberg et al.1984 appendix2 printed p.388/PDF p.389",
+      "insulation_class": "F via appendix22, printed p.398"
+    },
+    {
+      "id": "APP2_45.0x3.53",
+      "height_mm": 45.0,
+      "width_mm": 3.53,
+      "area_mm2": 156.2,
+      "source": "Goldberg et al.1984 appendix2 printed p.388/PDF p.389",
+      "insulation_class": "F via appendix22, printed p.398"
+    },
+    {
+      "id": "APP2_50.0x2.83",
+      "height_mm": 50.0,
+      "width_mm": 2.83,
+      "area_mm2": 139.8,
+      "source": "Goldberg et al.1984 appendix2 printed p.388/PDF p.389",
+      "insulation_class": "F via appendix22, printed p.398"
+    },
+    {
+      "id": "APP2_50.0x3.00",
+      "height_mm": 50.0,
+      "width_mm": 3.0,
+      "area_mm2": 148.1,
+      "source": "Goldberg et al.1984 appendix2 printed p.388/PDF p.389",
+      "insulation_class": "F via appendix22, printed p.398"
+    },
+    {
+      "id": "APP2_50.0x3.28",
+      "height_mm": 50.0,
+      "width_mm": 3.28,
+      "area_mm2": 161.7,
+      "source": "Goldberg et al.1984 appendix2 printed p.388/PDF p.389",
+      "insulation_class": "F via appendix22, printed p.398"
+    },
+    {
+      "id": "APP2_50.0x3.53",
+      "height_mm": 50.0,
+      "width_mm": 3.53,
+      "area_mm2": 173.8,
+      "source": "Goldberg et al.1984 appendix2 printed p.388/PDF p.389",
+      "insulation_class": "F via appendix22, printed p.398"
+    }
+  ]
+}

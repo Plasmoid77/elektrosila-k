@@ -1,0 +1,17 @@
+{
+  "low_voltage_v": [
+    220,
+    380,
+    400,
+    660,
+    690
+  ],
+  "high_voltage_v": [
+    6000
+  ],
+  "connections": [
+    "delta",
+    "star"
+  ],
+  "source": "GOST 29322-2014 + Goldberg et al. 1984 (380/660 V and 400/690 V)"
+}
