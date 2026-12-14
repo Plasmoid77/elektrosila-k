@@ -1,0 +1,117 @@
+"""Linux CLI for elektrosila (`verify`, `design`, `tui`)."""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from pathlib import Path
+
+from .design import design_motor, load_project, verify_motor
+from .domain import DesignChoices, MotorCalculationResult, MotorSpec, OverallStatus
+from .reports import write_json, write_markdown
+
+
+def _write_outputs(result: MotorCalculationResult, out_dir: Path, *, pdf: bool, dxf: bool) -> list[Path]:
+    out_dir.mkdir(parents=True, exist_ok=True)
+    written: list[Path] = []
+    md_path = out_dir / "report.md"
+    json_path = out_dir / "result.json"
+    write_markdown(result, md_path)
+    write_json(result, json_path)
+    written.extend([md_path, json_path])
+    if result.geometry is not None:
+        if pdf:
+            from .drawings.pdf import export_pdf_sheets
+
+            written.extend(export_pdf_sheets(result, out_dir))
+        if dxf:
+            from .drawings.dxf import export_dxf_sheets
+
+            written.extend(export_dxf_sheets(result, out_dir))
+    return written
+
+
+def _print_summary(result: MotorCalculationResult, written: list[Path]) -> None:
+    print(f"Status: {result.status.value}")
+    if result.operating:
+        op = result.operating.nominal
+        print(f"eta={op.eta_pct:.2f}%  cos_phi={op.cos_phi:.3f}  s={op.slip:.4f}  I1={op.i1_a:.1f} A")
+    if result.torque:
+        print(f"Mmax/Mn={result.torque.m_max_ratio:.2f}  sm={result.torque.s_critical:.3f}")
+    if result.thermal:
+        print(f"T_stator={result.thermal.stator_temp_c:.1f} C  T_rotor={result.thermal.rotor_temp_c:.1f} C")
+    if result.mechanical:
+        print(f"Mass={result.mechanical.total_mass_kg:.1f} kg  J={result.mechanical.inertia_kg_m2:.2f} kg*m^2")
+    for p in written:
+        print(f"  wrote: {p}")
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="elektrosila",
+        description="Расчёт, поверка и чертежи активной части АДФР по методике Гольдберга (гл. 9).",
+    )
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    p_ver = sub.add_parser("verify", help="Поверочный расчёт по файлу проекта JSON")
+    p_ver.add_argument("project", type=Path, help="Путь к JSON-файлу проекта")
+    p_ver.add_argument("--out-dir", type=Path, default=Path("out"), help="Каталог вывода отчётов и чертежей")
+    p_ver.add_argument("--pdf", action="store_true", help="Сгенерировать PDF-чертежи по ЕСКД и графики")
+    p_ver.add_argument("--dxf", action="store_true", help="Сгенерировать 2D DXF-чертежи активной части")
+
+    p_des = sub.add_parser("design", help="Проектировочный подбор двигателя по ТЗ")
+    p_des.add_argument("--p2", type=float, required=True, help="Номинальная мощность на валу P2, кВт")
+    p_des.add_argument("--rpm", type=float, required=True, help="Частота вращения, об/мин")
+    p_des.add_argument("--speed-kind", choices=("synchronous", "nominal_loaded"), default="synchronous")
+    p_des.add_argument("--poles", type=int, default=None, help="Число полюсов 2p (обязательно для nominal_loaded)")
+    p_des.add_argument("--voltage", type=float, default=380.0, help="Номинальное линейное напряжение, В")
+    p_des.add_argument("--connection", choices=("delta", "star"), default="delta", help="Схема соединения статора")
+    p_des.add_argument("--height", type=int, default=None, help="Опционально зафиксировать высоту оси h, мм")
+    p_des.add_argument("--out-dir", type=Path, default=Path("out"), help="Каталог вывода")
+    p_des.add_argument("--pdf", action="store_true", help="Сгенерировать PDF-чертежи и графики")
+    p_des.add_argument("--dxf", action="store_true", help="Сгенерировать 2D DXF-чертежи")
+
+    p_tui = sub.add_parser("tui", help="Запустить интерактивный терминальный интерфейс (Textual)")
+    p_tui.add_argument("project", type=Path, nargs="?", default=None, help="Опциональный JSON-проект для предзагрузки")
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = build_parser().parse_args(argv)
+    if args.command == "verify":
+        spec, choices = load_project(args.project)
+        res = verify_motor(spec, choices)
+        written = _write_outputs(res, args.out_dir, pdf=args.pdf, dxf=args.dxf)
+        _print_summary(res, written)
+        return 0 if res.status in (OverallStatus.PASS, OverallStatus.PASS_WITH_WARNINGS) else 2
+
+    if args.command == "design":
+        spec = MotorSpec(
+            p2_kw=args.p2,
+            speed_rpm=args.rpm,
+            speed_kind=args.speed_kind,
+            poles=args.poles,
+            voltage_v=args.voltage,
+            connection=args.connection,
+        )
+        overrides = DesignChoices(shaft_height_mm=args.height) if args.height is not None else None
+        run = design_motor(spec, overrides=overrides)
+        print(f"Search status: {run.status} (evaluated={run.candidates_evaluated}, feasible={run.feasible_count})")
+        if run.best is None:
+            return 2
+        written = _write_outputs(run.best, args.out_dir, pdf=args.pdf, dxf=args.dxf)
+        _print_summary(run.best, written)
+        return 0
+
+    if args.command == "tui":
+        from .tui.app import ElektrosilaApp
+
+        app = ElektrosilaApp(project_path=args.project)
+        app.run()
+        return 0
+
+    return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv[1:]))
