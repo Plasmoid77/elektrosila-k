@@ -1,0 +1,21 @@
+{
+  "schema_version": "0.1.0",
+  "spec": {
+    "p2_kw": 250.0,
+    "speed_rpm": 1000.0,
+    "speed_kind": "synchronous",
+    "poles": 6,
+    "frequency_hz": 50.0,
+    "voltage_v": 400.0,
+    "connection": "delta",
+    "ip": "IP23",
+    "cooling": "IC01",
+    "insulation_class": "F",
+    "phases": 3,
+    "rotor_type": "wound"
+  },
+  "choices": {
+    "shaft_height_mm": 355,
+    "winding_insertion": "manual"
+  }
+}
