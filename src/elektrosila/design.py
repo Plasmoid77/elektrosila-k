@@ -27,8 +27,18 @@ from .domain import (
     MotorSpec,
 )
 from .domain.checks import derive_overall_status
+from .solver import DesignLimits, DesignSearchResult, run_design_search
 
 SCHEMA_VERSION = "0.1.0"
+
+
+def design_motor(
+    spec: MotorSpec,
+    overrides: DesignChoices | None = None,
+    limits: DesignLimits | None = None,
+) -> DesignSearchResult:
+    """Automatic ADFR design search with downstream backtracking."""
+    return run_design_search(spec, verify_motor, overrides=overrides, limits=limits)
 
 
 def verify_motor(spec: MotorSpec, choices: DesignChoices | None = None) -> MotorCalculationResult:
