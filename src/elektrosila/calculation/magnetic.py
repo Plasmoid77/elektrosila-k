@@ -1,4 +1,4 @@
-"""§9-7 Magnetic circuit (Carter factors, 5-section MMF, lazy Simpson for B > 1.8 T)."""
+"""§9-7 Magnetic circuit (Carter factors, 5-section MMF, lazy Simpson with local kz per section)."""
 
 from __future__ import annotations
 
@@ -59,59 +59,73 @@ def calc_magnetic(
     k_delta = kd1 * kd2
     f_delta = 0.8 * delta * k_delta * bd * 1e3
 
-    # Stator teeth MMF (lazy 3-section Simpson ONLY when B_z1max > 1.80 T)
-    if stator.slot_kind == "trapezoidal_semi_closed":
-        bz1 = stator.bz1_min_mm
-        b_z1 = t1 * bd / (bz1 * kc)
-        kz1 = trapezoidal_tooth_kz(dims.d1_mm, stator.hp1_mm, dims.z1, bz1, kc)
-        h_z1 = steel.steel_2312_tooth_h(b_z1, kz1 if b_z1 > 1.80 else 0.0)
-    elif stator.b_z1_max_t <= 1.80 + 1e-9:
-        t1_3 = math.pi * (dims.d1_mm + (2.0 / 3.0) * stator.hp1_mm) / dims.z1
-        bz1_3 = t1_3 - stator.bp1_mm
-        b_z1_3 = t1 * bd / (bz1_3 * kc)
-        h_z1 = steel.steel_2312_tooth_h(b_z1_3, 0.0)
-    else:
-        t1_max = math.pi * (dims.d1_mm + 2.0 * stator.hp1_mm) / dims.z1
-        bz1_max = t1_max - stator.bp1_mm
-        bz1_min = stator.bz1_min_mm
-        bz1_cp = 0.5 * (bz1_min + bz1_max)
-        b_z1_min = t1 * bd / (bz1_max * kc)
-        b_z1_cp = t1 * bd / (bz1_cp * kc)
-        b_z1_max = stator.b_z1_max_t
-        kz1_max = stator.t1_min_mm / (bz1_min * kc) - 1.0
-        h_max = steel.steel_2312_tooth_h(b_z1_max, kz1_max)
-        h_cp = steel.steel_2312_tooth_h(b_z1_cp, 0.0)
-        h_min = steel.steel_2312_tooth_h(b_z1_min, 0.0)
-        h_z1 = (h_max + 4.0 * h_cp + h_min) / 6.0
-    f_z1 = 0.1 * h_z1 * stator.hp1_mm
-
-    # Rotor teeth MMF (rectangular semi-closed, lazy 3-section Simpson ONLY when B_z2max > 1.80 T)
-    if rotor.b_z2_max_t <= 1.80 + 1e-9:
-        t2_3 = math.pi * (dims.dn2_mm - (4.0 / 3.0) * rotor.hp2_mm) / dims.z2
-        bz2_3 = t2_3 - rotor.bp2_mm
-        b_z2_3 = t2 * bd / (bz2_3 * kc)
-        h_z2 = steel.steel_2312_tooth_h(b_z2_3, 0.0)
-    else:
-        t2_min = math.pi * (dims.dn2_mm - 2.0 * rotor.hp2_mm) / dims.z2
-        bz2_min = rotor.bz2_min_mm
-        bz2_max = t2 - rotor.bp2_mm
-        bz2_cp = 0.5 * (bz2_min + bz2_max)
-        b_z2_min = t2 * bd / (bz2_max * kc)
-        b_z2_cp = t2 * bd / (bz2_cp * kc)
-        b_z2_max = rotor.b_z2_max_t
-        kz2_max = t2_min / (bz2_min * kc) - 1.0
-        h2_max = steel.steel_2312_tooth_h(b_z2_max, kz2_max)
-        h2_cp = steel.steel_2312_tooth_h(b_z2_cp, 0.0)
-        h2_min = steel.steel_2312_tooth_h(b_z2_min, 0.0)
-        h_z2 = (h2_max + 4.0 * h2_cp + h2_min) / 6.0
-    f_z2 = 0.1 * h_z2 * rotor.hp2_mm
-
-    # Stator & rotor yokes (9-166)–(9-170)
     try:
+        # Stator teeth MMF (lazy 3-section Simpson ONLY when B_z1max > 1.80 T, local kz in every section)
+        if stator.slot_kind == "trapezoidal_semi_closed":
+            bz1 = stator.bz1_min_mm
+            b_z1 = t1 * bd / (bz1 * kc)
+            kz1 = trapezoidal_tooth_kz(dims.d1_mm, stator.hp1_mm, dims.z1, bz1, kc)
+            h_z1 = steel.steel_2312_tooth_h(b_z1, kz1 if b_z1 > 1.80 else 0.0)
+        elif stator.b_z1_max_t <= 1.80 + 1e-9:
+            t1_3 = math.pi * (dims.d1_mm + (2.0 / 3.0) * stator.hp1_mm) / dims.z1
+            bz1_3 = t1_3 - stator.bp1_mm
+            b_z1_3 = t1 * bd / (bz1_3 * kc)
+            h_z1 = steel.steel_2312_tooth_h(b_z1_3, 0.0)
+        else:
+            t1_max = math.pi * (dims.d1_mm + 2.0 * stator.hp1_mm) / dims.z1
+            t1_cp = math.pi * (dims.d1_mm + stator.hp1_mm) / dims.z1
+            bz1_max = t1_max - stator.bp1_mm
+            bz1_min = stator.bz1_min_mm
+            bz1_cp = 0.5 * (bz1_min + bz1_max)
+            b_z1_min = t1 * bd / (bz1_max * kc)
+            b_z1_cp = t1 * bd / (bz1_cp * kc)
+            b_z1_max = stator.b_z1_max_t
+            kz1_max = stator.t1_min_mm / (bz1_min * kc) - 1.0
+            kz1_cp = t1_cp / (bz1_cp * kc) - 1.0
+            kz1_min = t1_max / (bz1_max * kc) - 1.0
+            h_max = steel.steel_2312_tooth_h(b_z1_max, kz1_max)
+            h_cp = steel.steel_2312_tooth_h(b_z1_cp, kz1_cp if b_z1_cp > 1.80 else 0.0)
+            h_min = steel.steel_2312_tooth_h(b_z1_min, kz1_min if b_z1_min > 1.80 else 0.0)
+            h_z1 = (h_max + 4.0 * h_cp + h_min) / 6.0
+        f_z1 = 0.1 * h_z1 * stator.hp1_mm
+
+        # Rotor teeth MMF (rectangular semi-closed, lazy 3-section Simpson with local kz in every section)
+        if rotor.b_z2_max_t <= 1.80 + 1e-9:
+            t2_3 = math.pi * (dims.dn2_mm - (4.0 / 3.0) * rotor.hp2_mm) / dims.z2
+            bz2_3 = t2_3 - rotor.bp2_mm
+            b_z2_3 = t2 * bd / (bz2_3 * kc)
+            h_z2 = steel.steel_2312_tooth_h(b_z2_3, 0.0)
+        else:
+            t2_min = math.pi * (dims.dn2_mm - 2.0 * rotor.hp2_mm) / dims.z2
+            t2_cp = math.pi * (dims.dn2_mm - rotor.hp2_mm) / dims.z2
+            bz2_min = rotor.bz2_min_mm
+            bz2_max = t2 - rotor.bp2_mm
+            bz2_cp = 0.5 * (bz2_min + bz2_max)
+            b_z2_min = t2 * bd / (bz2_max * kc)
+            b_z2_cp = t2 * bd / (bz2_cp * kc)
+            b_z2_max = rotor.b_z2_max_t
+            kz2_max = t2_min / (bz2_min * kc) - 1.0
+            kz2_cp = t2_cp / (bz2_cp * kc) - 1.0
+            kz2_min = t2 / (bz2_max * kc) - 1.0
+            h2_max = steel.steel_2312_tooth_h(b_z2_max, kz2_max)
+            h2_cp = steel.steel_2312_tooth_h(b_z2_cp, kz2_cp if b_z2_cp > 1.80 else 0.0)
+            h2_min = steel.steel_2312_tooth_h(b_z2_min, kz2_min if b_z2_min > 1.80 else 0.0)
+            h_z2 = (h2_max + 4.0 * h2_cp + h2_min) / 6.0
+        f_z2 = 0.1 * h_z2 * rotor.hp2_mm
+
+        # Stator & rotor yokes (9-166)–(9-170)
         h_c1 = steel.steel_2312_yoke_h(stator.b_c1_t)
         h_c2 = steel.steel_2312_base_h(rotor.b_c2_t)
     except ValueError as exc:
-        checks.append(CheckResult(id="YOKE_STEEL_DOMAIN", title="Область кривой намагничивания", severity=CheckSeverity.FAIL, message=str(exc)))
+        checks.append(
+            CheckResult(
+                id="STEEL_CURVE_DOMAIN",
+                title="Область кривой намагничивания стали 2312",
+                severity=CheckSeverity.UNSUPPORTED,
+                message=str(exc),
+                source="прил. 6, 9, 12, 15",
+            )
+        )
         return StageOutcome(value=None, steps=tuple(steps), checks=tuple(checks))
 
     l_c1 = math.pi * (dims.dn1_mm - stator.hc1_mm) / (4.0 * p)

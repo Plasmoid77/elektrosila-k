@@ -17,12 +17,12 @@ from ..reference import catalog, curves
 
 # Table 9-10: axial ventilation channels in rotor core (count, diameter_mm)
 AXIAL_DUCTS_TABLE: dict[int, dict[int, tuple[int, float]]] = {
-    250: {4: (10, 32.0), 6: (10, 36.0), 8: (12, 36.0)},
-    280: {4: (10, 36.0), 6: (12, 40.0), 8: (12, 44.0), 10: (14, 44.0), 12: (14, 44.0)},
-    315: {4: (10, 40.0), 6: (12, 48.0), 8: (14, 48.0), 10: (16, 48.0), 12: (16, 48.0)},
-    355: {4: (12, 48.0), 6: (14, 52.0), 8: (16, 56.0), 10: (18, 56.0), 12: (18, 56.0)},
-    400: {4: (14, 52.0), 6: (16, 56.0), 8: (18, 60.0), 10: (20, 60.0), 12: (20, 60.0)},
-    450: {4: (16, 56.0), 6: (18, 64.0), 8: (20, 68.0), 10: (22, 68.0), 12: (22, 68.0)},
+    250: {4: (10, 20.0), 6: (10, 30.0), 8: (12, 30.0), 10: (12, 30.0), 12: (12, 30.0)},
+    280: {4: (12, 32.0), 6: (12, 40.0), 8: (12, 40.0), 10: (14, 40.0), 12: (14, 40.0)},
+    315: {4: (12, 40.0), 6: (12, 40.0), 8: (12, 40.0), 10: (14, 40.0), 12: (14, 40.0)},
+    355: {4: (12, 50.0), 6: (12, 50.0), 8: (12, 50.0), 10: (14, 50.0), 12: (14, 50.0)},
+    400: {4: (12, 55.0), 6: (12, 65.0), 8: (12, 75.0), 10: (14, 75.0), 12: (14, 75.0)},
+    450: {4: (12, 65.0), 6: (12, 75.0), 8: (12, 90.0), 10: (14, 90.0), 12: (14, 90.0)},
 }
 
 
@@ -54,6 +54,55 @@ def _table_9_5_load_factors(dn1: float, poles: int) -> tuple[float, float]:
     raise ValueError(f"Table 9-5 unsupported Dn1={dn1}, 2p={poles}")
 
 
+def _validate_physical_choices(choices: DesignChoices) -> str | None:
+    positive_optional = (
+        ("dn1_mm", choices.dn1_mm),
+        ("d1_mm", choices.d1_mm),
+        ("l1_mm", choices.l1_mm),
+        ("l2_mm", choices.l2_mm),
+        ("delta_mm", choices.delta_mm),
+        ("d2_mm", choices.d2_mm),
+        ("a1_preliminary_a_cm", choices.a1_preliminary_a_cm),
+        ("b_delta_preliminary_t", choices.b_delta_preliminary_t),
+        ("b_c1_t", choices.b_c1_t),
+        ("b_z1_max_t", choices.b_z1_max_t),
+        ("b_z2_max_t", choices.b_z2_max_t),
+        ("wedge_height_stator_mm", choices.wedge_height_stator_mm),
+        ("wedge_height_rotor_mm", choices.wedge_height_rotor_mm),
+        ("k_mx", choices.k_mx),
+        ("thermal_k_air", choices.thermal_k_air),
+        ("thermal_alpha1_override", choices.thermal_alpha1_override),
+        ("thermal_alphav_override", choices.thermal_alphav_override),
+        ("thermal_alpha2_override", choices.thermal_alpha2_override),
+    )
+    for name, val in positive_optional:
+        if val is not None and (not math.isfinite(val) or val <= 0.0):
+            return f"Параметр {name}={val} должен быть положительным конечным числом"
+    for name, val in (("eta_preliminary", choices.eta_preliminary), ("cos_phi_preliminary", choices.cos_phi_preliminary)):
+        if val is not None and (not math.isfinite(val) or not (0.0 < val <= 1.0)):
+            return f"Параметр {name}={val} должен лежать в (0, 1]"
+    if choices.k_n is not None and (not math.isfinite(choices.k_n) or not (0.0 < choices.k_n <= 1.2)):
+        return f"Параметр k_n={choices.k_n} вне (0, 1.2]"
+    for name, val in (
+        ("m_t", choices.m_t),
+        ("m_t_prime", choices.m_t_prime),
+        ("insulation_one_sided_factor", choices.insulation_one_sided_factor),
+        ("thermal_lambda_eq", choices.thermal_lambda_eq),
+        ("k_j_inertia", choices.k_j_inertia),
+    ):
+        if not math.isfinite(val) or val <= 0.0:
+            return f"Параметр {name}={val} должен быть > 0"
+    if choices.axial_ducts_count is not None and choices.axial_ducts_count < 0:
+        return f"axial_ducts_count={choices.axial_ducts_count} не может быть отрицательным"
+    if choices.axial_duct_diameter_mm is not None and (
+        not math.isfinite(choices.axial_duct_diameter_mm) or choices.axial_duct_diameter_mm < 0.0
+    ):
+        return f"axial_duct_diameter_mm={choices.axial_duct_diameter_mm} не может быть отрицательным"
+    if choices.rotor_elementary_count is not None and choices.rotor_elementary_count <= 0:
+        return f"rotor_elementary_count={choices.rotor_elementary_count} должен быть >= 1"
+    return None
+
+
 def calc_dimensions(spec: MotorSpec, choices: DesignChoices) -> StageOutcome[DimensionsResult]:
     steps: list[CalculationStep] = []
     checks: list[CheckResult] = []
@@ -62,8 +111,13 @@ def calc_dimensions(spec: MotorSpec, choices: DesignChoices) -> StageOutcome[Dim
         checks.append(CheckResult(id=cid, title=title, severity=severity, message=msg))
         return StageOutcome(value=None, steps=tuple(steps), checks=tuple(checks))
 
+    if not (math.isfinite(spec.p2_kw) and math.isfinite(spec.speed_rpm) and math.isfinite(spec.voltage_v)):
+        return fail_out("INPUT_FINITE", "Конечные исходные данные", "P2, скорость и напряжение должны быть конечными числами", CheckSeverity.ERROR)
     if spec.p2_kw <= 0 or spec.speed_rpm <= 0 or spec.voltage_v <= 0:
         return fail_out("INPUT_POSITIVE", "Положительные исходные данные", "P2, скорость и напряжение должны быть > 0", CheckSeverity.ERROR)
+    phys_err = _validate_physical_choices(choices)
+    if phys_err is not None:
+        return fail_out("CHOICE_PHYSICAL_VALIDITY", "Физическая допустимость переопределений", phys_err, CheckSeverity.ERROR)
     if spec.phases != 3:
         return fail_out("PHASES_3", "Число фаз", "Поддерживается только трёхфазная обмотка (m1 = 3)")
     if spec.rotor_type != "wound":
@@ -96,14 +150,18 @@ def calc_dimensions(spec: MotorSpec, choices: DesignChoices) -> StageOutcome[Dim
     if spec.speed_kind == "nominal_loaded" and not (0.0 < spec.speed_rpm < sync_rpm):
         return fail_out("LOADED_SPEED_RANGE", "Номинальная скорость", "Номинальная скорость должна быть в интервале (0, n_s)", CheckSeverity.ERROR)
 
+    # Always verify Table 9-1 applicability regardless of whether shaft_height_mm is supplied
     rows = catalog.adfr_catalog_candidates(spec.p2_kw, sync_rpm)
+    if not rows:
+        return fail_out("CATALOG_NOT_LISTED", "Применимость по табл. 9-1", f"Нет сочетания P2={spec.p2_kw} кВт, n_s={sync_rpm} об/мин в табл. 9-1 (АДФР)")
     if choices.shaft_height_mm is not None:
         if choices.shaft_height_mm not in catalog.all_standard_heights():
             return fail_out("HEIGHT_STANDARD", "Высота оси вращения", f"h={choices.shaft_height_mm} отсутствует в табл. 9-2")
+        min_cat_h = min(int(r["height_mm"]) for r in rows)
+        if choices.shaft_height_mm < min_cat_h:
+            return fail_out("HEIGHT_BELOW_CATALOG", "Высота оси вращения", f"h={choices.shaft_height_mm} меньше каталожной {min_cat_h} мм для {spec.p2_kw} кВт / {sync_rpm} об/мин")
         height_mm = int(choices.shaft_height_mm)
     else:
-        if not rows:
-            return fail_out("CATALOG_NOT_LISTED", "Применимость по табл. 9-1", f"Нет сочетания P2={spec.p2_kw} кВт, n_s={sync_rpm} об/мин в табл. 9-1 (АДФР)")
         height_mm = int(rows[0]["height_mm"])
 
     if not catalog.is_valid_voltage(spec.voltage_v, height_mm):
@@ -118,6 +176,8 @@ def calc_dimensions(spec: MotorSpec, choices: DesignChoices) -> StageOutcome[Dim
     branch = int(prof["graph_branch"])
     dn1 = float(choices.dn1_mm) if choices.dn1_mm is not None else catalog.outer_diameter_mm(height_mm)
     d1 = float(choices.d1_mm) if choices.d1_mm is not None else _table_9_3_d1(dn1, poles)
+    if d1 >= dn1:
+        return fail_out("DIAMETER_ORDER", "Диаметры статора", f"D1={d1} >= Dн1={dn1}", CheckSeverity.ERROR)
 
     try:
         kn = float(choices.k_n) if choices.k_n is not None else curves.evaluate_kn(spec.p2_kw, poles).value
@@ -164,22 +224,31 @@ def calc_dimensions(spec: MotorSpec, choices: DesignChoices) -> StageOutcome[Dim
     )
 
     kc = 0.97 if height_mm <= 250 else 0.95
-    steel_grade = catalog.steel_grade_for_height(height_mm)
-    delta = float(choices.delta_mm) if choices.delta_mm is not None else catalog.air_gap_mm(height_mm, poles)
+    try:
+        steel_grade = catalog.steel_grade_for_height(height_mm)
+        delta = float(choices.delta_mm) if choices.delta_mm is not None else catalog.air_gap_mm(height_mm, poles)
+        z1_cat, z2_cat = catalog.slot_pair(height_mm, poles)
+    except ValueError as exc:
+        return fail_out("DESIGN_TABLE_COVERAGE", "Применимость справочных таблиц 9-9 / 9-12", str(exc))
+
     dn2 = d1 - 2.0 * delta
     d2 = float(choices.d2_mm) if choices.d2_mm is not None else round(0.23 * dn1)
-    # Fixed sign vs FAZA v0.15: Goldberg §9-3 uses l2 = l1 + 5 mm for h > 250 mm (explicit override allowed)
+    if dn2 <= 0.0 or d2 >= dn2:
+        return fail_out("ROTOR_DIAMETER_ORDER", "Диаметры ротора", f"Некорректные диаметры ротора D2={d2}, Dн2={dn2}", CheckSeverity.ERROR)
     l2 = float(choices.l2_mm) if choices.l2_mm is not None else (l1 + 5.0 if height_mm > 250 else l1)
 
-    z1_cat, z2_cat = catalog.slot_pair(height_mm, poles)
     z1 = int(choices.z1) if choices.z1 is not None else z1_cat
     z2 = int(choices.z2) if choices.z2 is not None else z2_cat
+    if z1 <= 0 or z2 <= 0:
+        return fail_out("SLOT_COUNT_POSITIVE", "Число пазов", "z1 и z2 должны быть > 0", CheckSeverity.ERROR)
     q1 = z1 / (poles * 3.0)
     q2 = z2 / (poles * 3.0)
 
     def_ducts = AXIAL_DUCTS_TABLE.get(height_mm, {}).get(poles, (0, 0.0))
     nk2 = int(choices.axial_ducts_count) if choices.axial_ducts_count is not None else def_ducts[0]
-    dk2 = float(choices.axial_duct_diameter_mm) if choices.axial_duct_diameter_mm is not None else def_ducts[1]
+    dk2_raw = float(choices.axial_duct_diameter_mm) if choices.axial_duct_diameter_mm is not None else def_ducts[1]
+    # Zero axial ducts MUST force zero effective duct diameter across all downstream stages
+    dk2 = 0.0 if nk2 == 0 else dk2_raw
 
     steps.extend(
         [

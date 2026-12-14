@@ -79,7 +79,11 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     if args.command == "verify":
-        spec, choices = load_project(args.project)
+        try:
+            spec, choices = load_project(args.project)
+        except (ValueError, OSError) as exc:
+            print(f"ERROR: failed to load project {args.project}: {exc}", file=sys.stderr)
+            return 2
         res = verify_motor(spec, choices)
         written = _write_outputs(res, args.out_dir, pdf=args.pdf, dxf=args.dxf)
         _print_summary(res, written)

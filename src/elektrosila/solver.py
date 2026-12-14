@@ -1,8 +1,9 @@
-"""Outer-loop ADFR design solver with downstream-to-upstream backtracking."""
+"""Outer-loop ADFR design solver with full discrete group coverage and downstream backtracking."""
 
 from __future__ import annotations
 
 import time
+from collections import defaultdict
 from dataclasses import dataclass, replace
 from typing import Any
 
@@ -41,6 +42,26 @@ def _rank_key(res: MotorCalculationResult) -> tuple[int, float, float]:
     return (warnings, -eta, t_max)
 
 
+def _interleave_by_branch(configs: list[tuple[int, int, int]]) -> list[tuple[int, int, int]]:
+    """Round-robin interleave across parallel_branches groups so no branch group is starved."""
+    by_a: dict[int, list[tuple[int, int, int]]] = defaultdict(list)
+    for cfg in configs:
+        by_a[cfg[1]].append(cfg)
+    groups = list(by_a.values())
+    out: list[tuple[int, int, int]] = []
+    idx = 0
+    while True:
+        added = False
+        for g in groups:
+            if idx < len(g):
+                out.append(g[idx])
+                added = True
+        if not added:
+            break
+        idx += 1
+    return out
+
+
 def run_design_search(
     spec: MotorSpec,
     verify_fn,
@@ -52,7 +73,6 @@ def run_design_search(
     lim = limits or DesignLimits()
     t0 = time.monotonic()
 
-    # Fast pre-check: reject unsupported inputs immediately
     probe_dim = calc_dimensions(spec, base_ch)
     if not probe_dim.ok:
         severities = {c.severity for c in probe_dim.checks}
@@ -73,16 +93,15 @@ def run_design_search(
         cat_rows = catalog.adfr_catalog_candidates(spec.p2_kw, probe_dim.value.sync_rpm)
         cat_h = [int(r["height_mm"]) for r in cat_rows] or [probe_dim.value.height_mm]
         max_h = max(cat_h)
-        # Allow escalating one standard frame height up if thermal/magnetic limits fail
         higher = [h for h in std_heights if h > max_h and h < 400][:1]
         heights = cat_h + higher
 
-    # Candidate rotor bars ordered by descending copper area (helps backtrack out of thermal FAIL)
+    # Enumerate ALL catalog rotor bars (sorted by copper area descending) so none are silently skipped
     all_bars = sorted(catalog.rotor_bars(), key=lambda b: -float(b["area_mm2"]))
     bar_ids: list[str | None] = (
         [base_ch.rotor_bar_id]
         if base_ch.rotor_bar_id is not None
-        else [None] + [str(b["id"]) for b in all_bars[:12]]
+        else [None] + [str(b["id"]) for b in all_bars]
     )
 
     evaluated = 0
@@ -105,7 +124,7 @@ def run_design_search(
             continue
 
         cfg_base = replace(base_ch, shaft_height_mm=h, k_ob1_preliminary=chosen_kob)
-        configs = stator_winding_configs(dims, cfg_base)[:6]
+        configs = _interleave_by_branch(stator_winding_configs(dims, cfg_base))
         bc1_grid = [base_ch.b_c1_t] if base_ch.b_c1_t is not None else [1.55, 1.48]
 
         for pitch, a1, n_p1 in configs:
@@ -124,7 +143,11 @@ def run_design_search(
                     )
                     res: MotorCalculationResult = verify_fn(spec, ch)
                     evaluated += 1
-                    failed_ids = [c.id for c in res.checks if c.severity in (CheckSeverity.FAIL, CheckSeverity.ERROR)]
+                    failed_ids = [
+                        c.id
+                        for c in res.checks
+                        if c.severity in (CheckSeverity.FAIL, CheckSeverity.ERROR, CheckSeverity.UNSUPPORTED)
+                    ]
                     trace.append(
                         {
                             "h": h,
@@ -138,8 +161,17 @@ def run_design_search(
                         feasible.append(res)
                         if len(feasible) >= lim.max_feasible_to_rank:
                             break
-                    elif "STATOR_WIRE_RECT" in failed_ids or "STATOR_WIRE_ROUND" in failed_ids or "A1_DEVIATION_10PCT" in failed_ids:
-                        # Stator itself failed — no point trying different rotor bars for this stator
+                    elif any(
+                        code in failed_ids
+                        for code in (
+                            "STATOR_WIRE_RECT",
+                            "STATOR_WIRE_ROUND",
+                            "A1_DEVIATION_10PCT",
+                            "STATOR_WIRE_UNKNOWN",
+                            "STATOR_WIRE_TYPE_MISMATCH",
+                        )
+                    ):
+                        # Stator itself failed — skip remaining rotor bars for this stator
                         break
                 if budget_hit or len(feasible) >= lim.max_feasible_to_rank:
                     break

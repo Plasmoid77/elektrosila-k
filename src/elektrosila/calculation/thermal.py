@@ -22,34 +22,59 @@ from ..reference import curves
 
 _CLASS_LIMIT_C = {"B": 130.0, "F": 155.0, "H": 180.0}
 
+# Table 9-25: fraction of stator core/slot heat going into internal air for IP23/IC01
+_TABLE_9_25_K_AIR = {4: 0.80, 6: 0.77, 8: 0.75, 10: 0.73, 12: 0.73}
 
-def _select_heat_transfer(dims: DimensionsResult, v2: float, choices: DesignChoices) -> tuple[float, float, float]:
-    """Resolve (alpha1, alpha_v, alpha2) in W/(mm^2*K) from digitized Figs. 9-24д, 9-25д, 9-27в."""
+
+def _select_heat_transfer(
+    dims: DimensionsResult,
+    v2: float,
+    choices: DesignChoices,
+) -> tuple[float, float, float, list[CheckResult]]:
+    """Resolve (alpha1, alpha_v, alpha2) in W/(mm^2*K) without clamping/extrapolation."""
     dn1, poles = dims.dn1_mm, dims.poles
+    extra_checks: list[CheckResult] = []
+
     if choices.thermal_alpha1_override is not None:
         a1 = float(choices.thermal_alpha1_override)
     else:
-        cid1 = "9-24_e_1" if dn1 <= 500.0 else ("9-24_e_2" if dn1 <= 700.0 else "9-24_e_3")
-        v_clamped = min(max(v2, 9.6), 39.0) if cid1 == "9-24_e_2" else min(max(v2, 6.5), 19.5)
-        a1 = curves.evaluate_curve(cid1, v_clamped, allow_branch_review=True).value
+        # Fig. 9-24д: Dn1<=500 -> e_1; 500<Dn1<=700 & 2p<=8 -> e_2; 2p>=10 or Dn1>700 -> e_3
+        if dn1 <= 500.0:
+            cid1 = "9-24_e_1"
+        elif dn1 <= 700.0 and poles in (4, 6, 8):
+            cid1 = "9-24_e_2"
+        else:
+            cid1 = "9-24_e_3"
+        a1 = curves.evaluate_curve(cid1, v2).value
 
     if choices.thermal_alphav_override is not None:
         av = float(choices.thermal_alphav_override)
     else:
         cidv = "9-25_e_1" if dn1 <= 500.0 else "9-25_e_2"
-        v_clamped = min(max(v2, 7.2), 37.0) if cidv == "9-25_e_2" else min(max(v2, 4.7), 29.5)
-        av = curves.evaluate_curve(cidv, v_clamped, allow_branch_review=True).value
+        av = curves.evaluate_curve(cidv, v2).value
 
     if choices.thermal_alpha2_override is not None:
         a2 = float(choices.thermal_alpha2_override)
     else:
-        cid2 = "9-27_c_p4" if poles == 4 else ("9-27_c_p6" if poles == 6 else ("9-27_c_p8-10" if poles in (8, 10) else "9-27_c_p12"))
-        # Clamp strictly within digitized branch bounds only when slightly outside curve scan edge
-        bounds = {"9-27_c_p4": (22.3, 34.3), "9-27_c_p6": (15.9, 23.9), "9-27_c_p8-10": (7.3, 18.5), "9-27_c_p12": (4.5, 14.0)}[cid2]
-        v_clamped = min(max(v2, bounds[0]), bounds[1])
-        a2 = curves.evaluate_curve(cid2, v_clamped, allow_branch_review=True).value
+        cid2 = (
+            "9-27_c_p4"
+            if poles == 4
+            else ("9-27_c_p6" if poles == 6 else ("9-27_c_p8-10" if poles in (8, 10) else "9-27_c_p12"))
+        )
+        a2 = curves.evaluate_curve(cid2, v2, allow_branch_review=True).value
+        extra_checks.append(
+            CheckResult(
+                id="THERMAL_ROTOR_CURVE_PROVISIONAL",
+                title="Привязка тепловой кривой ротора (рис. 9-27в)",
+                severity=CheckSeverity.WARNING,
+                actual=cid2,
+                limit="предварительная оцифровка ветви",
+                message=f"Использована ветвь {cid2} со статусом предварительной привязки",
+                source="рис. 9-27в",
+            )
+        )
 
-    return a1, av, a2
+    return a1, av, a2, extra_checks
 
 
 def calc_thermal(
@@ -66,16 +91,15 @@ def calc_thermal(
 
     m1 = spec.phases
     m_tp = choices.m_t_prime
-    k_air = choices.thermal_k_air
+    k_air = float(choices.thermal_k_air) if choices.thermal_k_air is not None else _TABLE_9_25_K_AIR.get(dims.poles, 0.77)
     lam_eq = choices.thermal_lambda_eq
-    iso_factor = choices.insulation_one_sided_factor  # 0.5 = one-sided (Goldberg definition), 1.0 = conservative double-sided
+    iso_factor = choices.insulation_one_sided_factor
 
     i1 = operating.nominal.i1_a
     i2_pp = operating.nominal.i2_circuit_a
     p_m1_hot = m1 * i1 * i1 * m_tp * circuit.r1_20_ohm
     p_m2_hot = m1 * i2_pp * i2_pp * m_tp * circuit.r2_prime_20_ohm
 
-    # Stator cooling surfaces (9-379)–(9-384)
     sp1 = math.pi * dims.d1_mm * dims.l1_mm
     pi1 = 2.0 * (stator.hp1_mm + stator.bp1_mm)
     sip1 = dims.z1 * pi1 * dims.l1_mm
@@ -89,7 +113,21 @@ def calc_thermal(
     pl1 = (p_m1_hot * end_share1) / sl1
 
     v2 = math.pi * dims.dn2_mm * dims.sync_rpm / 60000.0
-    a1, av, a2 = _select_heat_transfer(dims, v2, choices)
+    try:
+        a1, av, a2, curve_warnings = _select_heat_transfer(dims, v2, choices)
+    except ValueError as exc:
+        checks.append(
+            CheckResult(
+                id="THERMAL_CURVE_DOMAIN",
+                title="Область оцифрованных тепловых кривых (рис. 9-24, 9-25, 9-27)",
+                severity=CheckSeverity.UNSUPPORTED,
+                actual=round(v2, 3),
+                message=f"v2={v2:.3f} м/с вне подтверждённой области кривой: {exc}",
+                source="рис. 9-24д, 9-25д, 9-27в",
+            )
+        )
+        return StageOutcome(value=None, steps=tuple(steps), checks=tuple(checks))
+    checks.extend(curve_warnings)
 
     dtp1 = pp1 / a1
     bi1 = (
@@ -99,7 +137,7 @@ def calc_thermal(
     )
     dtip1 = pip1 * bi1 / lam_eq
     dtl1 = pl1 / a1
-    bil1 = 0.6 * iso_factor  # App. 28 end-winding insulation
+    bil1 = 0.6 * iso_factor
     dtil1 = pl1 * bil1 / lam_eq
     dt1_p = (dtp1 + dtip1) * slot_share1 + (dtl1 + dtil1) * end_share1
 
@@ -114,7 +152,6 @@ def calc_thermal(
     dt1 = dt1_p + dt_air
     t_stator = choices.t_env_c + dt1
 
-    # Wound rotor cooling surfaces (9-401)–(9-414)
     sp2 = math.pi * dims.dn2_mm * dims.l2_mm
     pi2 = 2.0 * (rotor.hp2_mm + rotor.bp2_mm)
     sip2 = dims.z2 * pi2 * dims.l2_mm
@@ -130,7 +167,7 @@ def calc_thermal(
     bi2 = rotor.bi2_two_sides_mm * iso_factor
     dtip2 = pip2 * bi2 / lam_eq
     dtl2 = pl2 / a2
-    bil2 = 1.0 * iso_factor  # App. 22
+    bil2 = 1.0 * iso_factor
     dtil2 = pl2 * bil2 / lam_eq
     dt2_p = (dtp2 + dtip2) * slot_share2 + (dtl2 + dtil2) * end_share2
     dt2 = dt2_p + dt_air
@@ -151,7 +188,6 @@ def calc_thermal(
         )
     )
 
-    # Radial ventilation (5-28), (5-39)–(5-41)
     v_air_req = p_sigma_hot / (1100.0 * 2.0 * dt_air)
     k1_vent = 3.5 * (dims.sync_rpm / 1000.0) ** 0.75
     v_air_act = k1_vent * (dims.dn2_mm / 100.0) ** 2 * 1e-2

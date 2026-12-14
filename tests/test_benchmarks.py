@@ -37,12 +37,13 @@ class BenchmarksAndReportsTests(unittest.TestCase):
     def test_benchmark_faza_250kw_and_loaded_speed_fail_propagation(self):
         spec, choices = load_project(EXAMPLES / "faza_250kw_1000rpm.json")
         res = verify_motor(spec, choices)
-        self.assertIn(res.status, (OverallStatus.PASS, OverallStatus.PASS_WITH_WARNINGS))
+        # 250 kW / 1000 rpm has v2 ~ 24.9 m/s > digitized 9-27_c_p6 limit (23.96 m/s) -> honest UNSUPPORTED on thermal
+        self.assertEqual(res.status, OverallStatus.UNSUPPORTED)
         assert res.operating
         self.assertAlmostEqual(res.operating.nominal.eta_pct, 92.8, delta=1.2)
         self.assertAlmostEqual(res.operating.nominal.cos_phi, 0.85, delta=0.04)
 
-        # Regression: nominal_loaded speed mismatch MUST propagate to OverallStatus.FAIL
+        # With explicit thermal_alpha2_override + nominal_loaded speed mismatch -> MUST propagate OverallStatus.FAIL
         bad_spec = MotorSpec(
             p2_kw=250.0,
             speed_rpm=900.0,
@@ -51,7 +52,8 @@ class BenchmarksAndReportsTests(unittest.TestCase):
             voltage_v=400.0,
             connection="delta",
         )
-        bad_res = verify_motor(bad_spec, choices)
+        ch_with_alpha = DesignChoices(shaft_height_mm=355, winding_insertion="manual", thermal_alpha2_override=12e-5)
+        bad_res = verify_motor(bad_spec, ch_with_alpha)
         self.assertEqual(bad_res.status, OverallStatus.FAIL)
 
     def test_markdown_and_json_report_complete(self):

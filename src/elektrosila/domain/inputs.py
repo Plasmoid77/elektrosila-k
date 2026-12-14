@@ -71,7 +71,7 @@ class DesignChoices:
     m_t_prime: float = 1.48
     t_env_c: float = 40.0
     insulation_one_sided_factor: float = 0.5
-    thermal_k_air: float = 0.77
+    thermal_k_air: float | None = None
     thermal_lambda_eq: float = 16e-5
     thermal_alpha1_override: float | None = None
     thermal_alphav_override: float | None = None

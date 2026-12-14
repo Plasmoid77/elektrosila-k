@@ -99,11 +99,18 @@ def calc_rotor_wound(
 
     # Fixed vs FAZA v0.15: ALL catalog bars are eligible for c=1 (never silently drop area_mm2 > 100!)
     if choices.rotor_bar_id:
-        bar_list = [(catalog.find_rotor_bar(choices.rotor_bar_id), int(choices.rotor_elementary_count or 1))]
+        try:
+            chosen_bar = catalog.find_rotor_bar(choices.rotor_bar_id)
+        except ValueError as exc:
+            return fail_out("ROTOR_BAR_UNKNOWN", "Стержень фазного ротора", str(exc), CheckSeverity.ERROR)
+        bar_list = [(chosen_bar, int(choices.rotor_elementary_count or 1))]
     else:
         all_bars = catalog.rotor_bars()
-        bar_list = [(b, 1) for b in all_bars]
-        bar_list.extend((b, 2) for b in all_bars if float(b["area_mm2"]) <= 100.0 and 2.0 * float(b["area_mm2"]) > 100.0)
+        if choices.rotor_elementary_count is not None:
+            bar_list = [(b, int(choices.rotor_elementary_count)) for b in all_bars]
+        else:
+            bar_list = [(b, 1) for b in all_bars]
+            bar_list.extend((b, 2) for b in all_bars if float(b["area_mm2"]) <= 100.0 and 2.0 * float(b["area_mm2"]) > 100.0)
 
     best: tuple | None = None
     for bar, c2 in bar_list:
@@ -134,6 +141,21 @@ def calc_rotor_wound(
         return fail_out("ROTOR_BAR_SELECTION", "Подбор стержня фазного ротора", "Не найден допустимый стержень в сортаменте (Bc2 ≤ 1,6 Тл, Bз2max ≤ 1,1·Bз2доп)")
 
     _, bar, c2, h_st, b_st, s_st, hp2, bp2, hc2, b_c2, bz2_min, b_z2_max = best
+    # Geometric sanity: rotor bore must not intersect slots, and axial ducts must fit without overlapping
+    slot_root_diam = dims.dn2_mm - 2.0 * hp2
+    if dims.d2_mm >= slot_root_diam:
+        return fail_out("ROTOR_BORE_INTERSECTS_SLOTS", "Геометрия вала и пазов ротора", f"D2={dims.d2_mm:.1f} мм >= Dн2-2hп2={slot_root_diam:.1f} мм", CheckSeverity.ERROR)
+    if dims.axial_ducts_count > 0 and dims.axial_duct_diameter_mm > 0.0:
+        radial_ring = 0.5 * (slot_root_diam - dims.d2_mm)
+        r_pitch = 0.25 * (dims.d2_mm + slot_root_diam)
+        chord_spacing = 2.0 * r_pitch * math.sin(math.pi / dims.axial_ducts_count) if dims.axial_ducts_count > 1 else 2.0 * r_pitch
+        if dims.axial_duct_diameter_mm >= radial_ring or dims.axial_duct_diameter_mm >= chord_spacing:
+            return fail_out(
+                "ROTOR_DUCT_GEOMETRY",
+                "Геометрия вентиляционных каналов ротора",
+                f"Каналы {dims.axial_ducts_count}×Ø{dims.axial_duct_diameter_mm:.1f} мм пересекаются (шаг {chord_spacing:.1f} мм, кольцо {radial_ring:.1f} мм)",
+                CheckSeverity.FAIL,
+            )
     t_cp2 = math.pi * (dims.dn2_mm - hp2) / dims.z2
     y_cp2 = (y2 + y2_p) / 2.0
     b_cp2 = t_cp2 * y_cp2

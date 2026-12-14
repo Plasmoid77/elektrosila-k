@@ -55,9 +55,8 @@ def solve_load_point(
     xk = circuit.x1_circuit_ohm + circuit.x2_circuit_ohm
     zk = math.hypot(rk, xk)
 
-    # Stray load loss scales quadratically with load fraction (Goldberg §9-10)
-    p_d_rated = 0.005 * p2_rated_kw * 1e3 / eta_preliminary
-    p_d = p_d_rated * (load_fraction**2)
+    # Stray load loss per Goldberg (9-274) and Table 9-24 scales linearly with current P2
+    p_d = 0.005 * p2_kw * 1e3 / eta_preliminary
     p2_w = p2_kw * 1e3
     p2_prime = p2_w + p_mech_w + p_d
 
@@ -249,7 +248,7 @@ def calc_operating(
     xk = circuit.x1_circuit_ohm + circuit.x2_circuit_ohm
     c_i = _choose_c_i(u1, xk)
     d_circle = u1 / (c_i * xk)
-    c_p = m1 * u1 * c_i * 1e-3
+    c_p = m1 * u1 * c_i  # W/mm (matches CircleDiagramGeometry.c_p_w_per_mm contract)
     i_ca = (p_cm1 + p_steel) / (m1 * u1)
     circle = CircleDiagramGeometry(
         c_i_a_per_mm=c_i,

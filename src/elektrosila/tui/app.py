@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from pathlib import Path
 
 from textual.app import App, ComposeResult
@@ -90,12 +91,10 @@ class ElektrosilaApp(App[None]):
         rpm = float(self.query_one("#in_rpm", Input).value.strip())
         voltage = float(self.query_one("#in_voltage", Input).value.strip())
         conn = self.query_one("#in_conn", Input).value.strip().lower()
-        return MotorSpec(
+        return replace(
+            self.spec,
             p2_kw=p2,
             speed_rpm=rpm,
-            speed_kind=self.spec.speed_kind,
-            poles=self.spec.poles,
-            frequency_hz=self.spec.frequency_hz,
             voltage_v=voltage,
             connection=conn,
         )

@@ -154,7 +154,16 @@ def calc_stator(spec: MotorSpec, dims: DimensionsResult, choices: DesignChoices)
         kmin = 0.65
         kmax = 0.75 if choices.winding_insertion == "manual" else 0.72
         dmax = 1.71 if choices.winding_insertion == "manual" else 1.33
-        candidates = [catalog.find_wire(choices.stator_wire_id)] if choices.stator_wire_id else catalog.round_wires()
+        if choices.stator_wire_id:
+            try:
+                w_item = catalog.find_wire(choices.stator_wire_id)
+            except ValueError as exc:
+                return fail_out("STATOR_WIRE_UNKNOWN", "Провод статора", str(exc), CheckSeverity.ERROR)
+            if "insulated_d_mm" not in w_item:
+                return fail_out("STATOR_WIRE_TYPE_MISMATCH", "Тип провода статора", f"Для трапецеидального паза нужен круглый провод, получен {choices.stator_wire_id}", CheckSeverity.ERROR)
+            candidates = [w_item]
+        else:
+            candidates = catalog.round_wires()
         chosen = None
         for wire in candidates:
             di = float(wire["insulated_d_mm"])
@@ -259,7 +268,16 @@ def calc_stator(spec: MotorSpec, dims: DimensionsResult, choices: DesignChoices)
         return fail_out("STATOR_RECT_PRELIM", "Предварительные размеры прямоугольного паза", "Недопустимые отрицательные размеры паза")
 
     nw_options = [int(choices.stator_width_conductors)] if choices.stator_width_conductors else ([1, 2] if is_open else [2])
-    wires = [catalog.find_wire(choices.stator_wire_id)] if choices.stator_wire_id else catalog.rect_wires()
+    if choices.stator_wire_id:
+        try:
+            w_item = catalog.find_wire(choices.stator_wire_id)
+        except ValueError as exc:
+            return fail_out("STATOR_WIRE_UNKNOWN", "Провод статора", str(exc), CheckSeverity.ERROR)
+        if "a_mm" not in w_item or "b_mm" not in w_item:
+            return fail_out("STATOR_WIRE_TYPE_MISMATCH", "Тип провода статора", f"Для прямоугольного паза нужен прямоугольный провод, получен {choices.stator_wire_id}", CheckSeverity.ERROR)
+        wires = [w_item]
+    else:
+        wires = catalog.rect_wires()
 
     best: tuple | None = None
     for nw in nw_options:

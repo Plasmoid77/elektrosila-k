@@ -162,7 +162,12 @@ def _filter_dataclass_kwargs(cls: type, raw: dict[str, Any]) -> dict[str, Any]:
 
 def load_project(path: Path) -> tuple[MotorSpec, DesignChoices]:
     raw = json.loads(Path(path).read_text(encoding="utf-8"))
+    if not isinstance(raw, dict):
+        raise ValueError("Project JSON root must be an object")
     if "spec" in raw:
+        unknown_top = set(raw) - {"schema_version", "spec", "choices"}
+        if unknown_top:
+            raise ValueError(f"Unknown top-level project keys: {sorted(unknown_top)}")
         spec_raw = raw["spec"]
         choices_raw = dict(raw.get("choices", {}))
     else:
