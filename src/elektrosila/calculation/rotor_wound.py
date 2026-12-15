@@ -80,11 +80,12 @@ def calc_rotor_wound(
     hp2_p = _table_9_20_hp2(dims.dn1_mm, dims.poles)
     dk2 = dims.axial_duct_diameter_mm
     hc2_p = 0.38 * dims.dn2_mm - hp2_p - (2.0 / 3.0) * dk2
-    b_c2_p = stator.flux_wb * 1e6 / (2.0 * dims.kc * dims.l2_mm * hc2_p) if hc2_p > 0 else float("inf")
+    l2_steel = dims.l2_steel_mm if dims.l2_steel_mm > 0.0 else dims.l2_mm
+    b_c2_p = stator.flux_wb * 1e6 / (2.0 * dims.kc * l2_steel * hc2_p) if hc2_p > 0 else float("inf")
     t2 = math.pi * dims.dn2_mm / dims.z2
     b_z2_max_lim = 2.35 if dims.poles == 4 else 2.10
     b_z2_target = float(choices.b_z2_max_t) if choices.b_z2_max_t is not None else (2.10 if dims.poles == 4 else 1.90)
-    bz2_min_p = t2 * stator.b_delta_t / (b_z2_target * dims.kc)
+    bz2_min_p = t2 * stator.b_delta_t * (dims.l2_mm / l2_steel) / (b_z2_target * dims.kc)
     bp2_p = math.pi * (dims.dn2_mm - 2.0 * hp2_p) / dims.z2 - bz2_min_p
 
     hi2, bi2, hk2_def = (4.3, 1.4, 2.0) if h <= 250 else ((4.5, 1.6, 2.5) if h <= 355 else (7.1, 3.0, 3.5))
@@ -123,8 +124,8 @@ def calc_rotor_wound(
         bz2_min = math.pi * (dims.dn2_mm - 2.0 * hp2) / dims.z2 - bp2
         if min(hc2, bz2_min) <= 0.0:
             continue
-        b_c2 = stator.flux_wb * 1e6 / (2.0 * dims.kc * dims.l2_mm * hc2)
-        b_z2_max = t2 * stator.b_delta_t / (bz2_min * dims.kc)
+        b_c2 = stator.flux_wb * 1e6 / (2.0 * dims.kc * l2_steel * hc2)
+        b_z2_max = t2 * stator.b_delta_t * (dims.l2_mm / l2_steel) / (bz2_min * dims.kc)
         if not choices.rotor_bar_id:
             if b_c2 > 1.60 + 1e-9 or b_z2_max > 1.10 * b_z2_max_lim + 1e-9:
                 continue

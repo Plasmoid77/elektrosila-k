@@ -39,7 +39,7 @@ def calc_torque(
     if stator.slot_kind == "rectangular_open":
         lp1_var = 0.0
     else:
-        hk1 = (1.0 if dims.height_mm <= 250 else 3.0) if stator.slot_kind == "trapezoidal_semi_closed" else stator.hk1_mm
+        hk1 = stator.hk1_mm
         lp1_var = (3.0 * hk1 / (stator.bp1_mm + 2.0 * stator.bsh1_mm) + stator.hsh1_mm / stator.bsh1_mm) * kb1_p
     l1_var = lp1_var + circuit.lambda_d1
 

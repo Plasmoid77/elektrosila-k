@@ -87,6 +87,28 @@ def slot_profile_local(radius_mm: float, slot: SlotGeometry, direction: int) -> 
             (-bp / 2.0, radius_mm + direction * (hsh + max((bp - bsh) / 2.0, 0.5))),
             (-bp_out / 2.0, radius_mm + direction * hp),
         ]
+    elif slot.kind == "oval_semi_closed":
+        r1 = slot.outer_radius_mm or (bp / 2.0)
+        r2 = slot.inner_radius_mm or max(0.5 * r1, 1.0)
+        h1 = slot.arc_centers_mm or max(hp - hsh - r1 - r2, 1.0)
+        yc1 = radius_mm + direction * (hsh + r1)
+        yc2 = radius_mm + direction * (hsh + r1 + h1)
+        # Upper arc from slot opening (-bsh/2) to side tangent (-r1, yc1), then straight tapered wall to (-r2, yc2), then bottom arc to axis (0, yc2 + dir*r2)
+        half = [
+            (-bsh / 2.0, y_edge),
+            (-bsh / 2.0, radius_mm + direction * hsh),
+        ]
+        # Sample left side of upper semicircle (from opening to equator)
+        a_start = math.asin(min(max((bsh / 2.0) / r1, 0.0), 0.999))
+        for k in range(1, 6):
+            ang = a_start + (math.pi / 2.0 - a_start) * k / 5.0
+            half.append((-r1 * math.sin(ang), yc1 - direction * r1 * math.cos(ang)))
+        # Straight wall to lower arc equator + left side of lower semicircle to bottom center
+        for k in range(0, 6):
+            ang = math.pi / 2.0 * (1.0 - k / 5.0)
+            half.append((-r2 * math.sin(ang), yc2 + direction * r2 * math.cos(ang)))
+        # Drop duplicate center point on mirror
+        return half + [(-x, y) for x, y in reversed(half[:-1])]
     else:
         half = [
             (-bsh / 2.0, y_edge),

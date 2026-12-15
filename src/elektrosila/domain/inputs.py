@@ -39,6 +39,8 @@ class DesignChoices:
     z2: int | None = None
     axial_ducts_count: int | None = None
     axial_duct_diameter_mm: float | None = None
+    radial_ducts_count: int = 0
+    radial_duct_width_mm: float = 10.0
     k_ob1_preliminary: float | None = None
     # Preliminary electromagnetic overrides (optional, for verification mode)
     k_n: float | None = None
@@ -58,11 +60,13 @@ class DesignChoices:
     b_z1_max_t: float | None = None
     wedge_height_stator_mm: float | None = None
     winding_insertion: str = "manual"
-    # Wound-rotor choices
+    # Wound-rotor & squirrel-cage choices
     rotor_bar_id: str | None = None
     rotor_elementary_count: int | None = None
     b_z2_max_t: float | None = None
     wedge_height_rotor_mm: float | None = None
+    rotor_slot_depth_mm: float | None = None
+    stator_layers: int | None = None
     # Equivalent circuit / losses / thermal parameters (explicit, no hidden magic numbers)
     k_d1: float | None = None
     k_d2: float | None = None

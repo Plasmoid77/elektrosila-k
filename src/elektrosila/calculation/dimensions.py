@@ -98,6 +98,12 @@ def _validate_physical_choices(choices: DesignChoices) -> str | None:
         not math.isfinite(choices.axial_duct_diameter_mm) or choices.axial_duct_diameter_mm < 0.0
     ):
         return f"axial_duct_diameter_mm={choices.axial_duct_diameter_mm} не может быть отрицательным"
+    if choices.radial_ducts_count < 0:
+        return f"radial_ducts_count={choices.radial_ducts_count} не может быть отрицательным"
+    if choices.radial_ducts_count > 0 and (
+        not math.isfinite(choices.radial_duct_width_mm) or choices.radial_duct_width_mm <= 0.0
+    ):
+        return f"radial_duct_width_mm={choices.radial_duct_width_mm} должен быть > 0"
     if choices.rotor_elementary_count is not None and choices.rotor_elementary_count <= 0:
         return f"rotor_elementary_count={choices.rotor_elementary_count} должен быть >= 1"
     return None
@@ -179,10 +185,19 @@ def calc_dimensions(spec: MotorSpec, choices: DesignChoices) -> StageOutcome[Dim
     if d1 >= dn1:
         return fail_out("DIAMETER_ORDER", "Диаметры статора", f"D1={d1} >= Dн1={dn1}", CheckSeverity.ERROR)
 
+    is_hv = spec.voltage_v >= 1000.0
     try:
         kn = float(choices.k_n) if choices.k_n is not None else curves.evaluate_kn(spec.p2_kw, poles).value
-        eta_p = float(choices.eta_preliminary) if choices.eta_preliminary is not None else curves.evaluate_eta(spec.p2_kw, poles, adfr_ip23=True).value
-        cos_p = float(choices.cos_phi_preliminary) if choices.cos_phi_preliminary is not None else curves.evaluate_cos_phi(spec.p2_kw, poles, adfr_ip23=True).value
+        eta_p = (
+            float(choices.eta_preliminary)
+            if choices.eta_preliminary is not None
+            else curves.evaluate_eta(spec.p2_kw, poles, adfr_ip23=True, high_voltage=is_hv).value
+        )
+        cos_p = (
+            float(choices.cos_phi_preliminary)
+            if choices.cos_phi_preliminary is not None
+            else curves.evaluate_cos_phi(spec.p2_kw, poles, adfr_ip23=True, high_voltage=is_hv).value
+        )
         if choices.a1_preliminary_a_cm is not None and choices.b_delta_preliminary_t is not None:
             a1_p = float(choices.a1_preliminary_a_cm)
             bd_p = float(choices.b_delta_preliminary_t)
@@ -207,7 +222,9 @@ def calc_dimensions(spec: MotorSpec, choices: DesignChoices) -> StageOutcome[Dim
 
     l1_eff = 8.62e7 * p_prime / (d1 * d1 * sync_rpm * a1_p * bd_p * kob1_p)
     l1 = float(choices.l1_mm) if choices.l1_mm is not None else _round_core_length(l1_eff)
-    if l1 > 300.0 and choices.l1_mm is None:
+    nk_rad = int(choices.radial_ducts_count)
+    bk_rad = float(choices.radial_duct_width_mm) if nk_rad > 0 else 0.0
+    if l1 > 300.0 and nk_rad == 0 and choices.l1_mm is None:
         return fail_out("RADIAL_VENTILATION_NEEDED", "Радиальные вентиляционные каналы", f"l1={l1:.1f} мм > 300 мм: требуется разбиение на пакеты (с. 121–122)")
 
     lam = l1 / d1
@@ -236,6 +253,15 @@ def calc_dimensions(spec: MotorSpec, choices: DesignChoices) -> StageOutcome[Dim
     if dn2 <= 0.0 or d2 >= dn2:
         return fail_out("ROTOR_DIAMETER_ORDER", "Диаметры ротора", f"Некорректные диаметры ротора D2={d2}, Dн2={dn2}", CheckSeverity.ERROR)
     l2 = float(choices.l2_mm) if choices.l2_mm is not None else (l1 + 5.0 if height_mm > 250 else l1)
+    l1_steel = l1 - nk_rad * bk_rad
+    l2_steel = l2 - nk_rad * bk_rad
+    if l1_steel <= 0.0 or l2_steel <= 0.0:
+        return fail_out(
+            "RADIAL_DUCT_LENGTH",
+            "Активная длина стали при радиальных каналах",
+            f"l1_ст={l1_steel:.1f} мм, l2_ст={l2_steel:.1f} мм должны быть > 0",
+            CheckSeverity.ERROR,
+        )
 
     z1 = int(choices.z1) if choices.z1 is not None else z1_cat
     z2 = int(choices.z2) if choices.z2 is not None else z2_cat
@@ -299,5 +325,9 @@ def calc_dimensions(spec: MotorSpec, choices: DesignChoices) -> StageOutcome[Dim
         k_ob1_preliminary=kob1_p,
         axial_ducts_count=nk2,
         axial_duct_diameter_mm=dk2,
+        radial_ducts_count=nk_rad,
+        radial_duct_width_mm=bk_rad,
+        l1_steel_mm=l1_steel,
+        l2_steel_mm=l2_steel,
     )
     return StageOutcome(value=res, steps=tuple(steps), checks=tuple(checks))

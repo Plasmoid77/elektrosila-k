@@ -20,6 +20,7 @@ from ..domain import (
     StageOutcome,
     StatorResult,
 )
+from ..reference import steel
 
 _CI_PREFERRED = (0.1, 0.2, 0.25, 0.3, 0.4, 0.5, 0.6, 0.8, 1.0, 1.2, 1.25, 1.5, 2.0, 2.5, 3.0, 4.0, 5.0, 6.0, 8.0, 10.0)
 
@@ -119,18 +120,20 @@ def calc_operating(
     i_cp = u1 / (mag.x_m_ohm * (1.0 + circuit.tau1))
     p_cm1 = m1 * i_cp * i_cp * circuit.r1_circuit_ohm
 
-    # Stator iron losses (9-251), (9-255), (9-260)–(9-262) for steel 2312
+    # Stator iron losses (9-250)/(9-251), (9-254)/(9-255), (9-260)–(9-262)
+    p_spec = steel.steel_iron_loss_coeff(dims.steel_grade)
+    l1_steel = dims.l1_steel_mm if dims.l1_steel_mm > 0.0 else dims.l1_mm
     if stator.slot_kind == "trapezoidal_semi_closed":
         bz1_cp = stator.bz1_min_mm
     else:
         t1_max = math.pi * (dims.d1_mm + 2.0 * stator.hp1_mm) / dims.z1
         bz1_max = t1_max - stator.bp1_mm
         bz1_cp = 0.5 * (stator.bz1_min_mm + bz1_max)
-    b_z1_cp = stator.t1_mm * stator.b_delta_t / (bz1_cp * dims.kc)
-    m_z1 = 7.8 * dims.z1 * bz1_cp * stator.hp1_mm * dims.l1_mm * dims.kc * 1e-6
-    p_z1 = 3.0 * b_z1_cp * b_z1_cp * m_z1
-    m_c1 = 7.8 * math.pi * (dims.dn1_mm - stator.hc1_mm) * stator.hc1_mm * dims.l1_mm * dims.kc * 1e-6
-    p_c1 = 3.0 * stator.b_c1_t * stator.b_c1_t * m_c1
+    b_z1_cp = stator.t1_mm * stator.b_delta_t * (dims.l1_mm / l1_steel) / (bz1_cp * dims.kc)
+    m_z1 = 7.8 * dims.z1 * bz1_cp * stator.hp1_mm * l1_steel * dims.kc * 1e-6
+    p_z1 = p_spec * b_z1_cp * b_z1_cp * m_z1
+    m_c1 = 7.8 * math.pi * (dims.dn1_mm - stator.hc1_mm) * stator.hc1_mm * l1_steel * dims.kc * 1e-6
+    p_c1 = p_spec * stator.b_c1_t * stator.b_c1_t * m_c1
     # Note: (9-262) uses sqrt(t1/10) * |k_delta - 1| == sqrt(t1/10 * (k_delta-1)^2) in Goldberg
     p_steel = p_z1 * (1.0 + 2.0 * math.sqrt(stator.t1_mm / 10.0) * abs(mag.k_delta - 1.0)) + p_c1
 

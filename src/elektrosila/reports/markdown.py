@@ -20,8 +20,9 @@ STATUS_RU = {
 
 def render_markdown(result: MotorCalculationResult) -> str:
     s = result.spec
+    kind_ru = "АДКЗ" if s.rotor_type == "cage" else "АДФР"
     lines = [
-        f"# Расчёт электродвигателя АДФР ({s.p2_kw:g} кВт, {s.speed_rpm:g} об/мин, {s.voltage_v:g} В {s.connection})",
+        f"# Расчёт электродвигателя {kind_ru} ({s.p2_kw:g} кВт, {s.speed_rpm:g} об/мин, {s.voltage_v:g} В {s.connection})",
         "",
         f"**Итоговый статус:** `{STATUS_RU.get(result.status.value, result.status.value)}` (`{result.status.value}`)",
         "",
@@ -49,6 +50,9 @@ def render_markdown(result: MotorCalculationResult) -> str:
         if result.torque:
             lines.append(f"| Кратность максимального момента Mmax/Mн | {result.torque.m_max_ratio:.2f} | о.е. |")
             lines.append(f"| Критическое скольжение sм | {result.torque.s_critical:.3f} | о.е. |")
+        if result.starting:
+            lines.append(f"| Кратность пускового тока Iп/Iн | {result.starting.i_start_ratio:.2f} | о.е. |")
+            lines.append(f"| Кратность пускового момента Mп/Mн | {result.starting.m_start_ratio:.2f} | о.е. |")
         if result.thermal:
             lines.append(f"| Температура обмотки статора | {result.thermal.stator_temp_c:.1f} | °C |")
             lines.append(f"| Температура обмотки ротора | {result.thermal.rotor_temp_c:.1f} | °C |")

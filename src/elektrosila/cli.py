@@ -38,6 +38,8 @@ def _print_summary(result: MotorCalculationResult, written: list[Path]) -> None:
         print(f"eta={op.eta_pct:.2f}%  cos_phi={op.cos_phi:.3f}  s={op.slip:.4f}  I1={op.i1_a:.1f} A")
     if result.torque:
         print(f"Mmax/Mn={result.torque.m_max_ratio:.2f}  sm={result.torque.s_critical:.3f}")
+    if result.starting:
+        print(f"Ip/In={result.starting.i_start_ratio:.2f}  Mp/Mn={result.starting.m_start_ratio:.2f}")
     if result.thermal:
         print(f"T_stator={result.thermal.stator_temp_c:.1f} C  T_rotor={result.thermal.rotor_temp_c:.1f} C")
     if result.mechanical:
@@ -49,7 +51,7 @@ def _print_summary(result: MotorCalculationResult, written: list[Path]) -> None:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="elektrosila",
-        description="Расчёт, поверка и чертежи активной части АДФР по методике Гольдберга (гл. 9).",
+        description="Расчёт, поверка и чертежи активной части АДФР и АДКЗ по методике Гольдберга (гл. 9).",
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
@@ -66,6 +68,10 @@ def build_parser() -> argparse.ArgumentParser:
     p_des.add_argument("--poles", type=int, default=None, help="Число полюсов 2p (обязательно для nominal_loaded)")
     p_des.add_argument("--voltage", type=float, default=380.0, help="Номинальное линейное напряжение, В")
     p_des.add_argument("--connection", choices=("delta", "star"), default="delta", help="Схема соединения статора")
+    p_des.add_argument("--rotor-type", choices=("wound", "cage"), default="wound", help="Тип ротора: wound (АДФР) или cage (АДКЗ)")
+    p_des.add_argument("--ip", default=None, help="Степень защиты (по умолчанию IP23 для АДФР, IP44 для АДКЗ)")
+    p_des.add_argument("--cooling", default=None, help="Способ охлаждения (по умолчанию IC01 для АДФР, IC0141 для АДКЗ)")
+    p_des.add_argument("--insulation-class", choices=("B", "F"), default=None, help="Класс нагревостойкости изоляции (B или F)")
     p_des.add_argument("--height", type=int, default=None, help="Опционально зафиксировать высоту оси h, мм")
     p_des.add_argument("--out-dir", type=Path, default=Path("out"), help="Каталог вывода")
     p_des.add_argument("--pdf", action="store_true", help="Сгенерировать PDF-чертежи и графики")
@@ -90,6 +96,9 @@ def main(argv: list[str] | None = None) -> int:
         return 0 if res.status in (OverallStatus.PASS, OverallStatus.PASS_WITH_WARNINGS) else 2
 
     if args.command == "design":
+        default_ip = "IP44" if args.rotor_type == "cage" else "IP23"
+        default_cooling = "IC0141" if args.rotor_type == "cage" else "IC01"
+        default_class = "B" if args.rotor_type == "cage" else "F"
         spec = MotorSpec(
             p2_kw=args.p2,
             speed_rpm=args.rpm,
@@ -97,6 +106,10 @@ def main(argv: list[str] | None = None) -> int:
             poles=args.poles,
             voltage_v=args.voltage,
             connection=args.connection,
+            ip=args.ip or default_ip,
+            cooling=args.cooling or default_cooling,
+            insulation_class=args.insulation_class or default_class,
+            rotor_type=args.rotor_type,
         )
         overrides = DesignChoices(shaft_height_mm=args.height) if args.height is not None else None
         run = design_motor(spec, overrides=overrides)

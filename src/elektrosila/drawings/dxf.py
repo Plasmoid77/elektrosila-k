@@ -11,8 +11,10 @@ from .geometry import CoreDrawing2D, build_core_drawings
 def _setup_doc():
     import ezdxf
 
-    doc = ezdxf.new("R2010")
+    doc = ezdxf.new("R2010", setup=True)
     doc.units = ezdxf.units.MM
+    if "CENTER" not in doc.linetypes:
+        doc.linetypes.add("CENTER", pattern=[2.0, 1.25, -0.25, 0.25, -0.25], description="Center ____ _ ____ _ ____")
     doc.layers.add("CONTOUR", color=7, lineweight=50)
     doc.layers.add("AXIS", color=1, linetype="CENTER", lineweight=18)
     doc.layers.add("DUCTS", color=3, lineweight=35)

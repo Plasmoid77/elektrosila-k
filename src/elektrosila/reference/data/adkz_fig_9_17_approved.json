@@ -1,0 +1,13 @@
+{
+  "figure": "9-17",
+  "printed_page": 160,
+  "pdf_page": 161,
+  "axes": "log10-log10",
+  "formula": "kdelta2 = amplitude * q2 ** (ln(end_k/start_k)/ln(end_q/start_q))",
+  "domain_q2": [1.0, 8.0],
+  "endpoint_values": [0.1, 0.002],
+  "extrapolation": false,
+  "source_review": "FAZA_ADKZ_graph_functions_shifted_v5.pdf",
+  "original_digitization": "adkz_fig_9_17.json",
+  "caution": "Книжная контрольная точка q2=34/12, k=0,0121 не совпадает с утвержденной степенной функцией; отклонение фиксируется отдельно."
+}

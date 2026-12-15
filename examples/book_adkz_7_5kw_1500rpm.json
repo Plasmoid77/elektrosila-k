@@ -1,0 +1,22 @@
+{
+  "schema_version": "0.1.0",
+  "spec": {
+    "p2_kw": 7.5,
+    "speed_rpm": 1500.0,
+    "speed_kind": "synchronous",
+    "poles": 4,
+    "frequency_hz": 50.0,
+    "voltage_v": 220.0,
+    "connection": "delta",
+    "ip": "IP44",
+    "cooling": "IC0141",
+    "insulation_class": "B",
+    "phases": 3,
+    "rotor_type": "cage"
+  },
+  "choices": {
+    "shaft_height_mm": 132,
+    "k_ob1_preliminary": 0.94,
+    "winding_insertion": "manual"
+  }
+}

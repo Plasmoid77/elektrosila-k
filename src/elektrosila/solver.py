@@ -7,6 +7,7 @@ from collections import defaultdict
 from dataclasses import dataclass, replace
 from typing import Any
 
+from .calculation.cage import calc_dimensions_cage
 from .calculation.dimensions import calc_dimensions
 from .calculation.stator import stator_winding_configs
 from .domain import (
@@ -31,7 +32,7 @@ class DesignSearchResult:
     best: MotorCalculationResult | None
     candidates_evaluated: int
     feasible_count: int
-    status: str  # "FEASIBLE" | "UNSUPPORTED" | "EXHAUSTED" | "BUDGET_EXCEEDED"
+    status: str  # "FEASIBLE" | "UNSUPPORTED" | "ERROR" | "EXHAUSTED" | "BUDGET_EXCEEDED"
     trace: tuple[dict[str, Any], ...]
 
 
@@ -62,6 +63,101 @@ def _interleave_by_branch(configs: list[tuple[int, int, int]]) -> list[tuple[int
     return out
 
 
+def _run_cage_design_search(
+    spec: MotorSpec,
+    verify_fn,
+    base_ch: DesignChoices,
+    lim: DesignLimits,
+    t0: float,
+) -> DesignSearchResult:
+    probe_dim = calc_dimensions_cage(spec, base_ch)
+    if not probe_dim.ok:
+        severities = {c.severity for c in probe_dim.checks}
+        status = "ERROR" if CheckSeverity.ERROR in severities else ("UNSUPPORTED" if CheckSeverity.UNSUPPORTED in severities else "EXHAUSTED")
+        return DesignSearchResult(
+            best=None,
+            candidates_evaluated=1,
+            feasible_count=0,
+            status=status,
+            trace=({"stage": "dimensions_cage", "status": status, "checks": [c.id for c in probe_dim.checks]},),
+        )
+
+    assert probe_dim.value is not None
+    if base_ch.shaft_height_mm is not None:
+        heights = [int(base_ch.shaft_height_mm)]
+    else:
+        cat_rows = catalog.adkz_catalog_candidates(spec.p2_kw, probe_dim.value.sync_rpm)
+        cat_h = [int(r["height_mm"]) for r in cat_rows if int(r["height_mm"]) in catalog.ADKZ_HEIGHTS]
+        start_h = min(cat_h) if cat_h else probe_dim.value.height_mm
+        heights = [h for h in catalog.ADKZ_HEIGHTS if h >= start_h][:2]
+
+    kob_grid = [base_ch.k_ob1_preliminary] if base_ch.k_ob1_preliminary is not None else [0.94, 0.93, 0.92, 0.91]
+    bc1_grid = [base_ch.b_c1_t] if base_ch.b_c1_t is not None else [1.65, 1.58, 1.72]
+    bz1_grid = [base_ch.b_z1_max_t] if base_ch.b_z1_max_t is not None else [1.80, 1.85]
+    bz2_grid = [base_ch.b_z2_max_t] if base_ch.b_z2_max_t is not None else [1.75, 1.70, 1.80]
+
+    evaluated = 0
+    feasible: list[MotorCalculationResult] = []
+    trace: list[dict[str, Any]] = []
+    budget_hit = False
+    observed_statuses: set[OverallStatus] = set()
+
+    for h in heights:
+        for kob in kob_grid:
+            for bc1 in bc1_grid:
+                for bz1 in bz1_grid:
+                    for bz2 in bz2_grid:
+                        if evaluated >= lim.max_candidates or (time.monotonic() - t0) >= lim.max_seconds:
+                            budget_hit = True
+                            break
+                        ch = replace(base_ch, shaft_height_mm=h, k_ob1_preliminary=kob, b_c1_t=bc1, b_z1_max_t=bz1, b_z2_max_t=bz2)
+                        res: MotorCalculationResult = verify_fn(spec, ch)
+                        evaluated += 1
+                        observed_statuses.add(res.status)
+                        failed_ids = [
+                            c.id
+                            for c in res.checks
+                            if c.severity in (CheckSeverity.FAIL, CheckSeverity.ERROR, CheckSeverity.UNSUPPORTED)
+                        ]
+                        trace.append({"h": h, "kob": kob, "bc1": bc1, "status": res.status.value, "failed": failed_ids})
+                        if res.status in (OverallStatus.PASS, OverallStatus.PASS_WITH_WARNINGS):
+                            feasible.append(res)
+                            if len(feasible) >= lim.max_feasible_to_rank:
+                                break
+                    if budget_hit or len(feasible) >= lim.max_feasible_to_rank:
+                        break
+                if budget_hit or len(feasible) >= lim.max_feasible_to_rank:
+                    break
+            if budget_hit or len(feasible) >= lim.max_feasible_to_rank:
+                break
+        if budget_hit or len(feasible) >= lim.max_feasible_to_rank:
+            break
+
+    if feasible:
+        return DesignSearchResult(
+            best=min(feasible, key=_rank_key),
+            candidates_evaluated=evaluated,
+            feasible_count=len(feasible),
+            status="FEASIBLE",
+            trace=tuple(trace[:50]),
+        )
+    if budget_hit:
+        final_status = "BUDGET_EXCEEDED"
+    elif observed_statuses == {OverallStatus.ERROR}:
+        final_status = "ERROR"
+    elif observed_statuses == {OverallStatus.UNSUPPORTED}:
+        final_status = "UNSUPPORTED"
+    else:
+        final_status = "EXHAUSTED"
+    return DesignSearchResult(
+        best=None,
+        candidates_evaluated=evaluated,
+        feasible_count=0,
+        status=final_status,
+        trace=tuple(trace[:50]),
+    )
+
+
 def run_design_search(
     spec: MotorSpec,
     verify_fn,
@@ -73,10 +169,18 @@ def run_design_search(
     lim = limits or DesignLimits()
     t0 = time.monotonic()
 
+    if spec.rotor_type == "cage":
+        return _run_cage_design_search(spec, verify_fn, base_ch, lim, t0)
+
     probe_dim = calc_dimensions(spec, base_ch)
     if not probe_dim.ok:
         severities = {c.severity for c in probe_dim.checks}
-        status = "UNSUPPORTED" if CheckSeverity.UNSUPPORTED in severities else "EXHAUSTED"
+        if CheckSeverity.ERROR in severities:
+            status = "ERROR"
+        elif CheckSeverity.UNSUPPORTED in severities:
+            status = "UNSUPPORTED"
+        else:
+            status = "EXHAUSTED"
         return DesignSearchResult(
             best=None,
             candidates_evaluated=1,
@@ -108,11 +212,13 @@ def run_design_search(
     feasible: list[MotorCalculationResult] = []
     trace: list[dict[str, Any]] = []
     budget_hit = False
+    observed_statuses: set[OverallStatus] = set()
 
     for h in heights:
         kob_values = [base_ch.k_ob1_preliminary] if base_ch.k_ob1_preliminary is not None else [0.92, 0.93, 0.91, 0.94]
         dims = None
         chosen_kob = kob_values[0]
+        height_unsupported = False
         for kob in kob_values:
             d_try = calc_dimensions(spec, replace(base_ch, shaft_height_mm=h, k_ob1_preliminary=kob))
             if d_try.ok and d_try.value is not None:
@@ -143,6 +249,7 @@ def run_design_search(
                     )
                     res: MotorCalculationResult = verify_fn(spec, ch)
                     evaluated += 1
+                    observed_statuses.add(res.status)
                     failed_ids = [
                         c.id
                         for c in res.checks
@@ -163,6 +270,13 @@ def run_design_search(
                             break
                     elif any(
                         code in failed_ids
+                        for code in ("STEEL_GRADE", "DESIGN_TABLE_COVERAGE", "RADIAL_VENTILATION_NEEDED")
+                    ):
+                        # Entire shaft height is unsupported — stop wasting budget on identical failures
+                        height_unsupported = True
+                        break
+                    elif any(
+                        code in failed_ids
                         for code in (
                             "STATOR_WIRE_RECT",
                             "STATOR_WIRE_ROUND",
@@ -173,9 +287,9 @@ def run_design_search(
                     ):
                         # Stator itself failed — skip remaining rotor bars for this stator
                         break
-                if budget_hit or len(feasible) >= lim.max_feasible_to_rank:
+                if budget_hit or height_unsupported or len(feasible) >= lim.max_feasible_to_rank:
                     break
-            if budget_hit or len(feasible) >= lim.max_feasible_to_rank:
+            if budget_hit or height_unsupported or len(feasible) >= lim.max_feasible_to_rank:
                 break
         if budget_hit or len(feasible) >= lim.max_feasible_to_rank:
             break
@@ -189,10 +303,18 @@ def run_design_search(
             status="FEASIBLE",
             trace=tuple(trace[:50]),
         )
+    if budget_hit:
+        final_status = "BUDGET_EXCEEDED"
+    elif observed_statuses == {OverallStatus.ERROR}:
+        final_status = "ERROR"
+    elif observed_statuses == {OverallStatus.UNSUPPORTED}:
+        final_status = "UNSUPPORTED"
+    else:
+        final_status = "EXHAUSTED"
     return DesignSearchResult(
         best=None,
         candidates_evaluated=evaluated,
         feasible_count=0,
-        status="BUDGET_EXCEEDED" if budget_hit else "EXHAUSTED",
+        status=final_status,
         trace=tuple(trace[:50]),
     )

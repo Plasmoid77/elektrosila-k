@@ -45,6 +45,10 @@ class DimensionsResult:
     k_ob1_preliminary: float
     axial_ducts_count: int
     axial_duct_diameter_mm: float
+    radial_ducts_count: int = 0
+    radial_duct_width_mm: float = 0.0
+    l1_steel_mm: float = 0.0
+    l2_steel_mm: float = 0.0
 
 
 @dataclass(frozen=True)
@@ -131,6 +135,60 @@ class RotorWoundResult:
     l_turn2_mm: float
     hi2_mm: float
     bi2_two_sides_mm: float
+
+
+@dataclass(frozen=True)
+class RotorCageResult:
+    material: str
+    slot_kind: str
+    hp2_mm: float
+    bp2_mm: float
+    bsh2_mm: float
+    hsh2_mm: float
+    outer_radius_mm: float
+    inner_radius_mm: float
+    arc_centers_mm: float
+    bar_area_mm2: float
+    ring_area_mm2: float
+    ring_height_mm: float
+    ring_width_mm: float
+    ring_mean_diameter_mm: float
+    hc2_mm: float
+    b_c2_t: float
+    bz2_min_mm: float
+    b_z2_max_t: float
+    t2_mm: float
+    k_ring: float
+    skew_mm: float
+    k_skew: float
+    k_pr: float
+    r_bar_20_ohm: float
+    r_rings_20_ohm: float
+    r2_prime_20_ohm: float
+    i_bar_preliminary_a: float
+    i_ring_preliminary_a: float
+    j_bar_preliminary_a_mm2: float
+    j_ring_preliminary_a_mm2: float
+
+
+@dataclass(frozen=True)
+class StartingResult:
+    xi: float
+    phi: float
+    psi: float
+    penetration_depth_mm: float
+    k_skin_resistance: float
+    r2_start_prime_20_ohm: float
+    lambda_p2_start: float
+    lambda_total2_start: float
+    x_var_start_ohm: float
+    x_fixed_start_ohm: float
+    r_k_start_ohm: float
+    x_k_start_ohm: float
+    z_k_start_ohm: float
+    i_start_a: float
+    i_start_ratio: float
+    m_start_ratio: float
 
 
 @dataclass(frozen=True)
@@ -294,6 +352,8 @@ class MotorCalculationResult:
     mechanical: MechanicalResult | None
     steps: tuple[CalculationStep, ...]
     checks: tuple[CheckResult, ...]
+    rotor_cage: RotorCageResult | None = None
+    starting: StartingResult | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -305,10 +365,12 @@ class MotorCalculationResult:
             "dimensions": asdict(self.dimensions) if self.dimensions else None,
             "stator": asdict(self.stator) if self.stator else None,
             "rotor": asdict(self.rotor) if self.rotor else None,
+            "rotor_cage": asdict(self.rotor_cage) if self.rotor_cage else None,
             "magnetic": asdict(self.magnetic) if self.magnetic else None,
             "circuit": asdict(self.circuit) if self.circuit else None,
             "operating": asdict(self.operating) if self.operating else None,
             "torque": asdict(self.torque) if self.torque else None,
+            "starting": asdict(self.starting) if self.starting else None,
             "thermal": asdict(self.thermal) if self.thermal else None,
             "mechanical": asdict(self.mechanical) if self.mechanical else None,
             "steps": [s.to_dict() for s in self.steps],

@@ -45,9 +45,10 @@ def calc_mechanical(
     )
     slot_area2 = rotor.bp2_mm * rotor.hp2_mm
     ducts_area = math.pi * (dims.axial_duct_diameter_mm**2) / 4.0 * dims.axial_ducts_count
+    l1_steel = dims.l1_steel_mm if dims.l1_steel_mm > 0.0 else dims.l1_mm
     m_steel = (
         7.8
-        * dims.l1_mm
+        * l1_steel
         * dims.kc
         * (0.785 * (dims.dn1_mm**2 - dims.d2_mm**2) - dims.z1 * slot_area1 - dims.z2 * slot_area2 - ducts_area)
         * 1e-6

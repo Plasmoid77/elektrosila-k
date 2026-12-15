@@ -130,14 +130,16 @@ def calc_stator(spec: MotorSpec, dims: DimensionsResult, choices: DesignChoices)
     h = dims.height_mm
     is_loose = dims.stator_winding_kind == "loose_double_layer"
 
+    l1_steel = dims.l1_steel_mm if dims.l1_steel_mm > 0.0 else dims.l1_mm
     if is_loose:
         # Trapezoidal semi-closed slot (h <= 250 mm)
         b_c1_target = float(choices.b_c1_t) if choices.b_c1_t is not None else (1.65 if dims.poles == 4 else 1.50)
         b_z1_target = float(choices.b_z1_max_t) if choices.b_z1_max_t is not None else 1.80
-        hc1 = phi * 1e6 / (2.0 * dims.kc * dims.l1_mm * b_c1_target)
+        hc1 = phi * 1e6 / (2.0 * dims.kc * l1_steel * b_c1_target)
         hp1 = (dims.dn1_mm - dims.d1_mm) / 2.0 - hc1
-        bz1_min = t1 * b_delta / (dims.kc * b_z1_target)
+        bz1_min = t1 * b_delta * (dims.l1_mm / l1_steel) / (dims.kc * b_z1_target)
         hsh1 = 0.5
+        hk1 = float(choices.wedge_height_stator_mm) if choices.wedge_height_stator_mm is not None else (1.0 if h <= 250 else 3.0)
         bsh1 = 0.3 * math.sqrt(h)
         b1 = math.pi * (dims.d1_mm + 2.0 * hp1) / dims.z1 - bz1_min
         b2 = (math.pi * (dims.d1_mm + 2.0 * hsh1 - bsh1) - dims.z1 * bz1_min) / (dims.z1 - math.pi)
@@ -233,7 +235,7 @@ def calc_stator(spec: MotorSpec, dims: DimensionsResult, choices: DesignChoices)
             bp1_outer_mm=b1,
             bsh1_mm=bsh1,
             hsh1_mm=hsh1,
-            hk1_mm=0.0,
+            hk1_mm=hk1,
             hc1_mm=hc1,
             bz1_min_mm=bz1_min,
             b_c1_t=b_c1_target,
@@ -260,9 +262,9 @@ def calc_stator(spec: MotorSpec, dims: DimensionsResult, choices: DesignChoices)
     bc_asm = hc_asm
 
     t1_min = math.pi * (dims.d1_mm + 2.0 * hsh1 + 2.0 * hk1) / dims.z1
-    bz1_min_p = t1_min * b_delta / (dims.kc * b_z1_p)
+    bz1_min_p = t1_min * b_delta * (dims.l1_mm / l1_steel) / (dims.kc * b_z1_p)
     bp1_p = t1_min - bz1_min_p
-    hc1_p = phi * 1e6 / (2.0 * dims.kc * dims.l1_mm * b_c1_p)
+    hc1_p = phi * 1e6 / (2.0 * dims.kc * l1_steel * b_c1_p)
     hp1_p = (dims.dn1_mm - dims.d1_mm) / 2.0 - hc1_p
     if min(hc1_p, hp1_p, bp1_p) <= 0.0:
         return fail_out("STATOR_RECT_PRELIM", "Предварительные размеры прямоугольного паза", "Недопустимые отрицательные размеры паза")
@@ -305,14 +307,16 @@ def calc_stator(spec: MotorSpec, dims: DimensionsResult, choices: DesignChoices)
                     aj = a1_val * j1
                     if not choices.stator_wire_id and aj > 1.15 * aj_lim:
                         continue
+                    # Consistent with (9-52) & Variant 8: include wedge (hk1) and slot opening (hsh1)
+                    # in total slot depth hp1 (printed Goldberg (9-56) omits hk1+hsh1, yielding 38 vs 41.95 mm on 160 kW).
                     hp1 = nv * ca * (a_w + di) + hi1 + hk1 + hsh1 + hc_asm
                     bp1 = nw * cb * (b_w + di) + bi2 + bc_asm
                     hc1 = (dims.dn1_mm - dims.d1_mm) / 2.0 - hp1
                     bz1_min = t1_min - bp1
                     if min(hc1, bz1_min) <= 0.0:
                         continue
-                    b_c1 = phi * 1e6 / (2.0 * dims.kc * dims.l1_mm * hc1)
-                    b_z1_max = t1 * b_delta / (bz1_min * dims.kc)
+                    b_c1 = phi * 1e6 / (2.0 * dims.kc * l1_steel * hc1)
+                    b_z1_max = t1 * b_delta * (dims.l1_mm / l1_steel) / (bz1_min * dims.kc)
                     if not choices.stator_wire_id and (b_z1_max > 1.10 * 1.90 or b_c1 > 1.75):
                         continue
                     score = (c, abs(b_c1 - b_c1_p), abs(b_z1_max - 1.80), -s_w)

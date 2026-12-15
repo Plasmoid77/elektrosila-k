@@ -1,5 +1,18 @@
-"""Goldberg ch. 9 ADFR calculation stages (pure stdlib)."""
+"""Goldberg ch. 9 ADFR & ADKZ calculation stages (pure stdlib)."""
 
+from .cage import (
+    build_cage_motor_geometry,
+    calc_circuit_cage,
+    calc_dimensions_cage,
+    calc_magnetic_cage,
+    calc_mechanical_cage,
+    calc_operating_cage,
+    calc_rotor_cage,
+    calc_starting_cage,
+    calc_stator_cage,
+    calc_thermal_cage,
+    calc_torque_cage,
+)
 from .circuit import calc_circuit
 from .dimensions import calc_dimensions
 from .magnetic import calc_magnetic
@@ -22,4 +35,15 @@ __all__ = [
     "calc_torque",
     "calc_thermal",
     "calc_mechanical",
+    "calc_dimensions_cage",
+    "calc_stator_cage",
+    "calc_rotor_cage",
+    "build_cage_motor_geometry",
+    "calc_magnetic_cage",
+    "calc_circuit_cage",
+    "calc_operating_cage",
+    "calc_torque_cage",
+    "calc_starting_cage",
+    "calc_thermal_cage",
+    "calc_mechanical_cage",
 ]

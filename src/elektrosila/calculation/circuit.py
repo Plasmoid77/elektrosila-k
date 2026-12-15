@@ -67,7 +67,7 @@ def calc_circuit(
     h = dims.height_mm
 
     if stator.slot_kind == "trapezoidal_semi_closed":
-        hk1 = 1.0 if h <= 250 else 3.0
+        hk1 = stator.hk1_mm
         h2s, h4s, h3s = 0.6, 0.4, 0.0
         h1s = stator.hp1_mm - stator.hsh1_mm - hk1 - h2s - h4s
         b_avg = 0.5 * (stator.bp1_mm + (stator.bp1_outer_mm or stator.bp1_mm))

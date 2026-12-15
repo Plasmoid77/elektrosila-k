@@ -16,7 +16,7 @@ from ..reports import write_json, write_markdown
 
 
 class ElektrosilaApp(App[None]):
-    TITLE = "elektrosila-k — расчёт АДФР (Гольдберг гл. 9)"
+    TITLE = "elektrosila-k — расчёт АДФР / АДКЗ (Гольдберг гл. 9)"
     CSS = """
     Screen { layout: vertical; }
     .form-row { height: 3; margin: 0 1; }
@@ -115,6 +115,8 @@ class ElektrosilaApp(App[None]):
             )
         if res.torque:
             lines.append(f"Mmax/Mн = {res.torque.m_max_ratio:.2f} | sм = {res.torque.s_critical:.3f}")
+        if res.starting:
+            lines.append(f"Iп/Iн = {res.starting.i_start_ratio:.2f} | Mп/Mн = {res.starting.m_start_ratio:.2f}")
         if res.thermal:
             lines.append(
                 f"T статора = {res.thermal.stator_temp_c:.1f} °C | "

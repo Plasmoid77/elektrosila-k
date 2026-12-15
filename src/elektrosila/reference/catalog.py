@@ -120,3 +120,44 @@ def find_rotor_bar(bar_id: str) -> dict[str, Any]:
         if row["id"] == bar_id:
             return row
     raise ValueError(f"Unknown rotor bar id: {bar_id!r}")
+
+
+# ADKZ (4-pole IP44/IC0141, h=56..132 mm, Goldberg Tables 9-1, 9-2, 9-9, 9-12)
+ADKZ_HEIGHTS: tuple[int, ...] = (56, 63, 71, 80, 90, 100, 112, 132)
+ADKZ_OUTERS_MM: dict[int, float] = {56: 96.0, 63: 108.0, 71: 122.0, 80: 139.0, 90: 157.0, 100: 175.0, 112: 197.0, 132: 233.0}
+ADKZ_GAPS_MM: dict[int, float] = {56: 0.25, 63: 0.25, 71: 0.25, 80: 0.25, 90: 0.25, 100: 0.30, 112: 0.30, 132: 0.35}
+ADKZ_SLOTS_4P: dict[int, tuple[int, int]] = {
+    56: (24, 18),
+    63: (24, 18),
+    71: (24, 18),
+    80: (36, 28),
+    90: (36, 28),
+    100: (36, 28),
+    112: (36, 34),
+    132: (36, 34),
+}
+
+
+def adkz_catalog_candidates(p2_kw: float, sync_rpm: float) -> list[dict[str, Any]]:
+    entries = _load_json("adkz_catalog_table_9_1.json")["entries"]
+    out = [
+        row
+        for row in entries
+        if abs(float(row["p2_kw"]) - p2_kw) < 1e-9 and abs(float(row["synchronous_rpm"]) - sync_rpm) < 1e-9
+    ]
+    return sorted(out, key=lambda r: int(r["height_mm"]))
+
+
+def adkz_frame_geometry(height_mm: int) -> dict[str, Any]:
+    h = int(height_mm)
+    if h not in ADKZ_OUTERS_MM:
+        raise ValueError(f"Unsupported ADKZ shaft height h={h} mm (supported: {ADKZ_HEIGHTS})")
+    z1, z2 = ADKZ_SLOTS_4P[h]
+    return {
+        "height_mm": h,
+        "dn1_mm": ADKZ_OUTERS_MM[h],
+        "delta_mm": ADKZ_GAPS_MM[h],
+        "z1": z1,
+        "z2": z2,
+        "steel_grade": "2013",
+    }

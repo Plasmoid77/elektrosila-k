@@ -132,18 +132,57 @@ def evaluate_kn(p2_kw: float, poles: int) -> CurveEvaluation:
     return evaluate_curve(f"9-1_p{poles}", p2_kw)
 
 
-def evaluate_eta(p2_kw: float, poles: int, *, adfr_ip23: bool = True) -> CurveEvaluation:
-    ids = (
-        ["9-2b_p2-4-6-8_main", "9-2b_p2-4-6-8_high"]
-        if poles in (2, 4, 6, 8)
-        else ["9-2b_p10-12_main", "9-2b_p10-12_high"]
-    )
-    return _select_ordered_branch(ids, p2_kw, adfr_ip23=adfr_ip23)
+def evaluate_eta(
+    p2_kw: float,
+    poles: int,
+    *,
+    adfr_ip23: bool = True,
+    high_voltage: bool = False,
+    allow_branch_review: bool = False,
+) -> CurveEvaluation:
+    """Evaluate preliminary efficiency η from Fig. 9-2б (IP23/IC01) or Fig. 9-2а (IP44/IC0141).
+
+    Physical branch switching rule for Fig. 9-2б:
+    - low voltage (U <= 690 V, h <= 355 mm): ``*_main`` branch
+    - high voltage (U >= 1000 V / 6000 V, h >= 400 mm): ``*_high`` branch
+    This eliminates overlap ambiguity around 400–450 kW.
+    """
+    if not adfr_ip23:
+        # IP44 / IC0141 (Fig. 9-2а) for ADKZ
+        cid = f"9-2a_p{poles}" if poles in (2, 4, 6) else "9-2a_p8-10-12"
+        return evaluate_curve(cid, p2_kw, adfr_ip23=False, allow_branch_review=allow_branch_review)
+    suffix = "high" if high_voltage else "main"
+    cid = f"9-2b_p2-4-6-8_{suffix}" if poles in (2, 4, 6, 8) else f"9-2b_p10-12_{suffix}"
+    return evaluate_curve(cid, p2_kw, adfr_ip23=True, allow_branch_review=allow_branch_review)
 
 
-def evaluate_cos_phi(p2_kw: float, poles: int, *, adfr_ip23: bool = True) -> CurveEvaluation:
-    ids = [f"9-3b_p{poles}", f"9-3b_p{poles}_high"] if poles in (4, 6, 8) else [f"9-3b_p{poles}", "9-3b_p10-12_high"]
-    return _select_ordered_branch(ids, p2_kw, adfr_ip23=adfr_ip23)
+def evaluate_cos_phi(
+    p2_kw: float,
+    poles: int,
+    *,
+    adfr_ip23: bool = True,
+    high_voltage: bool = False,
+    allow_branch_review: bool = False,
+) -> CurveEvaluation:
+    """Evaluate preliminary power factor cos φ from Fig. 9-3б (IP23/IC01) or Fig. 9-3а (IP44/IC0141).
+
+    Physical branch switching rule for Fig. 9-3б:
+    - low voltage (U <= 690 V, semi-closed / semi-open slots): base LV curve ``9-3b_p{2p}``
+    - high voltage (U >= 1000 V / 6000 V, open slots, larger gap & insulation): ``9-3b_p{2p}_high``
+    For example, at P2=400 kW, 2p=6: LV uses ``9-3b_p6`` (~0.893) and 6000 V uses ``9-3b_p6_high`` (~0.845).
+    """
+    if not adfr_ip23:
+        # IP44 / IC0141 (Fig. 9-3а) for ADKZ
+        if high_voltage:
+            cid = f"9-3a_p{poles}_high" if poles in (4, 6, 8) else "9-3a_p10-12_high"
+        else:
+            cid = f"9-3a_p{poles}" if poles in (2, 4, 6, 8) else "9-3a_p10-12"
+        return evaluate_curve(cid, p2_kw, adfr_ip23=False, allow_branch_review=allow_branch_review)
+    if high_voltage:
+        cid = f"9-3b_p{poles}_high" if poles in (4, 6, 8) else "9-3b_p10-12_high"
+    else:
+        cid = f"9-3b_p{poles}" if poles in (2, 4, 6, 8, 10) else "9-3b_p10-12_high"
+    return evaluate_curve(cid, p2_kw, adfr_ip23=True, allow_branch_review=allow_branch_review)
 
 
 def evaluate_load_curves(branch: int, dn1_mm: float) -> tuple[CurveEvaluation, CurveEvaluation]:
@@ -156,3 +195,104 @@ def evaluate_aj_curve(branch: int, dn1_mm: float) -> CurveEvaluation:
 
 def evaluate_kd2(q2: float) -> CurveEvaluation:
     return evaluate_curve("9-19", q2)
+
+
+DATA_DIR = Path(__file__).parent / "data"
+
+
+@lru_cache(maxsize=1)
+def _fig_9_12_data() -> dict[str, Any]:
+    return json.loads((DATA_DIR / "adkz_fig_9_12_approved.json").read_text(encoding="utf-8"))
+
+
+@lru_cache(maxsize=1)
+def _fig_9_17_data() -> dict[str, Any]:
+    return json.loads((DATA_DIR / "adkz_fig_9_17_approved.json").read_text(encoding="utf-8"))
+
+
+@lru_cache(maxsize=1)
+def _fig_9_23_data() -> dict[str, list[tuple[float, float]]]:
+    raw = json.loads((DATA_DIR / "fig_9_23_pchip.json").read_text(encoding="utf-8"))
+    return {k: [(float(x), float(y)) for x, y in pts] for k, pts in raw["curves"].items()}
+
+
+def evaluate_adkz_rotor_depth(dn1_mm: float, *, form: int = 1, poles: int = 4) -> float:
+    """Goldberg Fig. 9-12 approved linear segment for squirrel-cage rotor slot depth hп2(Dн1), mm."""
+    if not math.isfinite(dn1_mm):
+        raise ValueError(f"Fig. 9-12: non-finite dn1_mm={dn1_mm!r}")
+    for c in _fig_9_12_data()["curves"]:
+        p_list = [int(p) for p in str(c["poles"]).replace("2p=", "").split(";")]
+        if int(c["form"]) == form and int(poles) in p_list:
+            lo, hi = float(c["domain_mm"][0]), float(c["domain_mm"][1])
+            if not (lo <= dn1_mm <= hi):
+                raise ValueError(
+                    f"Fig. 9-12 (form={form}, 2p={poles}): Dn1={dn1_mm:g} mm outside [{lo:.2f}, {hi:.2f}] mm; extrapolation disabled"
+                )
+            return float(c["slope"]) * float(dn1_mm) + float(c["intercept"])
+    raise ValueError(f"Fig. 9-12: no curve for form={form}, 2p={poles}")
+
+
+def evaluate_kd2_cage(q2: float) -> float:
+    """Goldberg Fig. 9-17 approved power-law differential leakage factor kд2(q2) for squirrel-cage rotors."""
+    d = _fig_9_17_data()
+    lo, hi = float(d["domain_q2"][0]), float(d["domain_q2"][1])
+    v0, v1 = float(d["endpoint_values"][0]), float(d["endpoint_values"][1])
+    if not math.isfinite(q2) or not (lo <= q2 <= hi):
+        raise ValueError(f"Fig. 9-17: q2={q2:.4g} outside [{lo:g}, {hi:g}]; extrapolation disabled")
+    return v0 * (q2 / lo) ** (math.log(v1 / v0) / math.log(hi / lo))
+
+
+def _pchip_slopes(knots: list[tuple[float, float]]) -> list[float]:
+    """Shape-preserving monotone PCHIP slopes (Fritsch-Carlson) in pure stdlib."""
+    xs, ys = zip(*knots)
+    hs = [b - a for a, b in zip(xs, xs[1:])]
+    ds = [(b - a) / h for a, b, h in zip(ys, ys[1:], hs)]
+    if min(hs) <= 0.0:
+        raise ValueError("Fig. 9-23 PCHIP knots must be strictly increasing")
+    if len(hs) == 1:
+        return [ds[0], ds[0]]
+
+    def _end(h0: float, h1: float, d0: float, d1: float) -> float:
+        m = ((2.0 * h0 + h1) * d0 - h0 * d1) / (h0 + h1)
+        if m * d0 <= 0.0:
+            return 0.0
+        if d0 * d1 < 0.0 and abs(m) > abs(3.0 * d0):
+            return 3.0 * d0
+        return m
+
+    slopes = [_end(hs[0], hs[1], ds[0], ds[1])]
+    for i in range(1, len(xs) - 1):
+        a, b = ds[i - 1], ds[i]
+        if a * b <= 0.0:
+            slopes.append(0.0)
+        else:
+            w1 = 2.0 * hs[i] + hs[i - 1]
+            w2 = hs[i] + 2.0 * hs[i - 1]
+            slopes.append((w1 + w2) / (w1 / a + w2 / b))
+    slopes.append(_end(hs[-1], hs[-2], ds[-1], ds[-2]))
+    return slopes
+
+
+def evaluate_fig_9_23(curve: str, xi: float) -> float:
+    """Evaluate Goldberg Fig. 9-23 deep-bar skin-effect functions (phi, psi, ...) via PCHIP without extrapolation."""
+    data = _fig_9_23_data()
+    if curve not in data:
+        raise ValueError(f"Fig. 9-23: unknown curve {curve!r}")
+    knots = data[curve]
+    lo, hi = knots[0][0], knots[-1][0]
+    if not math.isfinite(xi) or not (lo <= xi <= hi):
+        raise ValueError(f"Fig. 9-23 ({curve}): xi={xi:g} outside [{lo:g}, {hi:g}]; extrapolation disabled")
+    if xi == hi:
+        return knots[-1][1]
+    slopes = _pchip_slopes(knots)
+    for i, ((x0, y0), (x1, y1)) in enumerate(zip(knots, knots[1:])):
+        if x0 <= xi <= x1:
+            h = x1 - x0
+            t = (xi - x0) / h
+            return (
+                (2.0 * t**3 - 3.0 * t**2 + 1.0) * y0
+                + (t**3 - 2.0 * t**2 + t) * h * slopes[i]
+                + (-2.0 * t**3 + 3.0 * t**2) * y1
+                + (t**3 - t**2) * h * slopes[i + 1]
+            )
+    raise ValueError(f"Fig. 9-23 ({curve}): failed to locate interval for xi={xi}")

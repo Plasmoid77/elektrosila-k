@@ -8,16 +8,27 @@ from pathlib import Path
 from typing import Any
 
 from .calculation import (
+    build_cage_motor_geometry,
     build_motor_geometry,
     calc_circuit,
+    calc_circuit_cage,
     calc_dimensions,
+    calc_dimensions_cage,
     calc_magnetic,
+    calc_magnetic_cage,
     calc_mechanical,
+    calc_mechanical_cage,
     calc_operating,
+    calc_operating_cage,
+    calc_rotor_cage,
     calc_rotor_wound,
+    calc_starting_cage,
     calc_stator,
+    calc_stator_cage,
     calc_thermal,
+    calc_thermal_cage,
     calc_torque,
+    calc_torque_cage,
 )
 from .domain import (
     CalculationStep,
@@ -41,9 +52,132 @@ def design_motor(
     return run_design_search(spec, verify_motor, overrides=overrides, limits=limits)
 
 
+def _verify_cage(spec: MotorSpec, ch: DesignChoices) -> MotorCalculationResult:
+    """Run full ADKZ (squirrel-cage) verification pipeline (§9-2 – §9-14)."""
+    steps: list[CalculationStep] = []
+    checks: list[CheckResult] = []
+
+    def wrap(
+        *,
+        dims=None,
+        stator=None,
+        rotor_cage=None,
+        geom=None,
+        mag=None,
+        circuit=None,
+        operating=None,
+        torque=None,
+        starting=None,
+        thermal=None,
+        mechanical=None,
+    ) -> MotorCalculationResult:
+        all_checks = tuple(checks)
+        return MotorCalculationResult(
+            schema_version=SCHEMA_VERSION,
+            status=derive_overall_status(all_checks),
+            spec=spec,
+            choices=ch,
+            geometry=geom,
+            dimensions=dims,
+            stator=stator,
+            rotor=None,
+            rotor_cage=rotor_cage,
+            magnetic=mag,
+            circuit=circuit,
+            operating=operating,
+            torque=torque,
+            starting=starting,
+            thermal=thermal,
+            mechanical=mechanical,
+            steps=tuple(steps),
+            checks=all_checks,
+        )
+
+    out_dim = calc_dimensions_cage(spec, ch)
+    steps.extend(out_dim.steps)
+    checks.extend(out_dim.checks)
+    if not out_dim.ok or out_dim.value is None:
+        return wrap()
+    dims = out_dim.value
+
+    out_st = calc_stator_cage(spec, dims, ch)
+    steps.extend(out_st.steps)
+    checks.extend(out_st.checks)
+    if not out_st.ok or out_st.value is None:
+        return wrap(dims=dims)
+    stator = out_st.value
+
+    out_rt = calc_rotor_cage(spec, dims, stator, ch)
+    steps.extend(out_rt.steps)
+    checks.extend(out_rt.checks)
+    if not out_rt.ok or out_rt.value is None:
+        return wrap(dims=dims, stator=stator)
+    rotor_cage = out_rt.value
+    geom = build_cage_motor_geometry(dims, stator, rotor_cage)
+
+    out_mag = calc_magnetic_cage(spec, dims, stator, rotor_cage, ch)
+    steps.extend(out_mag.steps)
+    checks.extend(out_mag.checks)
+    if not out_mag.ok or out_mag.value is None:
+        return wrap(dims=dims, stator=stator, rotor_cage=rotor_cage, geom=geom)
+    mag = out_mag.value
+
+    out_cir = calc_circuit_cage(spec, dims, stator, rotor_cage, mag, ch)
+    steps.extend(out_cir.steps)
+    checks.extend(out_cir.checks)
+    if not out_cir.ok or out_cir.value is None:
+        return wrap(dims=dims, stator=stator, rotor_cage=rotor_cage, geom=geom, mag=mag)
+    circuit = out_cir.value
+
+    out_op = calc_operating_cage(spec, dims, stator, rotor_cage, mag, circuit, ch)
+    steps.extend(out_op.steps)
+    checks.extend(out_op.checks)
+    if not out_op.ok or out_op.value is None:
+        return wrap(dims=dims, stator=stator, rotor_cage=rotor_cage, geom=geom, mag=mag, circuit=circuit)
+    operating = out_op.value
+
+    out_tq = calc_torque_cage(spec, dims, stator, rotor_cage, circuit, operating, ch)
+    steps.extend(out_tq.steps)
+    checks.extend(out_tq.checks)
+    torque = out_tq.value
+
+    starting = None
+    if torque is not None:
+        out_start = calc_starting_cage(spec, dims, stator, rotor_cage, circuit, operating, torque, ch)
+        steps.extend(out_start.steps)
+        checks.extend(out_start.checks)
+        starting = out_start.value
+
+    out_th = calc_thermal_cage(spec, dims, stator, rotor_cage, circuit, operating, ch)
+    steps.extend(out_th.steps)
+    checks.extend(out_th.checks)
+    thermal = out_th.value
+
+    out_mech = calc_mechanical_cage(spec, dims, stator, rotor_cage, ch)
+    steps.extend(out_mech.steps)
+    checks.extend(out_mech.checks)
+    mechanical = out_mech.value
+
+    return wrap(
+        dims=dims,
+        stator=stator,
+        rotor_cage=rotor_cage,
+        geom=geom,
+        mag=mag,
+        circuit=circuit,
+        operating=operating,
+        torque=torque,
+        starting=starting,
+        thermal=thermal,
+        mechanical=mechanical,
+    )
+
+
 def verify_motor(spec: MotorSpec, choices: DesignChoices | None = None) -> MotorCalculationResult:
-    """Run full ADFR verification pipeline (§9-2 – §9-14) with explicit choices."""
+    """Run full ADFR or ADKZ verification pipeline (§9-2 – §9-14) with explicit choices."""
     ch = choices or DesignChoices()
+    if spec.rotor_type == "cage":
+        return _verify_cage(spec, ch)
     steps: list[CalculationStep] = []
     checks: list[CheckResult] = []
 

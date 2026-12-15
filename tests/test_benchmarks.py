@@ -29,10 +29,15 @@ class BenchmarksAndReportsTests(unittest.TestCase):
         self.assertIn(res.status, (OverallStatus.PASS, OverallStatus.PASS_WITH_WARNINGS))
         assert res.stator and res.magnetic and res.circuit and res.operating and res.torque and res.thermal
         self.assertEqual(res.stator.turns_per_phase, 68)
+        # Note: printed Goldberg (9-56) omits hk1+hsh1 (38 vs 41.95 mm); we keep physically consistent (9-52) depth
+        self.assertAlmostEqual(res.stator.hp1_mm, 41.95, delta=0.2)
+        self.assertAlmostEqual(res.magnetic.i_m_a, 40.7, delta=1.5)
         self.assertAlmostEqual(res.circuit.r1_20_ohm, 0.0384, delta=0.004)
         self.assertGreater(res.operating.nominal.eta_pct, 90.0)
         self.assertGreater(res.operating.nominal.cos_phi, 0.85)
         self.assertGreater(res.torque.m_max_ratio, 1.8)
+        self.assertAlmostEqual(res.thermal.stator_temp_c, 126.9, delta=5.0)
+        self.assertAlmostEqual(res.thermal.rotor_temp_c, 119.8, delta=6.0)
 
     def test_benchmark_faza_250kw_and_loaded_speed_fail_propagation(self):
         spec, choices = load_project(EXAMPLES / "faza_250kw_1000rpm.json")
