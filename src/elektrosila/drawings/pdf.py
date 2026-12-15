@@ -639,13 +639,16 @@ def export_construction_pdf_sheets(result: MotorCalculationResult, out_dir: Path
     fit_key_full = _lookup_fit(con, "шпоночное соединение", "N9/h9")
     fit_key_groove = fit_key_full.split("/")[0]
     defl_cmp = "≤" if sh.deflection_mm <= sh.deflection_limit_mm else "> (НЕ ПРОЙДЕНО!)"
+    defl_fmt = ".4f"
+    if f"{sh.deflection_mm:.4f}" == f"{sh.deflection_limit_mm:.4f}" and abs(sh.deflection_mm - sh.deflection_limit_mm) > 1e-9:
+        defl_fmt = ".6f"
 
     shaft_notes = (
         f"Вал ротора ({sh.material}):  dк = {sh.d_extension_mm:g} {fit_ext}   "
         f"dп = {sh.d_bearing_mm:g} {fit_brg}   D2 = {sh.d_core_seat_mm:.1f} {fit_core_shaft}\n"
         f"Lобщ = {sh.total_length_mm:.1f} мм   Пролёт опор Lп = {sh.bearing_span_mm:.1f} мм   "
         f"Шпонка {sh.key_b_mm:g}×{sh.key_h_mm:g}×{sh.key_length_mm:g} {fit_key_groove} ГОСТ 23360-78\n"
-        f"Прогиб f = {sh.deflection_mm:.4f} мм {defl_cmp} {sh.deflection_limit_mm:.4f} мм   "
+        f"Прогиб f = {sh.deflection_mm:{defl_fmt}} мм {defl_cmp} {sh.deflection_limit_mm:{defl_fmt}} мм   "
         f"nкр = {sh.critical_speed_rpm:.0f} об/мин   nσ = {sh.fatigue_safety_factor:.2f}"
     )
     shaft_mass = next((f"{item.total_mass_kg:.1f} кг" for item in con.bom if item.pos == 3), "—")

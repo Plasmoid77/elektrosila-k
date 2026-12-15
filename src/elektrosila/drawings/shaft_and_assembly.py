@@ -22,24 +22,30 @@ def _shaft_steps_coords(result: MotorCalculationResult) -> dict[str, float]:
     d = result.dimensions
     sh = result.construction.shaft
     brg = result.construction.bearing_de
+    h_env = result.construction.housing
     x_core_l = -0.5 * d.l2_mm
     x_core_r = 0.5 * d.l2_mm
     x_brg_l_center = -0.5 * sh.bearing_span_mm
     x_brg_r_center = 0.5 * sh.bearing_span_mm
     x_brg_l_out = x_brg_l_center - 0.5 * brg.width_mm
     x_brg_r_out = x_brg_r_center + 0.5 * brg.width_mm
-    x_ext_l = x_brg_l_out - sh.l_extension_mm
+    # Bearing journals extend through the DE/NDE end-shields; output extension & keyway sit strictly outside DE shield
+    x_shield_l = x_brg_l_out - h_env.shield_thickness_mm
+    x_shield_r = x_brg_r_out + h_env.shield_thickness_mm
+    x_ext_l = x_shield_l - sh.l_extension_mm
     x_nde_r = x_ext_l + sh.total_length_mm
-    if x_nde_r <= x_brg_r_out + 5.0:
-        x_nde_r = x_brg_r_out + 20.0
+    if x_nde_r <= x_shield_r + 5.0:
+        x_nde_r = x_shield_r + 20.0
     return {
         "x_ext_l": x_ext_l,
+        "x_shield_l": x_shield_l,
         "x_brg_l_out": x_brg_l_out,
         "x_brg_l_center": x_brg_l_center,
         "x_core_l": x_core_l,
         "x_core_r": x_core_r,
         "x_brg_r_center": x_brg_r_center,
         "x_brg_r_out": x_brg_r_out,
+        "x_shield_r": x_shield_r,
         "x_nde_r": x_nde_r,
         "r_ext": 0.5 * sh.d_extension_mm,
         "r_brg": 0.5 * sh.d_bearing_mm,
@@ -59,14 +65,14 @@ def build_shaft_drawing(result: MotorCalculationResult) -> CoreDrawing2D:
     upper: list[tuple[float, float]] = [
         (c["x_ext_l"], c["r_ext"] - ch),
         (c["x_ext_l"] + ch, c["r_ext"]),
-        (c["x_brg_l_out"], c["r_ext"]),
-        (c["x_brg_l_out"], c["r_brg"]),
+        (c["x_shield_l"], c["r_ext"]),
+        (c["x_shield_l"], c["r_brg"]),
         (c["x_core_l"], c["r_brg"]),
         (c["x_core_l"], c["r_core"]),
         (c["x_core_r"], c["r_core"]),
         (c["x_core_r"], c["r_brg"]),
-        (c["x_brg_r_out"], c["r_brg"]),
-        (c["x_brg_r_out"], c["r_ext"]),
+        (c["x_shield_r"], c["r_brg"]),
+        (c["x_shield_r"], c["r_ext"]),
         (c["x_nde_r"] - ch, c["r_ext"]),
         (c["x_nde_r"], c["r_ext"] - ch),
     ]
@@ -81,18 +87,18 @@ def build_shaft_drawing(result: MotorCalculationResult) -> CoreDrawing2D:
 
     # Internal shoulder step vertical lines (standard drafting projection lines)
     for x_step, r_lo in (
-        (c["x_brg_l_out"], c["r_ext"]),
+        (c["x_shield_l"], c["r_ext"]),
         (c["x_core_l"], c["r_brg"]),
         (c["x_core_r"], c["r_brg"]),
-        (c["x_brg_r_out"], c["r_ext"]),
+        (c["x_shield_r"], c["r_ext"]),
     ):
         lines.append(Line2D(x_step, -r_lo, x_step, r_lo, "CONTOUR"))
 
-    # Keyway slot projected on output extension (true semicircular ends + parallel sides)
+    # Keyway slot projected on output extension strictly outside DE end-shield (x <= x_shield_l - 5)
     kb = sh.key_b_mm
     rk = 0.5 * kb
     x_k0 = c["x_ext_l"] + 5.0 + rk
-    x_k1 = min(c["x_brg_l_out"] - 5.0 - rk, x_k0 + max(sh.key_length_mm - kb, 2.0))
+    x_k1 = min(c["x_shield_l"] - 5.0 - rk, x_k0 + max(sh.key_length_mm - kb, 2.0))
     if x_k1 > x_k0 + 1e-6:
         lines.append(Line2D(x_k0, rk, x_k1, rk, "CONTOUR"))
         lines.append(Line2D(x_k0, -rk, x_k1, -rk, "CONTOUR"))

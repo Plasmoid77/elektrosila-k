@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import csv
 from pathlib import Path
-from typing import Iterable
+from typing import Any, Iterable
 
 from ..domain import BomItem, CheckResult, CheckSeverity, MotorCalculationResult, OverallStatus
 from ..reference import catalog
@@ -171,14 +171,29 @@ def run_normcontrol(result: MotorCalculationResult, dxf_paths: Iterable[Path] = 
     std_key_lengths = set(catalog.key_standard_lengths_gost_23360())
     key_eff = max(sh.key_length_mm - sh.key_b_mm, 1.0)
     sigma_max = 2.0 * sh.torque_max_nm * 1e3 / (sh.d_extension_mm * max(sh.key_h_mm - sh.key_t1_mm, 1.0) * key_eff)
-    key_ok = (sh.key_length_mm in std_key_lengths) and (sh.key_crushing_mpa <= 100.0) and (sigma_max <= 180.0)
+    try:
+        key_row = catalog.key_gost_23360(sh.d_extension_mm)
+        key_range_ok = (
+            float(key_row["l_min_mm"]) <= sh.key_length_mm <= float(key_row["l_max_mm"])
+            and abs(sh.key_b_mm - float(key_row["b_mm"])) < 1e-6
+            and abs(sh.key_h_mm - float(key_row["h_mm"])) < 1e-6
+            and sh.key_length_mm <= sh.l_extension_mm - 5.0
+        )
+    except ValueError:
+        key_range_ok = False
+    key_ok = (
+        (sh.key_length_mm in std_key_lengths)
+        and key_range_ok
+        and (sh.key_crushing_mpa <= 100.0)
+        and (sigma_max <= 180.0)
+    )
     checks.append(
         CheckResult(
             id="NORM_KEY_STANDARD",
             title="Нормоконтроль: стандартная шпонка и смятие ГОСТ 23360-78",
             severity=CheckSeverity.PASS if key_ok else CheckSeverity.FAIL,
-            actual=f"{sh.key_b_mm:g}×{sh.key_h_mm:g}×{sh.key_length_mm:g}, σсм={sh.key_crushing_mpa:.1f} / σmax={sigma_max:.1f} МПа",
-            limit="ряд ГОСТ 23360-78, σсм≤100 МПа, σmax≤180 МПа",
+            actual=f"{sh.key_b_mm:g}×{sh.key_h_mm:g}×{sh.key_length_mm:g} (lк={sh.l_extension_mm:g}), σсм={sh.key_crushing_mpa:.1f} / σmax={sigma_max:.1f} МПа",
+            limit="ряд и диапазон ГОСТ 23360-78, l≤lк-5, σсм≤100 МПа, σmax≤180 МПа",
             source="ГОСТ 23360-78",
         )
     )
@@ -216,23 +231,24 @@ def run_normcontrol(result: MotorCalculationResult, dxf_paths: Iterable[Path] = 
         )
     )
 
-    fit_joints = " | ".join(f.joint.lower() for f in con.fits)
+    unique_fit_joints = {f.joint.lower() for f in con.fits}
     req_fits = (
         "сердечник статора",
         "сердечник ротора",
         "внутреннее кольцо подшипника",
         "наружное кольцо подшипника",
+        "подшипниковый щит",
         "выходной конец вала",
         "шпоночное соединение",
     )
-    missing_fits = [r for r in req_fits if r not in fit_joints]
+    missing_fits = [r for r in req_fits if not any(r in j for j in unique_fit_joints)]
     checks.append(
         CheckResult(
             id="NORM_FITS_COMPLETE",
             title="Нормоконтроль: полнота таблицы посадок ГОСТ 25347",
-            severity=CheckSeverity.PASS if (len(con.fits) >= 7 and not missing_fits) else CheckSeverity.FAIL,
-            actual=len(con.fits) if not missing_fits else f"отсутствуют: {', '.join(missing_fits)}",
-            limit=">= 7 обязательных сопряжений",
+            severity=CheckSeverity.PASS if (len(unique_fit_joints) >= 7 and not missing_fits) else CheckSeverity.FAIL,
+            actual=len(unique_fit_joints) if not missing_fits else f"отсутствуют: {', '.join(missing_fits)}",
+            limit=">= 7 уникальных обязательных сопряжений",
             source="ГОСТ 25347-2013",
         )
     )
@@ -248,23 +264,41 @@ def run_normcontrol(result: MotorCalculationResult, dxf_paths: Iterable[Path] = 
         )
     )
 
-    bom_names = [item.name.lower() for item in con.bom]
-    mandatory_bom_groups: tuple[tuple[str, ...], ...] = (
-        ("сердечник статора",),
-        ("сердечник ротора",),
-        ("вал",),
-        ("обмотка статора",),
-        ("клетка ротора", "обмотка фазного ротора"),
-        ("станина",),
-        ("щит",),
-        ("подшипник",),
-        ("шпонка",),
+    # Independent 1-to-1 matching of mandatory BOM items so e.g. "Щит подшипниковый" cannot spoof "Подшипник"
+    mandatory_bom_predicates: tuple[tuple[str, Any], ...] = (
+        ("сердечник статора", lambda it: "сердечник статора" in it.name.lower()),
+        ("сердечник ротора", lambda it: "сердечник ротора" in it.name.lower()),
+        ("вал ротора", lambda it: "вал" in it.name.lower()),
+        ("обмотка статора", lambda it: "обмотка статора" in it.name.lower()),
+        (
+            "клетка/обмотка ротора",
+            lambda it: ("клетка ротора" in it.name.lower()) or ("обмотка фазного ротора" in it.name.lower()),
+        ),
+        ("станина", lambda it: "станина" in it.name.lower()),
+        ("щит подшипниковый", lambda it: "щит" in it.name.lower()),
+        (
+            "подшипник ГОСТ 8338",
+            lambda it: (
+                it.designation.upper().startswith("ГОСТ 8338")
+                or it.name.lower().strip().startswith("подшипник")
+            ),
+        ),
+        (
+            "шпонка ГОСТ 23360",
+            lambda it: (
+                it.designation.upper().startswith("ГОСТ 23360")
+                or it.name.lower().strip().startswith("шпонка")
+            ),
+        ),
     )
-    missing_bom = [
-        "/".join(grp)
-        for grp in mandatory_bom_groups
-        if not any(any(tok in nm for tok in grp) for nm in bom_names)
-    ]
+    used_indices: set[int] = set()
+    missing_bom: list[str] = []
+    for label, pred in mandatory_bom_predicates:
+        matched_idx = next((idx for idx, it in enumerate(con.bom) if idx not in used_indices and pred(it)), None)
+        if matched_idx is None:
+            missing_bom.append(label)
+        else:
+            used_indices.add(matched_idx)
     masses_ok = all(item.total_mass_kg > 0.0 and item.qty > 0 for item in con.bom)
     checks.append(
         CheckResult(
@@ -272,7 +306,7 @@ def run_normcontrol(result: MotorCalculationResult, dxf_paths: Iterable[Path] = 
             title="Нормоконтроль: обязательные позиции и массы спецификации ГОСТ 2.106",
             severity=CheckSeverity.PASS if (not missing_bom and masses_ok and len(con.bom) >= 9) else CheckSeverity.FAIL,
             actual=f"{len(con.bom)} поз." if not missing_bom else f"нет позиций: {', '.join(missing_bom)}",
-            limit="все 9 обязательных позиций с массами > 0",
+            limit="все 9 независимых обязательных позиций с массами > 0",
             source="ГОСТ 2.106",
         )
     )
@@ -283,17 +317,25 @@ def run_normcontrol(result: MotorCalculationResult, dxf_paths: Iterable[Path] = 
 
         bad: list[str] = []
         for p in dxf_list:
-            doc = ezdxf.readfile(p)
-            aud = doc.audit()
-            if len(aud.errors) > 0 or len(aud.fixes) > 0 or "CENTER" not in doc.linetypes:
-                bad.append(f"{p.name}(err={len(aud.errors)},fix={len(aud.fixes)})")
+            try:
+                doc = ezdxf.readfile(p)
+                aud = doc.audit()
+            except Exception as exc:
+                bad.append(f"{p.name}(read_error={type(exc).__name__})")
+                continue
+            has_layers = ("CONTOUR" in doc.layers) and ("AXIS" in doc.layers)
+            axis_lt_ok = has_layers and (str(doc.layers.get("AXIS").dxf.linetype).upper() == "CENTER")
+            if len(aud.errors) > 0 or len(aud.fixes) > 0 or ("CENTER" not in doc.linetypes) or not axis_lt_ok:
+                bad.append(
+                    f"{p.name}(err={len(aud.errors)},fix={len(aud.fixes)},layers={has_layers},axis_center={axis_lt_ok})"
+                )
         checks.append(
             CheckResult(
                 id="NORM_DXF_AUDIT",
                 title="Нормоконтроль CAD: аудит DXF и слоёв ЕСКД",
                 severity=CheckSeverity.PASS if not bad else CheckSeverity.FAIL,
                 actual=f"{len(dxf_list)} файлов проверено" if not bad else ", ".join(bad),
-                limit="0 ошибок / 0 исправлений ezdxf.audit()",
+                limit="0 ошибок/исправлений ezdxf.audit(), слои CONTOUR+AXIS(CENTER)",
                 source="ЕСКД / DXF R2010",
             )
         )

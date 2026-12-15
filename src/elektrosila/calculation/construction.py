@@ -203,7 +203,7 @@ def calc_construction(
         ]
     )
 
-    # 3. Axial bearing span & preliminary bearing dimensions
+    # 3. Axial bearing span & preliminary bearing dimensions (account for BOTH stator and rotor axial overhangs)
     preferred_series = 3 if dims.height_mm >= 90 else 2
     probe_brg = _select_bearing(d_bearing, preferred_series, 500.0, n_nom)
     rotor_end_overhang = (
@@ -211,17 +211,19 @@ def calc_construction(
         if rotor_wound is not None
         else ((rotor_cage.ring_width_mm + 20.0) if rotor_cage is not None else 30.0)
     )
-    end_overhang = max(stator.l_turn1_mm, rotor_end_overhang)
+    half_active_axial = max(0.5 * dims.l1_mm + stator.l_turn1_mm, 0.5 * dims.l2_mm + rotor_end_overhang)
     axial_clearance = max(18.0, 0.06 * dims.dn1_mm)
-    bearing_span = round(dims.l2_mm + 2.0 * (end_overhang + axial_clearance) + probe_brg.width_mm, 1)
+    shield_t = max(10.0, round(0.03 * dims.dn1_mm))
+    bearing_span = round(2.0 * (half_active_axial + axial_clearance) + probe_brg.width_mm, 1)
     slip_ring_len = round(1.1 * d_bearing + 55.0, 1) if spec.rotor_type == "wound" else 20.0
-    total_length = round(bearing_span + probe_brg.width_mm + l_ext + slip_ring_len, 1)
+    journal_total_len = max(bearing_span - dims.l2_mm + probe_brg.width_mm + 2.0 * shield_t, 20.0)
+    total_length = round(bearing_span + probe_brg.width_mm + 2.0 * shield_t + l_ext + slip_ring_len, 1)
 
-    # 4. Shaft & rotor masses, radial loads (gravity + Maxwell magnetic pull at e=0.1*delta)
+    # 4. Shaft & rotor masses (matches stepped shaft geometry: d_core over l2, d_bearing over journals+shields, d_ext over DE+NDE ends)
     vol_shaft_mm3 = (
         0.25 * math.pi * d_core**2 * dims.l2_mm
-        + 0.25 * math.pi * d_bearing**2 * max(bearing_span - dims.l2_mm + probe_brg.width_mm + slip_ring_len, 20.0)
-        + 0.25 * math.pi * d_ext**2 * l_ext
+        + 0.25 * math.pi * d_bearing**2 * journal_total_len
+        + 0.25 * math.pi * d_ext**2 * (l_ext + slip_ring_len)
     )
     m_shaft_kg = 7.85 * vol_shaft_mm3 * 1e-6
     m_rotor_steel = mechanical.rotor_steel_kg if mechanical.rotor_steel_kg > 0.0 else 0.42 * mechanical.active_steel_kg
@@ -343,7 +345,6 @@ def calc_construction(
     radial_avail = h_axis - r_dn1
     max_wall_for_feet = max(4.0, math.floor(0.55 * radial_avail)) if radial_avail > 6.0 else max(4.0, math.floor(0.5 * max(radial_avail, 4.0)))
     wall_t = float(min(max(6.0, round(0.035 * dims.dn1_mm)), max_wall_for_feet))
-    shield_t = max(10.0, round(0.03 * dims.dn1_mm))
     frame_od = dims.dn1_mm + 2.0 * wall_t
     foot_clearance_mm = h_axis - 0.5 * frame_od
     checks.append(
@@ -374,11 +375,21 @@ def calc_construction(
     m_stator_steel = mechanical.stator_steel_kg if mechanical.stator_steel_kg > 0.0 else 0.58 * mechanical.active_steel_kg
     m_key_kg = round(7.85 * key_b * key_h * key_len * 1e-6, 3)
     rem_struct = mechanical.structural_kg - m_shaft_kg - 2.0 * brg.mass_kg - m_key_kg
-    if rem_struct >= 3.0:
+    if rem_struct >= 0.5:
         m_frame_est = 0.60 * rem_struct
         m_shield_est = 0.175 * rem_struct
         m_aux_est = 0.05 * rem_struct
     else:
+        checks.append(
+            CheckResult(
+                id="MASS_BALANCE_STRUCTURAL",
+                title="Баланс конструктивной массы (станина/щиты ≥ 0,5 кг сверх вала и подшипников)",
+                severity=CheckSeverity.FAIL,
+                actual=round(rem_struct, 2),
+                limit=">= 0.50 кг (проверьте k_mk_pair)",
+                source="§9-14, ГОСТ 2.106",
+            )
+        )
         m_frame_est = max(0.55 * mechanical.structural_kg, 1.5)
         m_shield_est = max(0.18 * mechanical.structural_kg, 0.5)
         m_aux_est = max(0.05 * mechanical.structural_kg, 0.3)

@@ -231,6 +231,73 @@ class Stage4L3ReviewFixesTests(unittest.TestCase):
             self.assertTrue((out / "normcontrol.md").is_file())
             self.assertIn("NORM_DXF_AUDIT", (out / "normcontrol.md").read_text(encoding="utf-8"))
 
+    def test_round2_p1_and_p2_keyway_shield_clearance_independent_bom_and_dxf_normcontrol(self):
+        import ezdxf
+
+        # 1. Keyway must lie strictly OUTSIDE DE end-shield (zero axial/radial collision)
+        for fname in ("book_160kw_1000rpm.json", "variant8_90kw_1000rpm.json", "book_adkz_7_5kw_1500rpm.json"):
+            spec, ch = load_project(EXAMPLES / fname)
+            res = verify_motor(spec, ch)
+            assert res.construction is not None
+            dwg = build_longitudinal_assembly_drawing(res)
+            brg = res.construction.bearing_de
+            x_shield_l = -0.5 * res.construction.shaft.bearing_span_mm - 0.5 * brg.width_mm - res.construction.housing.shield_thickness_mm
+            # All keyway arcs must have center.x + radius < x_shield_l (strictly outside shield!)
+            self.assertEqual(len(dwg.arcs), 2)
+            for arc in dwg.arcs:
+                self.assertLess(arc.cx + arc.radius, x_shield_l - 1.0, f"{fname}: keyway collides with DE shield")
+
+        # 2. Deleting bearing item (pos 8) MUST FAIL NORM_BOM_COMPLETE (not spoofed by "Щит подшипниковый")
+        spec_90, ch_90 = load_project(EXAMPLES / "variant8_90kw_1000rpm.json")
+        res_90 = verify_motor(spec_90, ch_90)
+        assert res_90.construction is not None
+        bom_no_brg = tuple(it for it in res_90.construction.bom if it.pos != 8)
+        res_no_brg = replace(res_90, construction=replace(res_90.construction, bom=bom_no_brg))
+        norm_no_brg = run_normcontrol(res_no_brg)
+        self.assertTrue(any(c.id == "NORM_BOM_COMPLETE" and c.severity == CheckSeverity.FAIL for c in norm_no_brg))
+
+        # 3. Replacing key length with out-of-range 250 mm MUST FAIL NORM_KEY_STANDARD
+        sh_bad_k = replace(res_90.construction.shaft, key_length_mm=250.0)
+        res_bad_k = replace(res_90, construction=replace(res_90.construction, shaft=sh_bad_k))
+        self.assertTrue(any(c.id == "NORM_KEY_STANDARD" and c.severity == CheckSeverity.FAIL for c in run_normcontrol(res_bad_k)))
+
+        # 4. Duplicate fit replacing shield-frame lock MUST FAIL NORM_FITS_COMPLETE
+        fits_bad = tuple(f for f in res_90.construction.fits if "щит" not in f.joint.lower()) + (res_90.construction.fits[0],)
+        res_bad_fits = replace(res_90, construction=replace(res_90.construction, fits=fits_bad))
+        self.assertTrue(any(c.id == "NORM_FITS_COMPLETE" and c.severity == CheckSeverity.FAIL for c in run_normcontrol(res_bad_fits)))
+
+        # 5. Stator length l1=135 > l2=55 must NOT cause stator end-windings to intersect DE/NDE shields
+        spec_75, ch_75 = load_project(EXAMPLES / "book_adkz_7_5kw_1500rpm.json")
+        res_l1 = verify_motor(spec_75, DesignChoices(**{**ch_75.to_dict(), "l1_mm": 135.0, "l2_mm": 55.0, "k_mk_pair": (1.0, 13.0)}))
+        assert res_l1.construction is not None and res_l1.stator is not None
+        x_brg_in = 0.5 * res_l1.construction.shaft.bearing_span_mm - 0.5 * res_l1.construction.bearing_de.width_mm
+        self.assertGreater(x_brg_in, 0.5 * 135.0 + res_l1.stator.l_turn1_mm + 10.0)
+
+        # 6. Corrupt empty DXF & AXIS linetype CONTINUOUS both fail NORM_DXF_AUDIT cleanly without crashing
+        with tempfile.TemporaryDirectory() as td:
+            p_empty = Path(td) / "empty.dxf"
+            p_empty.write_text("", encoding="utf-8")
+            nc_empty = run_normcontrol(res_90, dxf_paths=[p_empty])
+            self.assertTrue(any(c.id == "NORM_DXF_AUDIT" and c.severity == CheckSeverity.FAIL for c in nc_empty))
+
+            p_bad_lt = Path(td) / "bad_lt.dxf"
+            doc = ezdxf.new("R2010", setup=True)
+            doc.layers.add("CONTOUR")
+            doc.layers.add("AXIS", linetype="CONTINUOUS")
+            doc.saveas(p_bad_lt)
+            nc_lt = run_normcontrol(res_90, dxf_paths=[p_bad_lt])
+            self.assertTrue(any(c.id == "NORM_DXF_AUDIT" and c.severity == CheckSeverity.FAIL for c in nc_lt))
+
+        # 7. P3: Adaptive precision distinguishes 0.019221 > 0.019200 in shaft_A3.pdf
+        spec_3 = MotorSpec(p2_kw=3.0, speed_rpm=1500.0, voltage_v=380.0, connection="star", ip="IP44", cooling="IC0141", insulation_class="B", rotor_type="cage")
+        r_prec = verify_motor(spec_3, DesignChoices(delta_mm=0.192))
+        assert r_prec.construction is not None
+        with tempfile.TemporaryDirectory() as td:
+            p_sh, _ = export_construction_pdf_sheets(r_prec, Path(td))
+            txt = subprocess.check_output(["pdftotext", str(p_sh), "-"], text=True)
+            self.assertNotIn("0.0192 мм > (НЕ ПРОЙДЕНО!) 0.0192 мм", txt)
+            self.assertIn("0.019200", txt)
+
 
 if __name__ == "__main__":
     unittest.main()
