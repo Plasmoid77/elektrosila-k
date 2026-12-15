@@ -6,6 +6,7 @@ from pathlib import Path
 
 from ..domain import MotorCalculationResult
 from .geometry import CoreDrawing2D, build_core_drawings
+from .shaft_and_assembly import build_longitudinal_assembly_drawing, build_shaft_drawing
 
 
 def _setup_doc():
@@ -55,6 +56,28 @@ def export_dxf_sheets(result: MotorCalculationResult, out_dir: Path) -> list[Pat
         msp = doc.modelspace()
         for dwg in parts:
             _add_core(msp, dwg)
+        path = out / filename
+        doc.saveas(path)
+        written.append(path)
+    return written
+
+
+def export_construction_dxf_sheets(result: MotorCalculationResult, out_dir: Path) -> list[Path]:
+    """Export shaft.dxf and assembly_longitudinal.dxf with real CAD entities (mm)."""
+    if result.construction is None:
+        return []
+    out = Path(out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    shaft_dwg = build_shaft_drawing(result)
+    long_dwg = build_longitudinal_assembly_drawing(result)
+
+    written: list[Path] = []
+    for filename, dwg in (
+        ("shaft.dxf", shaft_dwg),
+        ("assembly_longitudinal.dxf", long_dwg),
+    ):
+        doc = _setup_doc()
+        _add_core(doc.modelspace(), dwg)
         path = out / filename
         doc.saveas(path)
         written.append(path)

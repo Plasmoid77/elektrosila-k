@@ -1,0 +1,19 @@
+{
+  "standard": "ГОСТ 23360-78 (DIN 6885) — Шпонки призматические и пазы",
+  "keys": [
+    {"d_min_mm": 12, "d_max_mm": 17, "b_mm": 5, "h_mm": 5, "t1_mm": 3.0, "t2_mm": 2.3},
+    {"d_min_mm": 17, "d_max_mm": 22, "b_mm": 6, "h_mm": 6, "t1_mm": 3.5, "t2_mm": 2.8},
+    {"d_min_mm": 22, "d_max_mm": 30, "b_mm": 8, "h_mm": 7, "t1_mm": 4.0, "t2_mm": 3.3},
+    {"d_min_mm": 30, "d_max_mm": 38, "b_mm": 10, "h_mm": 8, "t1_mm": 5.0, "t2_mm": 3.3},
+    {"d_min_mm": 38, "d_max_mm": 44, "b_mm": 12, "h_mm": 8, "t1_mm": 5.0, "t2_mm": 3.3},
+    {"d_min_mm": 44, "d_max_mm": 50, "b_mm": 14, "h_mm": 9, "t1_mm": 5.5, "t2_mm": 3.8},
+    {"d_min_mm": 50, "d_max_mm": 58, "b_mm": 16, "h_mm": 10, "t1_mm": 6.0, "t2_mm": 4.3},
+    {"d_min_mm": 58, "d_max_mm": 65, "b_mm": 18, "h_mm": 11, "t1_mm": 7.0, "t2_mm": 4.4},
+    {"d_min_mm": 65, "d_max_mm": 75, "b_mm": 20, "h_mm": 12, "t1_mm": 7.5, "t2_mm": 4.9},
+    {"d_min_mm": 75, "d_max_mm": 85, "b_mm": 22, "h_mm": 14, "t1_mm": 9.0, "t2_mm": 5.4},
+    {"d_min_mm": 85, "d_max_mm": 95, "b_mm": 25, "h_mm": 14, "t1_mm": 9.0, "t2_mm": 5.4},
+    {"d_min_mm": 95, "d_max_mm": 110, "b_mm": 28, "h_mm": 16, "t1_mm": 10.0, "t2_mm": 6.4},
+    {"d_min_mm": 110, "d_max_mm": 130, "b_mm": 32, "h_mm": 18, "t1_mm": 11.0, "t2_mm": 7.4},
+    {"d_min_mm": 130, "d_max_mm": 150, "b_mm": 36, "h_mm": 20, "t1_mm": 12.0, "t2_mm": 8.4}
+  ]
+}

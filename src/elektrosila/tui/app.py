@@ -12,7 +12,7 @@ from textual.widgets import Button, DataTable, Footer, Header, Input, Label, Sta
 
 from ..design import design_motor, load_project, verify_motor
 from ..domain import DesignChoices, MotorCalculationResult, MotorSpec
-from ..reports import write_json, write_markdown
+from ..reports import write_bom_csv, write_bom_markdown, write_json, write_markdown
 
 
 class ElektrosilaApp(App[None]):
@@ -127,6 +127,13 @@ class ElektrosilaApp(App[None]):
             lines.append(
                 f"Масса = {res.mechanical.total_mass_kg:.1f} кг | J = {res.mechanical.inertia_kg_m2:.2f} кг·м²"
             )
+        if res.construction:
+            sh = res.construction.shaft
+            brg = res.construction.bearing_de
+            lines.append(
+                f"Вал dк/dп/D2 = {sh.d_extension_mm:g}/{sh.d_bearing_mm:g}/{sh.d_core_seat_mm:.1f} мм | "
+                f"Подшипник {brg.designation_gost} ({brg.designation_iso}) | Балансировка {res.construction.balancing.grade}"
+            )
         self.query_one("#summary_box", Static).update("\n".join(lines))
         self.query_one("#status_line", Static).update(lines[0])
 
@@ -186,12 +193,18 @@ class ElektrosilaApp(App[None]):
             out_dir.mkdir(parents=True, exist_ok=True)
             write_markdown(self.last_result, out_dir / "report.md")
             write_json(self.last_result, out_dir / "result.json")
+            if self.last_result.construction is not None:
+                write_bom_markdown(self.last_result, out_dir / "bom.md")
+                write_bom_csv(self.last_result, out_dir / "bom.csv")
             if self.last_result.geometry is not None:
-                from ..drawings.dxf import export_dxf_sheets
-                from ..drawings.pdf import export_pdf_sheets
+                from ..drawings.dxf import export_construction_dxf_sheets, export_dxf_sheets
+                from ..drawings.pdf import export_construction_pdf_sheets, export_pdf_sheets
 
                 export_pdf_sheets(self.last_result, out_dir)
                 export_dxf_sheets(self.last_result, out_dir)
+                if self.last_result.construction is not None:
+                    export_construction_pdf_sheets(self.last_result, out_dir)
+                    export_construction_dxf_sheets(self.last_result, out_dir)
             self.query_one("#status_line", Static).update(f"Экспортировано в {out_dir.resolve()}")
         except Exception as exc:
             self.query_one("#status_line", Static).update(f"Ошибка экспорта: {exc}")

@@ -1,6 +1,15 @@
 """Domain contracts for elektrosila (frozen dataclasses, explicit units)."""
 
 from .checks import CalculationStep, CheckResult, CheckSeverity, OverallStatus, StageOutcome
+from .construction import (
+    BalancingResult,
+    BearingSelection,
+    BomItem,
+    ConstructionResult,
+    FitToleranceEntry,
+    HousingEnvelope,
+    ShaftResult,
+)
 from .geometry import MotorGeometry, SlotGeometry
 from .inputs import DesignChoices, MotorSpec
 from .results import (
@@ -44,4 +53,11 @@ __all__ = [
     "StatorResult",
     "ThermalResult",
     "TorqueResult",
+    "BalancingResult",
+    "BearingSelection",
+    "BomItem",
+    "ConstructionResult",
+    "FitToleranceEntry",
+    "HousingEnvelope",
+    "ShaftResult",
 ]

@@ -95,10 +95,10 @@ def _run_cage_design_search(
         start_h = min(cat_h) if cat_h else probe_dim.value.height_mm
         heights = [h for h in catalog.ADKZ_HEIGHTS if h >= start_h][:2]
 
-    kob_grid = [base_ch.k_ob1_preliminary] if base_ch.k_ob1_preliminary is not None else [0.94, 0.93, 0.92, 0.91]
-    bc1_grid = [base_ch.b_c1_t] if base_ch.b_c1_t is not None else [1.65, 1.58, 1.72]
+    kob_grid = [base_ch.k_ob1_preliminary] if base_ch.k_ob1_preliminary is not None else [0.94, 0.92, 0.91]
+    bc1_grid = [base_ch.b_c1_t] if base_ch.b_c1_t is not None else [1.65, 1.58]
     bz1_grid = [base_ch.b_z1_max_t] if base_ch.b_z1_max_t is not None else [1.80, 1.85]
-    bz2_grid = [base_ch.b_z2_max_t] if base_ch.b_z2_max_t is not None else [1.75, 1.70, 1.80]
+    bz2_grid = [base_ch.b_z2_max_t] if base_ch.b_z2_max_t is not None else [1.75, 1.70]
 
     evaluated = 0
     feasible: list[MotorCalculationResult] = []
@@ -107,27 +107,55 @@ def _run_cage_design_search(
     observed_statuses: set[OverallStatus] = set()
 
     for h in heights:
-        for kob in kob_grid:
-            for bc1 in bc1_grid:
-                for bz1 in bz1_grid:
-                    for bz2 in bz2_grid:
-                        if evaluated >= lim.max_candidates or (time.monotonic() - t0) >= lim.max_seconds:
-                            budget_hit = True
-                            break
-                        ch = replace(base_ch, shaft_height_mm=h, k_ob1_preliminary=kob, b_c1_t=bc1, b_z1_max_t=bz1, b_z2_max_t=bz2)
-                        res: MotorCalculationResult = verify_fn(spec, ch)
-                        evaluated += 1
-                        observed_statuses.add(res.status)
-                        failed_ids = [
-                            c.id
-                            for c in res.checks
-                            if c.severity in (CheckSeverity.FAIL, CheckSeverity.ERROR, CheckSeverity.UNSUPPORTED)
-                        ]
-                        trace.append({"h": h, "kob": kob, "bc1": bc1, "status": res.status.value, "failed": failed_ids})
-                        if res.status in (OverallStatus.PASS, OverallStatus.PASS_WITH_WARNINGS):
-                            feasible.append(res)
-                            if len(feasible) >= lim.max_feasible_to_rank:
+        # For small ADKZ frames (h <= 71), default z2=18 gives z2/p=9 < Table 9-22 floor (10);
+        # try valid higher z2 candidates within Table 9-22 (zero extrapolation).
+        if base_ch.z2 is not None:
+            z2_grid: list[int | None] = [base_ch.z2]
+        elif h <= 71:
+            z2_grid = [20, 26, 30, 34]
+        else:
+            z2_grid = [None]
+        depth_grid: list[float | None] = (
+            [base_ch.rotor_slot_depth_mm]
+            if base_ch.rotor_slot_depth_mm is not None
+            else ([None, 9.0] if h <= 71 else [None])
+        )
+        for z2_cand in z2_grid:
+            for depth_cand in depth_grid:
+                for kob in kob_grid:
+                    for bc1 in bc1_grid:
+                        for bz1 in bz1_grid:
+                            for bz2 in bz2_grid:
+                                if evaluated >= lim.max_candidates or (time.monotonic() - t0) >= lim.max_seconds:
+                                    budget_hit = True
+                                    break
+                                ch = replace(
+                                    base_ch,
+                                    shaft_height_mm=h,
+                                    z2=z2_cand,
+                                    rotor_slot_depth_mm=depth_cand,
+                                    k_ob1_preliminary=kob,
+                                    b_c1_t=bc1,
+                                    b_z1_max_t=bz1,
+                                    b_z2_max_t=bz2,
+                                )
+                                res: MotorCalculationResult = verify_fn(spec, ch)
+                                evaluated += 1
+                                observed_statuses.add(res.status)
+                                failed_ids = [
+                                    c.id
+                                    for c in res.checks
+                                    if c.severity in (CheckSeverity.FAIL, CheckSeverity.ERROR, CheckSeverity.UNSUPPORTED)
+                                ]
+                                trace.append({"h": h, "z2": z2_cand, "kob": kob, "bc1": bc1, "status": res.status.value, "failed": failed_ids})
+                                if res.status in (OverallStatus.PASS, OverallStatus.PASS_WITH_WARNINGS):
+                                    feasible.append(res)
+                                    if len(feasible) >= lim.max_feasible_to_rank:
+                                        break
+                            if budget_hit or len(feasible) >= lim.max_feasible_to_rank:
                                 break
+                        if budget_hit or len(feasible) >= lim.max_feasible_to_rank:
+                            break
                     if budget_hit or len(feasible) >= lim.max_feasible_to_rank:
                         break
                 if budget_hit or len(feasible) >= lim.max_feasible_to_rank:

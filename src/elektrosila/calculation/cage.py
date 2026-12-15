@@ -1360,6 +1360,20 @@ def calc_mechanical_cage(
 
     slot_area1 = 0.5 * (stator.bp1_mm + (stator.bp1_outer_mm or stator.bp1_mm)) * stator.hp1_mm
     slot_area2 = rotor.bar_area_mm2
+    m_steel_stator = (
+        7.8
+        * dims.l1_mm
+        * dims.kc
+        * max(0.0, 0.25 * math.pi * (dims.dn1_mm**2 - dims.d1_mm**2) - dims.z1 * slot_area1)
+        * 1e-6
+    )
+    m_steel_rotor = (
+        7.8
+        * dims.l2_mm
+        * dims.kc
+        * max(0.0, 0.25 * math.pi * (dims.dn2_mm**2 - dims.d2_mm**2) - dims.z2 * slot_area2)
+        * 1e-6
+    )
     m_steel = (
         7.8
         * dims.l1_mm
@@ -1399,5 +1413,7 @@ def calc_mechanical_cage(
         structural_kg=m_struct,
         total_mass_kg=m_total,
         inertia_kg_m2=inertia,
+        stator_steel_kg=m_steel_stator,
+        rotor_steel_kg=m_steel_rotor,
     )
     return StageOutcome(value=res, steps=tuple(steps), checks=())

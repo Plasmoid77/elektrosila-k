@@ -161,3 +161,14 @@ def adkz_frame_geometry(height_mm: int) -> dict[str, Any]:
         "z2": z2,
         "steel_grade": "2013",
     }
+
+
+def bearings_gost_8338() -> list[dict[str, Any]]:
+    return list(_load_json("bearings_gost_8338.json")["bearings"])
+
+
+def key_gost_23360(shaft_d_mm: float) -> dict[str, Any]:
+    for row in _load_json("keys_gost_23360.json")["keys"]:
+        if float(row["d_min_mm"]) < shaft_d_mm <= float(row["d_max_mm"]):
+            return row
+    raise ValueError(f"GOST 23360-78 key unsupported for shaft diameter d={shaft_d_mm} mm")

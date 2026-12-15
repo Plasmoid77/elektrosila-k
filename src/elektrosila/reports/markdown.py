@@ -61,6 +61,15 @@ def render_markdown(result: MotorCalculationResult) -> str:
         if result.mechanical:
             lines.append(f"| Общая масса двигателя | {result.mechanical.total_mass_kg:.1f} | кг |")
             lines.append(f"| Динамический момент инерции ротора | {result.mechanical.inertia_kg_m2:.2f} | кг·м² |")
+        if result.construction:
+            sh = result.construction.shaft
+            brg = result.construction.bearing_de
+            bal = result.construction.balancing
+            lines.append(f"| Вал (dк / dп / D2, Lобщ) | {sh.d_extension_mm:g} / {sh.d_bearing_mm:g} / {sh.d_core_seat_mm:.1f}, L={sh.total_length_mm:.0f} | мм |")
+            lines.append(f"| Прогиб вала / допуск (0,1δ) | {sh.deflection_mm:.4f} / {sh.deflection_limit_mm:.4f} | мм |")
+            lines.append(f"| Критическая частота вращения nкр | {sh.critical_speed_rpm:.0f} ({sh.critical_speed_ratio:.1f}·nс) | об/мин |")
+            lines.append(f"| Подшипники DE/NDE (ГОСТ 8338) | {brg.designation_gost} (ISO {brg.designation_iso}), L10h={brg.life_l10h_hours:.0f} ч | шт (2) |")
+            lines.append(f"| Балансировка ротора ({bal.grade}) | Uпер = {bal.u_per_plane_g_mm:.1f} | г·мм/пл |")
         lines.append("")
 
         if op.working_points:

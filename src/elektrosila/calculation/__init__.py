@@ -14,6 +14,7 @@ from .cage import (
     calc_torque_cage,
 )
 from .circuit import calc_circuit
+from .construction import calc_construction
 from .dimensions import calc_dimensions
 from .magnetic import calc_magnetic
 from .mechanical import calc_mechanical
@@ -35,6 +36,7 @@ __all__ = [
     "calc_torque",
     "calc_thermal",
     "calc_mechanical",
+    "calc_construction",
     "calc_dimensions_cage",
     "calc_stator_cage",
     "calc_rotor_cage",

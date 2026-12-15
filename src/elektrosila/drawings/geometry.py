@@ -93,21 +93,18 @@ def slot_profile_local(radius_mm: float, slot: SlotGeometry, direction: int) -> 
         h1 = slot.arc_centers_mm or max(hp - hsh - r1 - r2, 1.0)
         yc1 = radius_mm + direction * (hsh + r1)
         yc2 = radius_mm + direction * (hsh + r1 + h1)
-        # Upper arc from slot opening (-bsh/2) to side tangent (-r1, yc1), then straight tapered wall to (-r2, yc2), then bottom arc to axis (0, yc2 + dir*r2)
-        half = [
-            (-bsh / 2.0, y_edge),
-            (-bsh / 2.0, radius_mm + direction * hsh),
-        ]
-        # Sample left side of upper semicircle (from opening to equator)
-        a_start = math.asin(min(max((bsh / 2.0) / r1, 0.0), 0.999))
-        for k in range(1, 6):
-            ang = a_start + (math.pi / 2.0 - a_start) * k / 5.0
+        sin_t = max(-0.999, min(0.999, (r1 - r2) / max(h1, 1e-6)))
+        a_open = math.asin(min(max((bsh / 2.0) / r1, 0.0), 0.999))
+        a_tan = math.pi / 2.0 + math.asin(sin_t)
+        half = [(-bsh / 2.0, y_edge)]
+        # Sample left upper arc from exact opening intersection to exact tangent point
+        for k in range(0, 7):
+            ang = a_open + (a_tan - a_open) * k / 6.0
             half.append((-r1 * math.sin(ang), yc1 - direction * r1 * math.cos(ang)))
-        # Straight wall to lower arc equator + left side of lower semicircle to bottom center
-        for k in range(0, 6):
-            ang = math.pi / 2.0 * (1.0 - k / 5.0)
-            half.append((-r2 * math.sin(ang), yc2 + direction * r2 * math.cos(ang)))
-        # Drop duplicate center point on mirror
+        # Sample left lower arc from exact tangent point to bottom center
+        for k in range(0, 7):
+            ang = a_tan + (math.pi - a_tan) * k / 6.0
+            half.append((-r2 * math.sin(ang), yc2 - direction * r2 * math.cos(ang)))
         return half + [(-x, y) for x, y in reversed(half[:-1])]
     else:
         half = [
@@ -125,6 +122,67 @@ def _rotate_local(pts: list[tuple[float, float]], phi_rad: float) -> list[tuple[
     return [(y * c + x * s, y * s - x * c) for x, y in pts]
 
 
+def _add_oval_slot_primitives(
+    lines: list[Line2D],
+    arcs: list[Arc2D],
+    radius_mm: float,
+    slot: SlotGeometry,
+    direction: int,
+    phi_rad: float,
+) -> None:
+    """Emit true CAD LINE + ARC primitives for an oval_semi_closed slot (0 chord approximation error)."""
+    bsh = slot.opening_mm
+    hsh = slot.opening_height_mm
+    r1 = slot.outer_radius_mm or (slot.width_mm / 2.0)
+    r2 = slot.inner_radius_mm or max(0.5 * r1, 1.0)
+    h1 = slot.arc_centers_mm or max(slot.depth_mm - hsh - r1 - r2, 1.0)
+    y_edge = math.sqrt(max(radius_mm * radius_mm - (bsh / 2.0) ** 2, 0.0))
+    yc1 = radius_mm + direction * (hsh + r1)
+    yc2 = radius_mm + direction * (hsh + r1 + h1)
+    dy1_open = math.sqrt(max(r1 * r1 - (bsh / 2.0) ** 2, 0.0))
+    y_open_arc = yc1 - direction * dy1_open
+
+    sin_t = max(-0.999, min(0.999, (r1 - r2) / max(h1, 1e-6)))
+    cos_t = math.sqrt(max(0.0, 1.0 - sin_t * sin_t))
+    y_tan1 = yc1 + direction * r1 * sin_t
+    y_tan2 = yc2 + direction * r2 * sin_t
+
+    def rot(pt: tuple[float, float]) -> tuple[float, float]:
+        return _rotate_local([pt], phi_rad)[0]
+
+    def ang_deg(center: tuple[float, float], pt: tuple[float, float]) -> float:
+        return math.degrees(math.atan2(pt[1] - center[1], pt[0] - center[0])) % 360.0
+
+    # Key points in world coordinates
+    c1 = rot((0.0, yc1))
+    c2 = rot((0.0, yc2))
+    l_edge, r_edge = rot((-bsh / 2.0, y_edge)), rot((bsh / 2.0, y_edge))
+    l_open, r_open = rot((-bsh / 2.0, y_open_arc)), rot((bsh / 2.0, y_open_arc))
+    l_t1, r_t1 = rot((-r1 * cos_t, y_tan1)), rot((r1 * cos_t, y_tan1))
+    l_t2, r_t2 = rot((-r2 * cos_t, y_tan2)), rot((r2 * cos_t, y_tan2))
+
+    # 2 opening lips + 2 tapered tangent walls
+    lines.append(Line2D(l_edge[0], l_edge[1], l_open[0], l_open[1], "CONTOUR"))
+    lines.append(Line2D(r_edge[0], r_edge[1], r_open[0], r_open[1], "CONTOUR"))
+    lines.append(Line2D(l_t1[0], l_t1[1], l_t2[0], l_t2[1], "CONTOUR"))
+    lines.append(Line2D(r_t1[0], r_t1[1], r_t2[0], r_t2[1], "CONTOUR"))
+
+    # True CAD arcs (CCW from start_deg to end_deg)
+    # In _rotate_local(x, y): +x maps to clockwise (-90 deg from phi), -x maps to CCW (+90 deg from phi).
+    # For inward rotor slot (direction = -1):
+    # - upper left arc (-x): from l_open (near outer surface) CCW to l_t1 (further inward)
+    # - upper right arc (+x): from r_t1 CCW to r_open
+    # - lower arc (bottom): from l_t2 CCW around bottom to r_t2
+    if direction < 0:
+        arcs.append(Arc2D(c1[0], c1[1], r1, ang_deg(c1, l_open), ang_deg(c1, l_t1), "CONTOUR"))
+        arcs.append(Arc2D(c1[0], c1[1], r1, ang_deg(c1, r_t1), ang_deg(c1, r_open), "CONTOUR"))
+        arcs.append(Arc2D(c2[0], c2[1], r2, ang_deg(c2, l_t2), ang_deg(c2, r_t2), "CONTOUR"))
+    else:
+        arcs.append(Arc2D(c1[0], c1[1], r1, ang_deg(c1, l_t1), ang_deg(c1, l_open), "CONTOUR"))
+        arcs.append(Arc2D(c1[0], c1[1], r1, ang_deg(c1, r_open), ang_deg(c1, r_t1), "CONTOUR"))
+        arcs.append(Arc2D(c2[0], c2[1], r2, ang_deg(c2, r_t2), ang_deg(c2, l_t2), "CONTOUR"))
+
+
 def _build_slotted_ring(
     radius_mm: float,
     z: int,
@@ -137,13 +195,17 @@ def _build_slotted_ring(
     step = 2.0 * math.pi / z
     open_half = (slot.width_mm if slot.kind == "rectangular_open" else slot.opening_mm) / 2.0
     a_open = math.asin(min(max(open_half / radius_mm, 0.0), 0.9999))
-    local_pts = slot_profile_local(radius_mm, slot, direction)
+    local_pts = None if slot.kind == "oval_semi_closed" else slot_profile_local(radius_mm, slot, direction)
 
     for i in range(z):
         phi = phase_rad + i * step
-        world = _rotate_local(local_pts, phi)
-        for (x0, y0), (x1, y1) in zip(world, world[1:]):
-            lines.append(Line2D(x0, y0, x1, y1, "CONTOUR"))
+        if slot.kind == "oval_semi_closed":
+            _add_oval_slot_primitives(lines, arcs, radius_mm, slot, direction, phi)
+        else:
+            assert local_pts is not None
+            world = _rotate_local(local_pts, phi)
+            for (x0, y0), (x1, y1) in zip(world, world[1:]):
+                lines.append(Line2D(x0, y0, x1, y1, "CONTOUR"))
         a0_deg = math.degrees(phi + a_open) % 360.0
         a1_deg = math.degrees(phi + step - a_open) % 360.0
         arcs.append(Arc2D(0.0, 0.0, radius_mm, a0_deg, a1_deg, "CONTOUR"))

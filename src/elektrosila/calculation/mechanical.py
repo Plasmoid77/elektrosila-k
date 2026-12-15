@@ -46,6 +46,21 @@ def calc_mechanical(
     slot_area2 = rotor.bp2_mm * rotor.hp2_mm
     ducts_area = math.pi * (dims.axial_duct_diameter_mm**2) / 4.0 * dims.axial_ducts_count
     l1_steel = dims.l1_steel_mm if dims.l1_steel_mm > 0.0 else dims.l1_mm
+    l2_steel = dims.l2_steel_mm if dims.l2_steel_mm > 0.0 else dims.l2_mm
+    m_steel_stator = (
+        7.8
+        * l1_steel
+        * dims.kc
+        * max(0.0, 0.25 * math.pi * (dims.dn1_mm**2 - dims.d1_mm**2) - dims.z1 * slot_area1)
+        * 1e-6
+    )
+    m_steel_rotor = (
+        7.8
+        * l2_steel
+        * dims.kc
+        * max(0.0, 0.25 * math.pi * (dims.dn2_mm**2 - dims.d2_mm**2) - dims.z2 * slot_area2 - ducts_area)
+        * 1e-6
+    )
     m_steel = (
         7.8
         * l1_steel
@@ -99,5 +114,7 @@ def calc_mechanical(
         structural_kg=m_struct,
         total_mass_kg=m_total,
         inertia_kg_m2=inertia,
+        stator_steel_kg=m_steel_stator,
+        rotor_steel_kg=m_steel_rotor,
     )
     return StageOutcome(value=res, steps=tuple(steps), checks=())

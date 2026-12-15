@@ -12,6 +12,7 @@ from .calculation import (
     build_motor_geometry,
     calc_circuit,
     calc_circuit_cage,
+    calc_construction,
     calc_dimensions,
     calc_dimensions_cage,
     calc_magnetic,
@@ -70,6 +71,7 @@ def _verify_cage(spec: MotorSpec, ch: DesignChoices) -> MotorCalculationResult:
         starting=None,
         thermal=None,
         mechanical=None,
+        construction=None,
     ) -> MotorCalculationResult:
         all_checks = tuple(checks)
         return MotorCalculationResult(
@@ -89,6 +91,7 @@ def _verify_cage(spec: MotorSpec, ch: DesignChoices) -> MotorCalculationResult:
             starting=starting,
             thermal=thermal,
             mechanical=mechanical,
+            construction=construction,
             steps=tuple(steps),
             checks=all_checks,
         )
@@ -158,6 +161,13 @@ def _verify_cage(spec: MotorSpec, ch: DesignChoices) -> MotorCalculationResult:
     checks.extend(out_mech.checks)
     mechanical = out_mech.value
 
+    construction = None
+    if mechanical is not None:
+        out_con = calc_construction(spec, dims, stator, operating, torque, mechanical, rotor_cage=rotor_cage)
+        steps.extend(out_con.steps)
+        checks.extend(out_con.checks)
+        construction = out_con.value
+
     return wrap(
         dims=dims,
         stator=stator,
@@ -170,6 +180,7 @@ def _verify_cage(spec: MotorSpec, ch: DesignChoices) -> MotorCalculationResult:
         starting=starting,
         thermal=thermal,
         mechanical=mechanical,
+        construction=construction,
     )
 
 
@@ -193,6 +204,7 @@ def verify_motor(spec: MotorSpec, choices: DesignChoices | None = None) -> Motor
         torque=None,
         thermal=None,
         mechanical=None,
+        construction=None,
     ) -> MotorCalculationResult:
         all_checks = tuple(checks)
         return MotorCalculationResult(
@@ -210,6 +222,7 @@ def verify_motor(spec: MotorSpec, choices: DesignChoices | None = None) -> Motor
             torque=torque,
             thermal=thermal,
             mechanical=mechanical,
+            construction=construction,
             steps=tuple(steps),
             checks=all_checks,
         )
@@ -272,6 +285,13 @@ def verify_motor(spec: MotorSpec, choices: DesignChoices | None = None) -> Motor
     checks.extend(out_mech.checks)
     mechanical = out_mech.value
 
+    construction = None
+    if mechanical is not None:
+        out_con = calc_construction(spec, dims, stator, operating, torque, mechanical, rotor_wound=rotor)
+        steps.extend(out_con.steps)
+        checks.extend(out_con.checks)
+        construction = out_con.value
+
     return wrap(
         dims=dims,
         stator=stator,
@@ -283,6 +303,7 @@ def verify_motor(spec: MotorSpec, choices: DesignChoices | None = None) -> Motor
         torque=torque,
         thermal=thermal,
         mechanical=mechanical,
+        construction=construction,
     )
 
 

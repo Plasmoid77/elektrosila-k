@@ -8,7 +8,7 @@ from pathlib import Path
 
 from .design import design_motor, load_project, verify_motor
 from .domain import DesignChoices, MotorCalculationResult, MotorSpec, OverallStatus
-from .reports import write_json, write_markdown
+from .reports import write_bom_csv, write_bom_markdown, write_json, write_markdown
 
 
 def _write_outputs(result: MotorCalculationResult, out_dir: Path, *, pdf: bool, dxf: bool) -> list[Path]:
@@ -19,15 +19,25 @@ def _write_outputs(result: MotorCalculationResult, out_dir: Path, *, pdf: bool, 
     write_markdown(result, md_path)
     write_json(result, json_path)
     written.extend([md_path, json_path])
+    if result.construction is not None:
+        bom_md = out_dir / "bom.md"
+        bom_csv = out_dir / "bom.csv"
+        write_bom_markdown(result, bom_md)
+        write_bom_csv(result, bom_csv)
+        written.extend([bom_md, bom_csv])
     if result.geometry is not None:
         if pdf:
-            from .drawings.pdf import export_pdf_sheets
+            from .drawings.pdf import export_construction_pdf_sheets, export_pdf_sheets
 
             written.extend(export_pdf_sheets(result, out_dir))
+            if result.construction is not None:
+                written.extend(export_construction_pdf_sheets(result, out_dir))
         if dxf:
-            from .drawings.dxf import export_dxf_sheets
+            from .drawings.dxf import export_construction_dxf_sheets, export_dxf_sheets
 
             written.extend(export_dxf_sheets(result, out_dir))
+            if result.construction is not None:
+                written.extend(export_construction_dxf_sheets(result, out_dir))
     return written
 
 
@@ -46,6 +56,15 @@ def _print_summary(result: MotorCalculationResult, written: list[Path]) -> None:
         print(f"T_stator={t_st}  T_rotor={t_rt}")
     if result.mechanical:
         print(f"Mass={result.mechanical.total_mass_kg:.1f} kg  J={result.mechanical.inertia_kg_m2:.2f} kg*m^2")
+    if result.construction:
+        sh = result.construction.shaft
+        brg = result.construction.bearing_de
+        print(
+            f"Shaft={sh.d_extension_mm:g}/{sh.d_bearing_mm:g}/{sh.d_core_seat_mm:.1f} mm  "
+            f"Bearing={brg.designation_gost}({brg.designation_iso})  "
+            f"f={sh.deflection_mm:.4f}/{sh.deflection_limit_mm:.4f} mm  "
+            f"Bal={result.construction.balancing.grade}"
+        )
     for p in written:
         print(f"  wrote: {p}")
 

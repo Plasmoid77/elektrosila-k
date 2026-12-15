@@ -8,6 +8,7 @@ from pathlib import Path
 
 from ..domain import MotorCalculationResult, MotorGeometry
 from .geometry import CoreDrawing2D, build_core_drawings, choose_gost_scale, slot_profile_local
+from .shaft_and_assembly import build_longitudinal_assembly_drawing, build_shaft_drawing
 
 ASSETS_DIR = Path(__file__).parent / "assets"
 FONT_PATH = ASSETS_DIR / "osifont.ttf"
@@ -461,8 +462,17 @@ def export_pdf_sheets(result: MotorCalculationResult, out_dir: Path) -> list[Pat
     kind_ru = "АДКЗ" if result.spec.rotor_type == "cage" else "АДФР"
     steel_grade = result.dimensions.steel_grade if result.dimensions else "2312"
     material = f"Сталь {steel_grade} ГОСТ 21427.2"
-    mass_total = f"{result.mechanical.total_mass_kg:.0f} кг" if result.mechanical else "—"
-    mass_steel = f"{result.mechanical.active_steel_kg:.0f} кг" if result.mechanical else "—"
+    mass_total = f"{result.mechanical.total_mass_kg:.1f} кг" if result.mechanical else "—"
+    mass_stator = (
+        f"{result.mechanical.stator_steel_kg:.1f} кг"
+        if (result.mechanical and result.mechanical.stator_steel_kg > 0.0)
+        else (f"{result.mechanical.active_steel_kg:.1f} кг" if result.mechanical else "—")
+    )
+    mass_rotor = (
+        f"{result.mechanical.rotor_steel_kg:.1f} кг"
+        if (result.mechanical and result.mechanical.rotor_steel_kg > 0.0)
+        else (f"{result.mechanical.active_steel_kg:.1f} кг" if result.mechanical else "—")
+    )
     base_des = f"ЭСК-{kind_ru}-{result.spec.p2_kw:g}-{result.spec.voltage_v:g}"
 
     p_st = out / "stator_A3.pdf"
@@ -475,7 +485,7 @@ def export_pdf_sheets(result: MotorCalculationResult, out_dir: Path) -> list[Pat
         title="Сердечник статора",
         designation=f"{base_des}.001",
         material=material,
-        mass_label=mass_steel,
+        mass_label=mass_stator,
         detail_stator=True,
         sheet_no=1,
         total_sheets=3,
@@ -487,7 +497,7 @@ def export_pdf_sheets(result: MotorCalculationResult, out_dir: Path) -> list[Pat
         title="Сердечник ротора",
         designation=f"{base_des}.002",
         material=material,
-        mass_label=mass_steel,
+        mass_label=mass_rotor,
         detail_stator=False,
         sheet_no=2,
         total_sheets=3,
@@ -511,3 +521,126 @@ def export_pdf_sheets(result: MotorCalculationResult, out_dir: Path) -> list[Pat
         _export_characteristics_a4(result, p_ch)
         written.append(p_ch)
     return written
+
+
+def _drawing_bbox(dwg: CoreDrawing2D) -> tuple[float, float, float, float]:
+    xs: list[float] = []
+    ys: list[float] = []
+    for ln in dwg.lines:
+        xs.extend((ln.x0, ln.x1))
+        ys.extend((ln.y0, ln.y1))
+    for arc in dwg.arcs:
+        xs.extend((arc.cx - arc.radius, arc.cx + arc.radius))
+        ys.extend((arc.cy - arc.radius, arc.cy + arc.radius))
+    for cir in dwg.circles:
+        xs.extend((cir.cx - cir.radius, cir.cx + cir.radius))
+        ys.extend((cir.cy - cir.radius, cir.cy + cir.radius))
+    if not xs:
+        return (0.0, 0.0, 1.0, 1.0)
+    return (min(xs), min(ys), max(xs), max(ys))
+
+
+def _export_generic_a3_sheet(
+    path: Path,
+    dwg: CoreDrawing2D,
+    *,
+    title: str,
+    designation: str,
+    material: str,
+    mass_label: str,
+    notes_text: str,
+    sheet_no: int,
+    total_sheets: int,
+) -> None:
+    import matplotlib
+
+    matplotlib.use("Agg")
+    matplotlib.rcParams["pdf.fonttype"] = 42
+    import matplotlib.pyplot as plt
+
+    xmin, ymin, xmax, ymax = _drawing_bbox(dwg)
+    w_mm = max(xmax - xmin, 1.0)
+    h_mm = max(ymax - ymin, 1.0)
+    # Fit inside A3 drawing field above title block (usable ~370 x 195 mm)
+    scale_w, lbl_w = choose_gost_scale(w_mm, max_drawn_diameter_mm=360.0)
+    scale_h, lbl_h = choose_gost_scale(h_mm, max_drawn_diameter_mm=185.0)
+    scale, scale_label = (scale_w, lbl_w) if scale_w <= scale_h else (scale_h, lbl_h)
+
+    fig = plt.figure(figsize=(A3_W / 25.4, A3_H / 25.4))
+    ax = fig.add_axes([0, 0, 1, 1])
+    ax.set_xlim(0, A3_W)
+    ax.set_ylim(0, A3_H)
+    ax.set_aspect("equal")
+    ax.axis("off")
+
+    _draw_eskd_frame(
+        ax,
+        title=title,
+        designation=designation,
+        material=material,
+        scale_label=scale_label,
+        mass_label=mass_label,
+        sheet_no=sheet_no,
+        total_sheets=total_sheets,
+    )
+    mid_x, mid_y = 0.5 * (xmin + xmax), 0.5 * (ymin + ymax)
+    center = (212.0 - scale * mid_x, 178.0 - scale * mid_y)
+    _render_core_to_ax(ax, dwg, center=center, scale=scale)
+    ax.text(28.0, 16.0, notes_text, ha="left", va="bottom", fontproperties=_get_font_props(8.0))
+    fig.savefig(path, format="pdf")
+    plt.close(fig)
+
+
+def export_construction_pdf_sheets(result: MotorCalculationResult, out_dir: Path) -> list[Path]:
+    """Export ESKD A3 manufacturing sheet for shaft (shaft_A3.pdf) and longitudinal assembly (assembly_longitudinal_A3.pdf)."""
+    if result.construction is None or result.dimensions is None:
+        return []
+    out = Path(out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    con = result.construction
+    sh = con.shaft
+    brg = con.bearing_de
+    kind_ru = "АДКЗ" if result.spec.rotor_type == "cage" else "АДФР"
+    base_des = f"ЭСК-{kind_ru}-{result.spec.p2_kw:g}-{result.spec.voltage_v:g}"
+
+    shaft_dwg = build_shaft_drawing(result)
+    long_dwg = build_longitudinal_assembly_drawing(result)
+
+    shaft_notes = (
+        f"Вал ротора ({sh.material}):  dк = {sh.d_extension_mm:g} k6   dп = {sh.d_bearing_mm:g} k6   D2 = {sh.d_core_seat_mm:.1f} k6\n"
+        f"Lобщ = {sh.total_length_mm:.1f} мм   Пролёт опор Lп = {sh.bearing_span_mm:.1f} мм   Шпонка {sh.key_b_mm:g}×{sh.key_h_mm:g}×{sh.key_length_mm:g} N9 ГОСТ 23360-78\n"
+        f"Прогиб f = {sh.deflection_mm:.4f} мм ≤ {sh.deflection_limit_mm:.4f} мм   nкр = {sh.critical_speed_rpm:.0f} об/мин   nσ = {sh.fatigue_safety_factor:.2f}"
+    )
+    shaft_mass = next((f"{item.total_mass_kg:.1f} кг" for item in con.bom if item.pos == 3), "—")
+    p_shaft = out / "shaft_A3.pdf"
+    _export_generic_a3_sheet(
+        p_shaft,
+        shaft_dwg,
+        title="Вал ротора",
+        designation=f"{base_des}.003",
+        material=sh.material,
+        mass_label=shaft_mass,
+        notes_text=shaft_notes,
+        sheet_no=1,
+        total_sheets=2,
+    )
+
+    long_notes = (
+        f"Общий продольный разрез {kind_ru}:  h = {result.dimensions.height_mm} мм   Dкорп = {con.housing.frame_outer_d_mm:.0f} мм   Lобщ = {con.housing.overall_length_mm:.0f} мм\n"
+        f"Подшипники DE/NDE: ГОСТ {brg.designation_gost} (ISO {brg.designation_iso}), L10h = {brg.life_l10h_hours:.0f} ч\n"
+        f"Балансировка ротора: класс {con.balancing.grade} (Uпер = {con.balancing.u_per_plane_g_mm:.1f} г·мм/плоскость, ГОСТ ИСО 1940-1)"
+    )
+    total_mass = f"{result.mechanical.total_mass_kg:.1f} кг" if result.mechanical else "—"
+    p_long = out / "assembly_longitudinal_A3.pdf"
+    _export_generic_a3_sheet(
+        p_long,
+        long_dwg,
+        title=f"Электродвигатель {kind_ru} (разрез)",
+        designation=f"{base_des}.000 ВО",
+        material=con.housing.material,
+        mass_label=total_mass,
+        notes_text=long_notes,
+        sheet_no=2,
+        total_sheets=2,
+    )
+    return [p_shaft, p_long]

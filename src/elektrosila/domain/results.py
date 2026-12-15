@@ -6,6 +6,7 @@ from dataclasses import asdict, dataclass
 from typing import Any
 
 from .checks import CalculationStep, CheckResult, OverallStatus
+from .construction import ConstructionResult
 from .geometry import MotorGeometry
 from .inputs import DesignChoices, MotorSpec
 
@@ -332,6 +333,8 @@ class MechanicalResult:
     structural_kg: float
     total_mass_kg: float
     inertia_kg_m2: float
+    stator_steel_kg: float = 0.0
+    rotor_steel_kg: float = 0.0
 
 
 @dataclass(frozen=True)
@@ -354,6 +357,7 @@ class MotorCalculationResult:
     checks: tuple[CheckResult, ...]
     rotor_cage: RotorCageResult | None = None
     starting: StartingResult | None = None
+    construction: ConstructionResult | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -373,6 +377,7 @@ class MotorCalculationResult:
             "starting": asdict(self.starting) if self.starting else None,
             "thermal": asdict(self.thermal) if self.thermal else None,
             "mechanical": asdict(self.mechanical) if self.mechanical else None,
+            "construction": self.construction.to_dict() if self.construction else None,
             "steps": [s.to_dict() for s in self.steps],
             "checks": [c.to_dict() for c in self.checks],
         }
