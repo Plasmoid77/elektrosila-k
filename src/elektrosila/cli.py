@@ -8,6 +8,7 @@ from pathlib import Path
 
 from .design import design_motor, load_project, verify_motor
 from .domain import CheckResult, CheckSeverity, DesignChoices, MotorCalculationResult, MotorSpec, OverallStatus
+from .solver import summarize_search_failure
 from .reports import (
     run_normcontrol,
     write_bom_csv,
@@ -158,6 +159,9 @@ def main(argv: list[str] | None = None) -> int:
         run = design_motor(spec, overrides=overrides)
         print(f"Search status: {run.status} (evaluated={run.candidates_evaluated}, feasible={run.feasible_count})")
         if run.best is None:
+            reason = summarize_search_failure(run)
+            if reason:
+                print(f"Reason: {reason}")
             return 2
         written, norm_checks = _write_outputs(run.best, args.out_dir, pdf=args.pdf, dxf=args.dxf)
         _print_summary(run.best, written, norm_checks)

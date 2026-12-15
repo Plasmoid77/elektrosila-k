@@ -20,6 +20,7 @@ from ..reports import (
     write_markdown,
     write_normcontrol_markdown,
 )
+from ..solver import summarize_search_failure
 
 
 class ElektrosilaApp(App[None]):
@@ -32,7 +33,7 @@ class ElektrosilaApp(App[None]):
     .actions { height: 3; margin: 1; }
     .actions Button { margin-right: 1; }
     #summary_box { padding: 1 2; border: solid $accent; height: auto; margin: 1; }
-    #status_line { padding: 0 2; height: 2; color: $text; }
+    #status_line { padding: 0 2; height: auto; min-height: 2; color: $text; }
     """
 
     BINDINGS = [
@@ -56,6 +57,9 @@ class ElektrosilaApp(App[None]):
         with TabbedContent():
             with TabPane("Ввод / ТЗ", id="tab_input"):
                 with Vertical():
+                    with Horizontal(classes="form-row"):
+                        yield Label("Тип ротора (wound/cage):")
+                        yield Input(self.spec.rotor_type, id="in_rotor_type")
                     with Horizontal(classes="form-row"):
                         yield Label("Мощность P2, кВт:")
                         yield Input(str(self.spec.p2_kw), id="in_p2")
@@ -94,10 +98,28 @@ class ElektrosilaApp(App[None]):
         tbl_s.add_columns("Параметр", "Формула", "Значение", "Ед.", "Источник")
 
     def _read_spec_from_form(self) -> MotorSpec:
+        rotor_type = self.query_one("#in_rotor_type", Input).value.strip().lower()
+        if rotor_type not in ("wound", "cage"):
+            raise ValueError(f"Тип ротора должен быть 'wound' или 'cage' (задано {rotor_type!r})")
         p2 = float(self.query_one("#in_p2", Input).value.strip())
         rpm = float(self.query_one("#in_rpm", Input).value.strip())
         voltage = float(self.query_one("#in_voltage", Input).value.strip())
         conn = self.query_one("#in_conn", Input).value.strip().lower()
+        if rotor_type != self.spec.rotor_type:
+            default_ip = "IP44" if rotor_type == "cage" else "IP23"
+            default_cooling = "IC0141" if rotor_type == "cage" else "IC01"
+            default_class = "B" if rotor_type == "cage" else "F"
+            return replace(
+                self.spec,
+                rotor_type=rotor_type,
+                ip=default_ip,
+                cooling=default_cooling,
+                insulation_class=default_class,
+                p2_kw=p2,
+                speed_rpm=rpm,
+                voltage_v=voltage,
+                connection=conn,
+            )
         return replace(
             self.spec,
             p2_kw=p2,
@@ -182,10 +204,14 @@ class ElektrosilaApp(App[None]):
             spec = self._read_spec_from_form()
             run = design_motor(spec)
             if run.best is None:
-                self.query_one("#status_line", Static).update(
-                    f"Подбор не нашёл решения ({run.status}, проверено {run.candidates_evaluated})."
-                )
+                reason = summarize_search_failure(run)
+                msg = f"Подбор не нашёл решения ({run.status}, проверено {run.candidates_evaluated})."
+                if reason:
+                    msg += f"\nПричина: {reason}"
+                self.query_one("#status_line", Static).update(msg)
+                self.query_one("#summary_box", Static).update(msg)
                 return
+            self.spec = run.best.spec
             self.choices = run.best.choices
             self._render_result(run.best, note=f"подбор: {run.feasible_count}/{run.candidates_evaluated} доп.")
         except Exception as exc:

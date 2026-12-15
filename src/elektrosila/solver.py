@@ -10,6 +10,7 @@ from typing import Any
 from .calculation.cage import calc_dimensions_cage
 from .calculation.dimensions import calc_dimensions
 from .calculation.stator import stator_winding_configs
+from .calculation.thermal import _select_heat_transfer
 from .domain import (
     CheckSeverity,
     DesignChoices,
@@ -18,6 +19,36 @@ from .domain import (
     OverallStatus,
 )
 from .reference import catalog, steel
+
+_HEIGHT_UNSUPPORTED_CODES = frozenset(
+    {
+        "STEEL_GRADE",
+        "DESIGN_TABLE_COVERAGE",
+        "RADIAL_VENTILATION_NEEDED",
+        "ROTOR_RECT_HEIGHT",
+        "THERMAL_CURVE_DOMAIN",
+    }
+)
+
+
+def summarize_search_failure(run: DesignSearchResult, max_items: int = 3) -> str:
+    """Format top blocking check IDs and messages from a failed DesignSearchResult trace."""
+    seen: list[str] = []
+    seen_set: set[str] = set()
+    for item in run.trace:
+        msgs = item.get("messages") or {}
+        codes = item.get("failed") or item.get("checks") or []
+        h_val = item.get("h")
+        for code in codes:
+            msg = str(msgs.get(code, "")).strip()
+            prefix = f"h={h_val}: " if h_val is not None else ""
+            label = f"{prefix}{code}" + (f" ({msg})" if msg else "")
+            if label not in seen_set:
+                seen_set.add(label)
+                seen.append(label)
+                if len(seen) >= max_items:
+                    return "; ".join(seen)
+    return "; ".join(seen)
 
 
 @dataclass(frozen=True)
@@ -78,12 +109,20 @@ def _run_cage_design_search(
     if not probe_dim.ok:
         severities = {c.severity for c in probe_dim.checks}
         status = "ERROR" if CheckSeverity.ERROR in severities else ("UNSUPPORTED" if CheckSeverity.UNSUPPORTED in severities else "EXHAUSTED")
+        bad_checks = [c for c in probe_dim.checks if c.severity in (CheckSeverity.FAIL, CheckSeverity.ERROR, CheckSeverity.UNSUPPORTED)]
         return DesignSearchResult(
             best=None,
             candidates_evaluated=1,
             feasible_count=0,
             status=status,
-            trace=({"stage": "dimensions_cage", "status": status, "checks": [c.id for c in probe_dim.checks]},),
+            trace=(
+                {
+                    "stage": "dimensions_cage",
+                    "status": status,
+                    "checks": [c.id for c in bad_checks],
+                    "messages": {c.id: c.message for c in bad_checks if c.message},
+                },
+            ),
         )
 
     assert probe_dim.value is not None
@@ -149,12 +188,23 @@ def _run_cage_design_search(
                                 res: MotorCalculationResult = verify_fn(spec, ch)
                                 evaluated += 1
                                 observed_statuses.add(res.status)
-                                failed_ids = [
-                                    c.id
+                                bad_checks = [
+                                    c
                                     for c in res.checks
                                     if c.severity in (CheckSeverity.FAIL, CheckSeverity.ERROR, CheckSeverity.UNSUPPORTED)
                                 ]
-                                trace.append({"h": h, "z2": z2_cand, "kob": kob, "bc1": bc1, "status": res.status.value, "failed": failed_ids})
+                                failed_ids = [c.id for c in bad_checks]
+                                trace.append(
+                                    {
+                                        "h": h,
+                                        "z2": z2_cand,
+                                        "kob": kob,
+                                        "bc1": bc1,
+                                        "status": res.status.value,
+                                        "failed": failed_ids,
+                                        "messages": {c.id: c.message for c in bad_checks if c.message},
+                                    }
+                                )
                                 if res.status in (OverallStatus.PASS, OverallStatus.PASS_WITH_WARNINGS):
                                     feasible.append(res)
                                     if len(feasible) >= lim.max_feasible_to_rank:
@@ -220,12 +270,20 @@ def run_design_search(
             status = "UNSUPPORTED"
         else:
             status = "EXHAUSTED"
+        bad_checks = [c for c in probe_dim.checks if c.severity in (CheckSeverity.FAIL, CheckSeverity.ERROR, CheckSeverity.UNSUPPORTED)]
         return DesignSearchResult(
             best=None,
             candidates_evaluated=1,
             feasible_count=0,
             status=status,
-            trace=({"stage": "dimensions", "status": status, "checks": [c.id for c in probe_dim.checks]},),
+            trace=(
+                {
+                    "stage": "dimensions",
+                    "status": status,
+                    "checks": [c.id for c in bad_checks],
+                    "messages": {c.id: c.message for c in bad_checks if c.message},
+                },
+            ),
         )
 
     assert probe_dim.value is not None
@@ -239,13 +297,9 @@ def run_design_search(
         higher = [h for h in std_heights if h > max_h and h < 400][:1]
         heights = cat_h + higher
 
-    # Enumerate ALL catalog rotor bars (sorted by copper area descending) so none are silently skipped
+    # Enumerate ALL catalog rotor bars (sorted by copper area descending) for Pass 2 backtracking
     all_bars = sorted(catalog.rotor_bars(), key=lambda b: -float(b["area_mm2"]))
-    bar_ids: list[str | None] = (
-        [base_ch.rotor_bar_id]
-        if base_ch.rotor_bar_id is not None
-        else [None] + [str(b["id"]) for b in all_bars]
-    )
+    explicit_bar_ids: list[str] = [str(b["id"]) for b in all_bars]
 
     evaluated = 0
     feasible: list[MotorCalculationResult] = []
@@ -253,88 +307,196 @@ def run_design_search(
     budget_hit = False
     observed_statuses: set[OverallStatus] = set()
 
-    for h in heights:
+    def _eval_candidate(
+        h_val: int,
+        cfg_base_ch: DesignChoices,
+        pitch: int,
+        a1: int,
+        n_p1: int,
+        bc1: float,
+        bar_id: str | None,
+    ) -> tuple[MotorCalculationResult, list[str]]:
+        nonlocal evaluated
+        ch = replace(
+            cfg_base_ch,
+            coil_pitch_slots=pitch,
+            parallel_branches=a1,
+            conductors_per_slot=n_p1,
+            b_c1_t=bc1,
+            rotor_bar_id=bar_id,
+        )
+        res: MotorCalculationResult = verify_fn(spec, ch)
+        evaluated += 1
+        observed_statuses.add(res.status)
+        bad_checks = [
+            c
+            for c in res.checks
+            if c.severity in (CheckSeverity.FAIL, CheckSeverity.ERROR, CheckSeverity.UNSUPPORTED)
+        ]
+        failed_ids = [c.id for c in bad_checks]
+        trace.append(
+            {
+                "h": h_val,
+                "cfg": [pitch, a1, n_p1],
+                "bar": bar_id or "auto",
+                "status": res.status.value,
+                "failed": failed_ids,
+                "messages": {c.id: c.message for c in bad_checks if c.message},
+            }
+        )
+        return res, failed_ids
+
+    for h_idx, h in enumerate(heights):
         kob_values = [base_ch.k_ob1_preliminary] if base_ch.k_ob1_preliminary is not None else [0.92, 0.93, 0.91, 0.94]
         dims = None
         chosen_kob = kob_values[0]
         height_unsupported = False
+        last_dim_checks = ()
         for kob in kob_values:
             d_try = calc_dimensions(spec, replace(base_ch, shaft_height_mm=h, k_ob1_preliminary=kob))
+            last_dim_checks = d_try.checks
             if d_try.ok and d_try.value is not None:
                 dims = d_try.value
                 chosen_kob = kob
                 if not any(c.id == "LAMBDA_LIMIT" and c.severity == CheckSeverity.FAIL for c in d_try.checks):
                     break
         if dims is None:
+            bad_d = [c for c in last_dim_checks if c.severity in (CheckSeverity.FAIL, CheckSeverity.ERROR, CheckSeverity.UNSUPPORTED)]
+            if bad_d:
+                evaluated += 1
+                sevs = {c.severity for c in bad_d}
+                st_d = OverallStatus.ERROR if CheckSeverity.ERROR in sevs else (OverallStatus.UNSUPPORTED if CheckSeverity.UNSUPPORTED in sevs else OverallStatus.FAIL)
+                observed_statuses.add(st_d)
+                trace.append(
+                    {
+                        "h": h,
+                        "status": st_d.value,
+                        "failed": [c.id for c in bad_d],
+                        "messages": {c.id: c.message for c in bad_d if c.message},
+                    }
+                )
             continue
+
         if dims.steel_grade not in steel.SUPPORTED_STEELS:
             evaluated += 1
             observed_statuses.add(OverallStatus.UNSUPPORTED)
-            trace.append({"h": h, "status": OverallStatus.UNSUPPORTED.value, "failed": ["STEEL_GRADE"]})
+            trace.append(
+                {
+                    "h": h,
+                    "status": OverallStatus.UNSUPPORTED.value,
+                    "failed": ["STEEL_GRADE"],
+                    "messages": {"STEEL_GRADE": f"Сталь {dims.steel_grade} не поддерживается"},
+                }
+            )
+            continue
+
+        if dims.height_mm < 225:
+            evaluated += 1
+            observed_statuses.add(OverallStatus.UNSUPPORTED)
+            trace.append(
+                {
+                    "h": h,
+                    "status": OverallStatus.UNSUPPORTED.value,
+                    "failed": ["ROTOR_RECT_HEIGHT"],
+                    "messages": {"ROTOR_RECT_HEIGHT": f"h={dims.height_mm} < 225 мм (прямоугольный стержневой паз фазного ротора — только h≥225 мм)"},
+                }
+            )
             continue
 
         cfg_base = replace(base_ch, shaft_height_mm=h, k_ob1_preliminary=chosen_kob)
+        # Pre-check height-invariant thermal curve domain (v2 depends only on Dn2 and sync_rpm)
+        v2_h = 3.141592653589793 * dims.dn2_mm * dims.sync_rpm / 60000.0
+        try:
+            _select_heat_transfer(dims, v2_h, cfg_base)
+        except ValueError as exc:
+            evaluated += 1
+            observed_statuses.add(OverallStatus.UNSUPPORTED)
+            trace.append(
+                {
+                    "h": h,
+                    "status": OverallStatus.UNSUPPORTED.value,
+                    "failed": ["THERMAL_CURVE_DOMAIN"],
+                    "messages": {"THERMAL_CURVE_DOMAIN": f"v2={v2_h:.3f} м/с вне области кривой: {exc}"},
+                }
+            )
+            continue
+
         configs = _interleave_by_branch(stator_winding_configs(dims, cfg_base))
         bc1_grid = [base_ch.b_c1_t] if base_ch.b_c1_t is not None else [1.55, 1.48]
 
+        remaining_heights = len(heights) - h_idx
+        h_start_eval = evaluated
+        pass1_budget = (
+            max(40, (lim.max_candidates - evaluated) // remaining_heights)
+            if (remaining_heights > 1 and not feasible)
+            else (lim.max_candidates - evaluated)
+        )
+        bar_backtrack_candidates: list[tuple[int, int, int, float]] = []
+
+        # Pass 1: broad stator + auto-bar sweep (or fixed base_ch.rotor_bar_id)
         for pitch, a1, n_p1 in configs:
             for bc1 in bc1_grid:
-                for bar_id in bar_ids:
+                if evaluated >= lim.max_candidates or (time.monotonic() - t0) >= lim.max_seconds:
+                    budget_hit = True
+                    break
+                if (evaluated - h_start_eval) >= pass1_budget and remaining_heights > 1 and not feasible:
+                    break
+                res, failed_ids = _eval_candidate(h, cfg_base, pitch, a1, n_p1, bc1, base_ch.rotor_bar_id)
+                if res.status in (OverallStatus.PASS, OverallStatus.PASS_WITH_WARNINGS):
+                    feasible.append(res)
+                    if len(feasible) >= lim.max_feasible_to_rank:
+                        break
+                elif any(code in _HEIGHT_UNSUPPORTED_CODES for code in failed_ids):
+                    height_unsupported = True
+                    break
+                elif base_ch.rotor_bar_id is None and res.rotor is not None:
+                    # Stator + rotor bar fit succeeded, downstream check failed -> eligible for explicit bar backtracking
+                    bar_backtrack_candidates.append((pitch, a1, n_p1, bc1))
+            if (
+                budget_hit
+                or height_unsupported
+                or len(feasible) >= lim.max_feasible_to_rank
+                or ((evaluated - h_start_eval) >= pass1_budget and remaining_heights > 1 and not feasible)
+            ):
+                break
+
+        # Pass 2: explicit rotor-bar backtracking ONLY on near-feasible configs
+        if (
+            not budget_hit
+            and not height_unsupported
+            and base_ch.rotor_bar_id is None
+            and len(feasible) < lim.max_feasible_to_rank
+            and bar_backtrack_candidates
+        ):
+            p2_start = evaluated
+            pass2_budget = (
+                max(30, (lim.max_candidates - evaluated) // remaining_heights)
+                if (remaining_heights > 1 and not feasible)
+                else (lim.max_candidates - evaluated)
+            )
+            for pitch, a1, n_p1, bc1 in bar_backtrack_candidates:
+                for bar_id in explicit_bar_ids:
                     if evaluated >= lim.max_candidates or (time.monotonic() - t0) >= lim.max_seconds:
                         budget_hit = True
                         break
-                    ch = replace(
-                        cfg_base,
-                        coil_pitch_slots=pitch,
-                        parallel_branches=a1,
-                        conductors_per_slot=n_p1,
-                        b_c1_t=bc1,
-                        rotor_bar_id=bar_id,
-                    )
-                    res: MotorCalculationResult = verify_fn(spec, ch)
-                    evaluated += 1
-                    observed_statuses.add(res.status)
-                    failed_ids = [
-                        c.id
-                        for c in res.checks
-                        if c.severity in (CheckSeverity.FAIL, CheckSeverity.ERROR, CheckSeverity.UNSUPPORTED)
-                    ]
-                    trace.append(
-                        {
-                            "h": h,
-                            "cfg": [pitch, a1, n_p1],
-                            "bar": bar_id or "auto",
-                            "status": res.status.value,
-                            "failed": failed_ids,
-                        }
-                    )
+                    if (evaluated - p2_start) >= pass2_budget and remaining_heights > 1 and not feasible:
+                        break
+                    res, failed_ids = _eval_candidate(h, cfg_base, pitch, a1, n_p1, bc1, bar_id)
                     if res.status in (OverallStatus.PASS, OverallStatus.PASS_WITH_WARNINGS):
                         feasible.append(res)
                         if len(feasible) >= lim.max_feasible_to_rank:
                             break
-                    elif any(
-                        code in failed_ids
-                        for code in ("STEEL_GRADE", "DESIGN_TABLE_COVERAGE", "RADIAL_VENTILATION_NEEDED")
-                    ):
-                        # Entire shaft height is unsupported — stop wasting budget on identical failures
+                    elif any(code in _HEIGHT_UNSUPPORTED_CODES for code in failed_ids):
                         height_unsupported = True
                         break
-                    elif any(
-                        code in failed_ids
-                        for code in (
-                            "STATOR_WIRE_RECT",
-                            "STATOR_WIRE_ROUND",
-                            "A1_DEVIATION_10PCT",
-                            "STATOR_WIRE_UNKNOWN",
-                            "STATOR_WIRE_TYPE_MISMATCH",
-                        )
-                    ):
-                        # Stator itself failed — skip remaining rotor bars for this stator
-                        break
-                if budget_hit or height_unsupported or len(feasible) >= lim.max_feasible_to_rank:
+                if (
+                    budget_hit
+                    or height_unsupported
+                    or len(feasible) >= lim.max_feasible_to_rank
+                    or ((evaluated - p2_start) >= pass2_budget and remaining_heights > 1 and not feasible)
+                ):
                     break
-            if budget_hit or height_unsupported or len(feasible) >= lim.max_feasible_to_rank:
-                break
+
         if budget_hit or len(feasible) >= lim.max_feasible_to_rank:
             break
 
