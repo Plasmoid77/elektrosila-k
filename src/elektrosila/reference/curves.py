@@ -181,7 +181,9 @@ def evaluate_cos_phi(
     if high_voltage:
         cid = f"9-3b_p{poles}_high" if poles in (4, 6, 8) else "9-3b_p10-12_high"
     else:
-        cid = f"9-3b_p{poles}" if poles in (2, 4, 6, 8, 10) else "9-3b_p10-12_high"
+        if poles not in (2, 4, 6, 8, 10):
+            raise ValueError(f"Fig. 9-3b: no low-voltage curve for 2p={poles}; use high_voltage=True for 6000 V")
+        cid = f"9-3b_p{poles}"
     return evaluate_curve(cid, p2_kw, adfr_ip23=True, allow_branch_review=allow_branch_review)
 
 

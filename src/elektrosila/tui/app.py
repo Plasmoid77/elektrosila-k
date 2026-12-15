@@ -118,9 +118,10 @@ class ElektrosilaApp(App[None]):
         if res.starting:
             lines.append(f"Iп/Iн = {res.starting.i_start_ratio:.2f} | Mп/Mн = {res.starting.m_start_ratio:.2f}")
         if res.thermal:
+            t_st = f"{res.thermal.stator_temp_c:.1f} °C" if res.thermal.stator_temp_c is not None else "NOT_EVALUATED"
+            t_rt = f"{res.thermal.rotor_temp_c:.1f} °C" if res.thermal.rotor_temp_c is not None else "—"
             lines.append(
-                f"T статора = {res.thermal.stator_temp_c:.1f} °C | "
-                f"T ротора = {res.thermal.rotor_temp_c:.1f} °C (предел {res.thermal.class_limit_c:.0f} °C)"
+                f"T статора = {t_st} | T ротора = {t_rt} (предел {res.thermal.class_limit_c:.0f} °C)"
             )
         if res.mechanical:
             lines.append(

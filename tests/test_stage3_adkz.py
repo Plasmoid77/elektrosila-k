@@ -82,7 +82,10 @@ class Stage3AdkzTests(unittest.IsolatedAsyncioTestCase):
         self.assertGreater(res.starting.i_start_ratio, 4.0)
         self.assertLess(res.starting.i_start_ratio, 9.5)
         self.assertGreater(res.starting.m_start_ratio, 1.0)
-        self.assertLessEqual(res.thermal.stator_temp_c, 130.0)
+        # IP44 finned housing & ventilation are honestly NOT_EVALUATED (no fabricated rotor temp or 0.0 air flows)
+        self.assertIsNone(res.thermal.stator_temp_c)
+        self.assertIsNone(res.thermal.rotor_temp_c)
+        self.assertGreater(res.thermal.dt_stator_over_air_c, 5.0)
         self.assertGreater(res.mechanical.total_mass_kg, 45.0)
         self.assertLess(res.mechanical.total_mass_kg, 85.0)
 

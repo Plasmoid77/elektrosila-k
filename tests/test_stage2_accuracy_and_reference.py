@@ -81,9 +81,8 @@ class Stage2AccuracyAndReferenceTests(unittest.TestCase):
         self.assertAlmostEqual(res.thermal.stator_temp_c, 126.9, delta=5.0)
         self.assertAlmostEqual(res.thermal.rotor_temp_c, 119.8, delta=6.0)
 
-    def test_radial_ventilation_ducts_carter_factor_and_steel_length(self):
+    def test_radial_ventilation_ducts_honestly_marked_unsupported(self):
         spec, ch = load_project(EXAMPLES / "variant8_90kw_1000rpm.json")
-        res_plain = verify_motor(spec, ch)
         ch_rad = DesignChoices(
             **{
                 **ch.to_dict(),
@@ -95,11 +94,8 @@ class Stage2AccuracyAndReferenceTests(unittest.TestCase):
             }
         )
         res_rad = verify_motor(spec, ch_rad)
-        self.assertNotIn(res_rad.status, (OverallStatus.ERROR, OverallStatus.UNSUPPORTED))
-        assert res_plain.dimensions and res_rad.dimensions and res_plain.magnetic and res_rad.magnetic
-        self.assertEqual(res_rad.dimensions.radial_ducts_count, 3)
-        self.assertAlmostEqual(res_rad.dimensions.l1_steel_mm, 185.0)
-        self.assertGreater(res_rad.magnetic.k_delta, res_plain.magnetic.k_delta)
+        self.assertEqual(res_rad.status, OverallStatus.UNSUPPORTED)
+        self.assertTrue(any(c.id == "RADIAL_VENTILATION_NEEDED" and c.severity == CheckSeverity.UNSUPPORTED for c in res_rad.checks))
 
 
 if __name__ == "__main__":

@@ -17,7 +17,7 @@ from .domain import (
     MotorSpec,
     OverallStatus,
 )
-from .reference import catalog
+from .reference import catalog, steel
 
 
 @dataclass(frozen=True)
@@ -39,7 +39,11 @@ class DesignSearchResult:
 def _rank_key(res: MotorCalculationResult) -> tuple[int, float, float]:
     warnings = sum(1 for c in res.checks if c.severity == CheckSeverity.WARNING)
     eta = res.operating.nominal.eta_pct if res.operating else 0.0
-    t_max = max(res.thermal.stator_temp_c, res.thermal.rotor_temp_c) if res.thermal else 999.0
+    if res.thermal:
+        temps = [t for t in (res.thermal.stator_temp_c, res.thermal.rotor_temp_c) if t is not None]
+        t_max = max(temps) if temps else res.thermal.dt_stator_over_air_c
+    else:
+        t_max = 999.0
     return (warnings, -eta, t_max)
 
 
@@ -227,6 +231,11 @@ def run_design_search(
                 if not any(c.id == "LAMBDA_LIMIT" and c.severity == CheckSeverity.FAIL for c in d_try.checks):
                     break
         if dims is None:
+            continue
+        if dims.steel_grade not in steel.SUPPORTED_STEELS:
+            evaluated += 1
+            observed_statuses.add(OverallStatus.UNSUPPORTED)
+            trace.append({"h": h, "status": OverallStatus.UNSUPPORTED.value, "failed": ["STEEL_GRADE"]})
             continue
 
         cfg_base = replace(base_ch, shaft_height_mm=h, k_ob1_preliminary=chosen_kob)

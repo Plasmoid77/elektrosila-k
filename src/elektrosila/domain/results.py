@@ -309,17 +309,17 @@ class ThermalResult:
     p_m1_hot_w: float
     p_m2_hot_w: float
     v2_m_s: float
-    dt_air_c: float
+    dt_air_c: float | None
     dt_stator_over_air_c: float
-    dt_stator_c: float
-    stator_temp_c: float
-    dt_rotor_over_air_c: float
-    dt_rotor_c: float
-    rotor_temp_c: float
+    dt_stator_c: float | None
+    stator_temp_c: float | None
+    dt_rotor_over_air_c: float | None
+    dt_rotor_c: float | None
+    rotor_temp_c: float | None
     class_limit_c: float
-    air_flow_required_m3_s: float
-    air_flow_actual_m3_s: float
-    air_head_pa: float
+    air_flow_required_m3_s: float | None
+    air_flow_actual_m3_s: float | None
+    air_head_pa: float | None
 
 
 @dataclass(frozen=True)

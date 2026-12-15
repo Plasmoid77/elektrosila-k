@@ -80,6 +80,6 @@ def derive_overall_status(checks: tuple[CheckResult, ...]) -> OverallStatus:
         return OverallStatus.UNSUPPORTED
     if CheckSeverity.FAIL in severities:
         return OverallStatus.FAIL
-    if CheckSeverity.WARNING in severities:
+    if CheckSeverity.WARNING in severities or CheckSeverity.NOT_EVALUATED in severities:
         return OverallStatus.PASS_WITH_WARNINGS
     return OverallStatus.PASS

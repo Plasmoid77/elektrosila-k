@@ -257,67 +257,126 @@ def _export_a3_sheet(
     plt.close(fig)
 
 
-def _draw_circle_diagram(ax, result: MotorCalculationResult) -> None:
-    """Plot Goldberg §9-10 circle diagram on the dedicated subplot."""
-    assert result.operating is not None and result.circuit is not None
+_PRINT_CI_STEPS: tuple[float, ...] = (
+    0.05, 0.1, 0.2, 0.25, 0.3, 0.4, 0.5, 0.6, 0.8, 1.0,
+    1.25, 1.5, 2.0, 2.5, 3.0, 4.0, 5.0, 6.0, 8.0, 10.0,
+    12.5, 15.0, 20.0, 25.0, 30.0, 40.0, 50.0,
+)
+
+
+def _compute_circle_diagram_geometry(
+    result: MotorCalculationResult,
+    *,
+    max_width_mm: float = 156.0,
+    max_height_mm: float = 86.0,
+) -> dict:
+    """Compute exact Goldberg §9-10 tilted-diameter circle diagram in 1:1 physical print mm."""
+    assert result.operating is not None and result.circuit is not None and result.dimensions is not None
     op = result.operating
-    cir = op.circle
+    cir_ref = op.circle
+    circ = result.circuit
+    u1 = result.dimensions.phase_voltage_v
+    m1 = result.spec.phases
+
+    rk = circ.r1_circuit_ohm + circ.r2_circuit_ohm
+    xk = circ.x1_circuit_ohm + circ.x2_circuit_ohm
+    zk = math.hypot(rk, xk)
+    rho = circ.rho1
+
+    # Raw Amperes from exact L-equivalent circuit (Goldberg (9-281)-(9-282), (9-301)-(9-303))
+    i_cp = cir_ref.i_cp_mm * cir_ref.c_i_a_per_mm
+    i_ca = cir_ref.i_ca_mm * cir_ref.c_i_a_per_mm
+    d_base_a = u1 / xk
+    dx_a = d_base_a
+    dy_a = 2.0 * rho * d_base_a
+    mx_a = i_cp + 0.5 * dx_a
+    my_a = i_ca + 0.5 * dy_a
+    r_a = 0.5 * math.hypot(dx_a, dy_a)
+
+    # Short-circuit point K (s=1) — lies identically on the tilted circle
+    i2k = u1 / zk
+    k_p = i_cp + i2k * (xk / zk - 2.0 * rho * rk / zk)
+    k_a = i_ca + i2k * (rk / zk + 2.0 * rho * xk / zk)
+
+    # Nominal point N — lies identically on the tilted circle
+    nom = op.nominal
+    n_a = nom.i1_a * nom.cos_phi
+    n_p = nom.i1_a * math.sqrt(max(0.0, 1.0 - nom.cos_phi * nom.cos_phi))
+
+    # Choose clean preferred print scale c_i_print so the full circle fits 1:1 in mm inside the physical box
+    x_need = mx_a + r_a
+    y_need = my_a + r_a
+    c_i_print = next(
+        (c for c in _PRINT_CI_STEPS if x_need / c <= max_width_mm and y_need / c <= max_height_mm),
+        max(x_need / max_width_mm, y_need / max_height_mm),
+    )
+
+    def to_mm(px_a: float, py_a: float) -> tuple[float, float]:
+        return (px_a / c_i_print, py_a / c_i_print)
+
+    r_mm = r_a / c_i_print
+    return {
+        "c_i_print": c_i_print,
+        "c_p_print": m1 * u1 * c_i_print,
+        "diameter_mm": 2.0 * r_mm,
+        "radius_mm": r_mm,
+        "tilt_rad": math.atan2(dy_a, dx_a),
+        "center_mm": to_mm(mx_a, my_a),
+        "p0_mm": to_mm(i_cp, i_ca),
+        "pinf_mm": to_mm(i_cp + dx_a, i_ca + dy_a),
+        "k_mm": to_mm(k_p, k_a),
+        "n_mm": to_mm(n_p, n_a),
+        "i1_nom_a": nom.i1_a,
+    }
+
+
+def _draw_circle_diagram(ax, result: MotorCalculationResult, *, box_w_mm: float = 166.0, box_h_mm: float = 94.0) -> None:
+    """Plot exact Goldberg §9-10 tilted-diameter circle diagram at true 1:1 physical mm scale."""
+    cd = _compute_circle_diagram_geometry(result, max_width_mm=box_w_mm - 12.0, max_height_mm=box_h_mm - 12.0)
     fp_sm = _get_font_props(8.0)
-    fp_title = _get_font_props(9.5, weight="bold")
+    fp_title = _get_font_props(9.0, weight="bold")
 
-    # Circle center and radius in mm (horizontal axis = reactive current / c_i, vertical = active / c_i)
-    r_mm = 0.5 * cir.d_circle_mm
-    mx = cir.i_cp_mm + r_mm
-    my = cir.i_ca_mm
+    mx, my = cd["center_mm"]
+    r_mm = cd["radius_mm"]
+    gamma = cd["tilt_rad"]
+    p0_x, p0_y = cd["p0_mm"]
+    pinf_x, pinf_y = cd["pinf_mm"]
+    kx, ky = cd["k_mm"]
+    nx, ny = cd["n_mm"]
 
-    # Upper semicircle (0..180 deg)
-    angles = [math.radians(a) for a in range(0, 181, 2)]
+    # Upper semicircle rotated by tilted diameter angle gamma = atan(2*rho1)
+    angles = [gamma + math.radians(a) for a in range(0, 181, 1)]
     cx = [mx + r_mm * math.cos(a) for a in angles]
     cy = [my + r_mm * math.sin(a) for a in angles]
-    ax.plot(cx, cy, color="black", lw=1.4, label="Окружность токов")
+    ax.plot(cx, cy, color="black", lw=1.3, label="Окружность токов")
 
-    # Base diameter P0 -> P_inf
-    p0_x, p0_y = cir.i_cp_mm, cir.i_ca_mm
-    pinf_x, pinf_y = cir.i_cp_mm + cir.d_circle_mm, cir.i_ca_mm
-    ax.plot([p0_x, pinf_x], [p0_y, pinf_y], color="#555555", lw=0.8, ls="-.")
-
-    # Short-circuit point K (s=1) on circle via chord angle from P0-P_inf
-    rk = result.circuit.r1_circuit_ohm + result.circuit.r2_circuit_ohm
-    xk = result.circuit.x1_circuit_ohm + result.circuit.x2_circuit_ohm
-    zk = math.hypot(rk, xk)
-    i2k = result.dimensions.phase_voltage_v / zk if result.dimensions else 0.0
-    two_rho1 = 2.0 * result.circuit.rho1
-    ik_a = op.circle.i_ca_mm * cir.c_i_a_per_mm + i2k * (rk / zk + (xk / zk) * two_rho1)
-    ik_p = op.circle.i_cp_mm * cir.c_i_a_per_mm + i2k * (xk / zk - (rk / zk) * two_rho1)
-    kx, ky = ik_p / cir.c_i_a_per_mm, ik_a / cir.c_i_a_per_mm
+    # Tilted diameter P0 -> P_inf (Goldberg (9-303) line O'-C)
+    ax.plot([p0_x, pinf_x], [p0_y, pinf_y], color="#555555", lw=0.8, ls="-.", label="Наклонный диаметр (O'–C)")
+    # Output power line P0 -> K (s=1)
     ax.plot([p0_x, kx], [p0_y, ky], color="#222222", lw=0.9, ls="--", label="Линия полезной мощности (P0–K)")
 
-    # Rated operating point N from nominal load point
-    nom = op.nominal
-    i1_n = nom.i1_a
-    in_a = i1_n * nom.cos_phi
-    in_p = i1_n * math.sqrt(max(0.0, 1.0 - nom.cos_phi * nom.cos_phi))
-    nx, ny = in_p / cir.c_i_a_per_mm, in_a / cir.c_i_a_per_mm
-
+    # No-load & nominal current vectors from origin O(0, 0)
     ax.plot([0.0, p0_x], [0.0, p0_y], color="#444444", lw=0.9)
-    ax.plot([0.0, nx], [0.0, ny], color="#111111", lw=1.3, label=f"I1н = {i1_n:.1f} А")
-    ax.scatter([0.0, p0_x, nx, kx, pinf_x], [0.0, p0_y, ny, ky, pinf_y], color="black", s=18, zorder=5)
+    ax.plot([0.0, nx], [0.0, ny], color="#111111", lw=1.3, label=f"I1н = {cd['i1_nom_a']:.1f} А")
+    ax.scatter([0.0, p0_x, nx, kx, pinf_x], [0.0, p0_y, ny, ky, pinf_y], color="black", s=16, zorder=5)
 
-    ax.annotate("O", (0.0, 0.0), xytext=(3, 3), textcoords="offset points", fontproperties=fp_sm)
-    ax.annotate("P0", (p0_x, p0_y), xytext=(-10, 4), textcoords="offset points", fontproperties=fp_sm)
-    ax.annotate("N (ном.)", (nx, ny), xytext=(4, 5), textcoords="offset points", fontproperties=fp_sm)
-    ax.annotate("K (s=1)", (kx, ky), xytext=(4, 3), textcoords="offset points", fontproperties=fp_sm)
-    ax.annotate("P∞", (pinf_x, pinf_y), xytext=(3, 3), textcoords="offset points", fontproperties=fp_sm)
+    ax.annotate("O", (0.0, 0.0), xytext=(2, 2), textcoords="offset points", fontproperties=fp_sm)
+    ax.annotate("P0", (p0_x, p0_y), xytext=(-9, 3), textcoords="offset points", fontproperties=fp_sm)
+    ax.annotate("N", (nx, ny), xytext=(4, 4), textcoords="offset points", fontproperties=fp_sm)
+    ax.annotate("K", (kx, ky), xytext=(4, 2), textcoords="offset points", fontproperties=fp_sm)
+    ax.annotate("P∞", (pinf_x, pinf_y), xytext=(2, 2), textcoords="offset points", fontproperties=fp_sm)
 
-    ax.set_aspect("equal", adjustable="datalim")
-    ax.set_xlabel("Реактивная составляющая тока, мм (масштаб C_I)", fontproperties=fp_sm)
-    ax.set_ylabel("Активная составляющая, мм", fontproperties=fp_sm)
+    # Exact 1:1 physical mm coordinates matching axes physical box (box_w_mm x box_h_mm on A4)
+    ax.set_xlim(-4.0, box_w_mm - 4.0)
+    ax.set_ylim(-4.0, box_h_mm - 4.0)
+    ax.set_xlabel("Реактивная составляющая тока, мм (1:1 на листе)", fontproperties=fp_sm)
+    ax.set_ylabel("Активная, мм", fontproperties=fp_sm)
     ax.set_title(
-        f"Круговая диаграмма (§9-10): C_I={cir.c_i_a_per_mm:g} А/мм, D={cir.d_circle_mm:.1f} мм, C_P={cir.c_p_w_per_mm:.0f} Вт/мм",
+        f"Круговая диаграмма (§9-10, 1:1): C_I={cd['c_i_print']:g} А/мм, D={cd['diameter_mm']:.1f} мм, C_P={cd['c_p_print']:.0f} Вт/мм",
         fontproperties=fp_title,
     )
     ax.grid(True, linestyle=":")
-    ax.legend(loc="upper right", prop=_get_font_props(7.5))
+    ax.legend(loc="upper right", prop=_get_font_props(7.0))
 
 
 def _export_characteristics_a4(result: MotorCalculationResult, path: Path) -> None:
@@ -339,11 +398,12 @@ def _export_characteristics_a4(result: MotorCalculationResult, path: Path) -> No
 
     fp_sm = _get_font_props(8.5)
     fp_title = _get_font_props(9.5, weight="bold")
-    fp_sup = _get_font_props(12.0, weight="bold")
+    fp_sup = _get_font_props(11.5, weight="bold")
 
     kind_ru = "АДКЗ" if result.spec.rotor_type == "cage" else "АДФР"
-    fig = plt.figure(figsize=(210 / 25.4, 297 / 25.4))
-    gs = GridSpec(3, 2, figure=fig, height_ratios=[1.0, 1.0, 1.45])
+    a4_w, a4_h = 210.0, 297.0
+    fig = plt.figure(figsize=(a4_w / 25.4, a4_h / 25.4))
+    gs = GridSpec(2, 2, figure=fig, left=0.11, right=0.92, top=0.92, bottom=0.45, hspace=0.42, wspace=0.35)
     fig.suptitle(
         f"Рабочие характеристики и круговая диаграмма {kind_ru} ({result.spec.p2_kw:g} кВт, {result.spec.voltage_v:g} В {result.spec.connection})",
         fontproperties=fp_sup,
@@ -380,10 +440,11 @@ def _export_characteristics_a4(result: MotorCalculationResult, path: Path) -> No
     ax4.set_title("Мощность P1(P2)", fontproperties=fp_title)
     ax4.grid(True, linestyle=":")
 
-    ax_cir = fig.add_subplot(gs[2, :])
-    _draw_circle_diagram(ax_cir, result)
+    # Exact physical mm box on A4 (166 x 94 mm) so circle diameter prints 1:1 in real mm
+    box_w_mm, box_h_mm = 166.0, 94.0
+    ax_cir = fig.add_axes([24.0 / a4_w, 18.0 / a4_h, box_w_mm / a4_w, box_h_mm / a4_h])
+    _draw_circle_diagram(ax_cir, result, box_w_mm=box_w_mm, box_h_mm=box_h_mm)
 
-    fig.tight_layout(rect=[0, 0.02, 1, 0.96])
     fig.savefig(path, format="pdf")
     plt.close(fig)
 

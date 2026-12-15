@@ -54,8 +54,10 @@ def render_markdown(result: MotorCalculationResult) -> str:
             lines.append(f"| Кратность пускового тока Iп/Iн | {result.starting.i_start_ratio:.2f} | о.е. |")
             lines.append(f"| Кратность пускового момента Mп/Mн | {result.starting.m_start_ratio:.2f} | о.е. |")
         if result.thermal:
-            lines.append(f"| Температура обмотки статора | {result.thermal.stator_temp_c:.1f} | °C |")
-            lines.append(f"| Температура обмотки ротора | {result.thermal.rotor_temp_c:.1f} | °C |")
+            t_st = f"{result.thermal.stator_temp_c:.1f}" if result.thermal.stator_temp_c is not None else "не вычислено (NOT_EVALUATED)"
+            t_rt = f"{result.thermal.rotor_temp_c:.1f}" if result.thermal.rotor_temp_c is not None else "— (не вычислено)"
+            lines.append(f"| Температура обмотки статора | {t_st} | °C |")
+            lines.append(f"| Температура обмотки ротора | {t_rt} | °C |")
         if result.mechanical:
             lines.append(f"| Общая масса двигателя | {result.mechanical.total_mass_kg:.1f} | кг |")
             lines.append(f"| Динамический момент инерции ротора | {result.mechanical.inertia_kg_m2:.2f} | кг·м² |")

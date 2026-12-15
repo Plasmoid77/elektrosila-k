@@ -195,6 +195,16 @@ def calc_stator(spec: MotorSpec, dims: DimensionsResult, choices: DesignChoices)
         checks.append(_yoke_slot_balance_check("YOKE_SLOT_BALANCE_STATOR", "Соразмерность спинки и паза статора", hc1, hp1))
         checks.append(
             CheckResult(
+                id="STATOR_FILL_FACTOR",
+                title=f"Коэффициент заполнения паза kз ≤ {kmax:.2f}",
+                severity=CheckSeverity.PASS if fill <= kmax + 1e-9 else CheckSeverity.FAIL,
+                actual=round(fill, 4),
+                limit=f"<= {kmax:.2f} ({choices.winding_insertion})",
+                source="(9-37), §9-4",
+            )
+        )
+        checks.append(
+            CheckResult(
                 id="A1J1_PRELIMINARY",
                 title="Тепловая нагрузка A1·J1 ≤ 1,15·(A1·J1)доп",
                 severity=CheckSeverity.PASS if aj <= 1.15 * aj_lim else CheckSeverity.FAIL,

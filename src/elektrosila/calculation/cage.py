@@ -81,6 +81,10 @@ def calc_dimensions_cage(spec: MotorSpec, choices: DesignChoices) -> StageOutcom
         return fail_out("PHASES_3", "Число фаз", "Поддерживается только трёхфазная обмотка (m1 = 3)")
     if abs(spec.frequency_hz - 50.0) > 1e-9:
         return fail_out("FREQUENCY_50HZ", "Частота сети", f"Методика гл. 9 ограничена 50 Гц (задано {spec.frequency_hz} Гц)")
+    if choices.stator_layers is not None and choices.stator_layers != 1:
+        return fail_out("STATOR_LAYERS_ADKZ", "Число слоёв обмотки статора АДКЗ", f"Ветвь АДКЗ поддерживает только однослойную обмотку (задано {choices.stator_layers})")
+    if choices.radial_ducts_count > 0:
+        return fail_out("RADIAL_VENTILATION_NEEDED", "Радиальные вентиляционные каналы", f"Задано radial_ducts_count={choices.radial_ducts_count}: радиальные каналы для АДКЗ h≤132 мм не поддерживаются")
     if (spec.ip, spec.cooling) != ("IP44", "IC0141"):
         return fail_out("PROFILE_ADKZ", "Профиль АДКЗ", f"Ветвь АДКЗ поддерживает IP44 / IC0141 (получено {spec.ip}/{spec.cooling})")
     if spec.insulation_class not in _CLASS_A_FACTOR:
@@ -124,8 +128,8 @@ def calc_dimensions_cage(spec: MotorSpec, choices: DesignChoices) -> StageOutcom
         if height_mm not in catalog.ADKZ_HEIGHTS:
             return fail_out("HEIGHT_ADKZ_RANGE", "Высота оси АДКЗ", f"Каталожная высота h={height_mm} мм > 132 мм пока не реализована для АДКЗ")
 
-    if not catalog.is_valid_voltage(spec.voltage_v, height_mm):
-        return fail_out("VOLTAGE_ROW", "Номинальное напряжение", f"U={spec.voltage_v} В недопустимо для h={height_mm} мм")
+    if not catalog.is_valid_voltage(spec.voltage_v, height_mm) or spec.voltage_v > 660.0 + 1e-9:
+        return fail_out("VOLTAGE_ROW", "Номинальное напряжение", f"U={spec.voltage_v} В недопустимо для АДКЗ h={height_mm} мм (допускается ≤ 660 В)")
 
     phase_v = spec.voltage_v if spec.connection == "delta" else spec.voltage_v / math.sqrt(3.0)
     frame = catalog.adkz_frame_geometry(height_mm)
@@ -252,6 +256,13 @@ def calc_stator_cage(spec: MotorSpec, dims: DimensionsResult, choices: DesignCho
 
     pitch = int(choices.coil_pitch_slots) if choices.coil_pitch_slots is not None else dims.z1 // dims.poles
     a1 = int(choices.parallel_branches) if choices.parallel_branches is not None else 1
+    tau_slots = dims.z1 // dims.poles
+    if not (0 < pitch <= tau_slots):
+        return fail_out("COIL_PITCH_RANGE", "Шаг обмотки статора", f"Шаг y1={pitch} вне (0, {tau_slots}]", CheckSeverity.ERROR)
+    if pitch != tau_slots:
+        return fail_out("COIL_PITCH_SINGLE_LAYER", "Диаметральный шаг однослойной обмотки", f"Для однослойной обмотки АДКЗ требуется диаметральный шаг y1={tau_slots} (задано {pitch})", CheckSeverity.UNSUPPORTED)
+    if dims.poles % a1 != 0 or (dims.z1 // 3) % a1 != 0:
+        return fail_out("PARALLEL_BRANCHES_INVALID", "Число параллельных ветвей a1", f"a1={a1} не делит 2p={dims.poles} и z1/3={dims.z1 // 3}", CheckSeverity.ERROR)
     tau = dims.z1 / dims.poles
     beta1 = pitch / tau
     k_p1 = 0.5 / (q1 * math.sin(math.radians(30.0 / q1)))
@@ -294,6 +305,10 @@ def calc_stator_cage(spec: MotorSpec, dims: DimensionsResult, choices: DesignCho
     else:
         wire_pool = catalog.round_wires()
 
+    kmin = 0.65
+    kmax = 0.75 if choices.winding_insertion == "manual" else 0.72
+    dmax = 1.71 if choices.winding_insertion == "manual" else 1.33
+
     best = None
     for n_p1 in n_candidates:
         w1_f = n_p1 * p * q1 / a1
@@ -313,7 +328,7 @@ def calc_stator_cage(spec: MotorSpec, dims: DimensionsResult, choices: DesignCho
 
         for wire in wire_pool:
             di = float(wire["insulated_d_mm"])
-            if di > 1.71 + 1e-12 and not choices.stator_wire_id:
+            if di > dmax + 1e-12 and not choices.stator_wire_id:
                 continue
             bsh1 = max(0.3 * math.sqrt(h), di + 2.0 * b_iso + 0.4)
             b2 = (math.pi * (dims.d1_mm + 2.0 * hsh1 - bsh1) - dims.z1 * bz1) / (dims.z1 - math.pi)
@@ -325,9 +340,9 @@ def calc_stator_cage(spec: MotorSpec, dims: DimensionsResult, choices: DesignCho
             if wind_area <= 0.0:
                 continue
             s_w = float(wire["area_mm2"])
-            c_lo = max(1, math.ceil(0.65 * wind_area / (n_p1 * di * di) - 1e-10))
+            c_lo = max(1, math.ceil(kmin * wind_area / (n_p1 * di * di) - 1e-10))
             c_aj = math.ceil(a1_val * dims.i1_preliminary_a / (1.15 * aj_lim * a1 * s_w) - 1e-10)
-            c_hi = math.floor(0.75 * wind_area / (n_p1 * di * di) + 1e-10)
+            c_hi = math.floor(kmax * wind_area / (n_p1 * di * di) + 1e-10)
             c = int(choices.stator_ca * choices.stator_cb) if (choices.stator_ca and choices.stator_cb) else max(c_lo, c_aj)
             if not choices.stator_wire_id and c > c_hi:
                 continue
@@ -342,6 +357,7 @@ def calc_stator_cage(spec: MotorSpec, dims: DimensionsResult, choices: DesignCho
         return fail_out("STATOR_WIRE_ROUND", "Подбор круглого провода статора АДКЗ", "Не найден допустимый провод по заполнению и A1·J1")
 
     _, n_p1, w1, phi, b_delta, a1_val, a1_dev_pct, hc1, hp1, bz1, b1, b2, bsh1, wire, c, fill, j1, aj = best
+    di_chosen = float(wire["insulated_d_mm"])
     t_cp1 = math.pi * (dims.d1_mm + hp1) / dims.z1
     b_cp1 = t_cp1 * pitch
     l_end1 = (1.16 + 0.14 * p) * b_cp1 + 15.0
@@ -356,6 +372,23 @@ def calc_stator_cage(spec: MotorSpec, dims: DimensionsResult, choices: DesignCho
                 severity=CheckSeverity.PASS if abs(a1_dev_pct) <= 10.0 + 1e-9 else CheckSeverity.FAIL,
                 actual=round(a1_dev_pct, 2),
                 limit="±10%",
+                source="§9-4",
+            ),
+            CheckResult(
+                id="STATOR_FILL_FACTOR",
+                title=f"Коэффициент заполнения паза kз ≤ {kmax:.2f}",
+                severity=CheckSeverity.PASS if fill <= kmax + 1e-9 else CheckSeverity.FAIL,
+                actual=round(fill, 4),
+                limit=f"<= {kmax:.2f} ({choices.winding_insertion})",
+                message="" if fill <= kmax + 1e-9 else f"Недопустимое заполнение паза kз={fill:.3f} > {kmax:.2f}",
+                source="(9-37), §9-4",
+            ),
+            CheckResult(
+                id="STATOR_WIRE_DIAMETER",
+                title=f"Диаметр изолированного провода d' ≤ {dmax:.2f} мм",
+                severity=CheckSeverity.PASS if di_chosen <= dmax + 1e-9 else CheckSeverity.FAIL,
+                actual=round(di_chosen, 3),
+                limit=f"<= {dmax:.2f} мм ({choices.winding_insertion})",
                 source="§9-4",
             ),
             CheckResult(
@@ -476,8 +509,16 @@ def calc_rotor_cage(
     ring_area = 0.40 * dims.z2 * bar_area / dims.poles
     ring_height = 1.2 * hp2
     ring_mean_d = dims.dn2_mm - ring_height
-    if ring_mean_d <= 0.0 or dims.dn2_mm - 2.0 * ring_height <= 0.0:
+    ring_inner_d = dims.dn2_mm - 2.0 * ring_height
+    if ring_mean_d <= 0.0 or ring_inner_d <= 0.0:
         return fail_out("CAGE_RING_GEOM", "Геометрия короткозамыкающего кольца", "Некорректный диаметр кольца")
+    if dims.d2_mm >= ring_inner_d:
+        return fail_out(
+            "CAGE_RING_INTERSECTS_BORE",
+            "Короткозамыкающее кольцо пересекает отверстие вала",
+            f"D2={dims.d2_mm:.1f} мм >= Dн2-2hкл={ring_inner_d:.1f} мм",
+            CheckSeverity.ERROR,
+        )
     ring_width = ring_area / ring_height
 
     # Cast aluminium A5 resistance & skew factor (§9-5, §9-8)
@@ -1212,7 +1253,7 @@ def calc_thermal_cage(
     operating: OperatingResult,
     choices: DesignChoices,
 ) -> StageOutcome[ThermalResult]:
-    """§9-13 IP44/IC0141 stator thermal calculation (Goldberg (9-378)–(9-400), Fig. 9-24б & 9-25б)."""
+    """§9-13 IP44/IC0141 partial thermal stage (verified losses, v2, α1/αв, Δt'1; finned frame & vent NOT_EVALUATED)."""
     steps: list[CalculationStep] = []
     checks: list[CheckResult] = []
 
@@ -1231,7 +1272,7 @@ def calc_thermal_cage(
     v2 = math.pi * dims.dn2_mm * operating.nominal.speed_rpm / 60000.0
     try:
         a1 = float(choices.thermal_alpha1_override) if choices.thermal_alpha1_override is not None else curves.evaluate_curve("9-24_b_1", v2).value
-        av = float(choices.thermal_alphav_override) if choices.thermal_alphav_override is not None else curves.evaluate_curve("9-25_b_1", v2).value
+        _ = float(choices.thermal_alphav_override) if choices.thermal_alphav_override is not None else curves.evaluate_curve("9-25_b_1", v2).value
     except ValueError as exc:
         checks.append(CheckResult(id="THERMAL_CURVE_DOMAIN", title="Область тепловых кривых IP44 (рис. 9-24б/9-25б)", severity=CheckSeverity.UNSUPPORTED, message=str(exc)))
         return StageOutcome(value=None, steps=tuple(steps), checks=tuple(checks))
@@ -1240,8 +1281,6 @@ def calc_thermal_cage(
     b_avg = 0.5 * (stator.bp1_mm + (stator.bp1_outer_mm or stator.bp1_mm))
     sip1 = dims.z1 * 2.0 * (stator.hp1_mm + b_avg) * dims.l1_mm
     sl1 = 4.0 * math.pi * dims.d1_mm * stator.l_turn1_mm
-    # Ribbed IP44 frame outer surface area (~3.0 * smooth cylinder for h <= 132 mm)
-    s_mash = 3.0 * math.pi * dims.dn1_mm * (dims.l1_mm + 2.0 * stator.l_turn1_mm)
 
     slot_share1 = 2.0 * dims.l1_mm / stator.l_avg1_mm
     end_share1 = 2.0 * stator.l_end1_mm / stator.l_avg1_mm
@@ -1256,33 +1295,24 @@ def calc_thermal_cage(
     dtil1 = pl1 * (0.4 * iso_factor) / lam_eq
     dt1_p = (dtp1 + dtip1) * slot_share1 + (dtl1 + dtil1) * end_share1
 
-    p_sigma_hot = (
-        k_air * (p_m1_hot * slot_share1 + operating.p_steel_w)
-        + p_m1_hot * end_share1
-        + p_m2_hot
-        + 0.1 * operating.p_mech_w
-        + operating.nominal.p_d_w
-    )
-    dt_air = p_sigma_hot / (s_mash * av)
-    dt1 = dt1_p + dt_air
-    t_stator = choices.t_env_c + dt1
-
+    # Full finned-housing heat transfer (Fig. 9-26, (9-385), (9-391), (9-394)) and external fan ventilation
+    # ((5-42)-(5-45)) are not yet digitized — report NOT_EVALUATED honestly instead of fabricating numbers.
     checks.append(
         CheckResult(
-            id="THERMAL_CLASS_LIMIT",
-            title=f"Предельная температура обмотки статора класса {spec.insulation_class} ≤ {class_limit:.0f} °C",
-            severity=CheckSeverity.PASS if t_stator <= class_limit else CheckSeverity.FAIL,
-            actual=round(t_stator, 1),
-            limit=f"<= {class_limit:.0f} °C (Tокр={choices.t_env_c:.0f} °C)",
-            source="(9-400), рис. 9-24б/9-25б",
+            id="ADKZ_THERMAL_HOUSING_MODEL",
+            title="Тепловой расчёт оребрённой станины IP44 и вентиляции",
+            severity=CheckSeverity.NOT_EVALUATED,
+            actual=f"Δt'1={dt1_p:.1f} °C",
+            limit=f"класс {spec.insulation_class} ≤ {class_limit:.0f} °C",
+            message="Требуются рис. 9-26, геометрия рёбер станины (9-385) и расчёт вентиляции (5-42)–(5-45)",
+            source="§9-13, рис. 9-26, (9-385), (5-42)–(5-45)",
         )
     )
 
     steps.extend(
         [
             CalculationStep("v2", "Окружная скорость ротора v2", "π·Dн2·nн/60000", v2, "м/с", "(9-389)"),
-            CalculationStep("dt_air", "Подогрев внутреннего воздуха Δtв", "P'Σ/(Sмаш.р·αв)", dt_air, "°C", "(9-399)"),
-            CalculationStep("stator_temp_c", "Температура обмотки статора", "Tокр + Δt1", t_stator, "°C", "(9-400)"),
+            CalculationStep("dt1_over_air", "Перепад температуры обмотки статора Δt'1", "(9-386)–(9-397)", dt1_p, "°C", "(9-397)"),
         ]
     )
 
@@ -1290,17 +1320,17 @@ def calc_thermal_cage(
         p_m1_hot_w=p_m1_hot,
         p_m2_hot_w=p_m2_hot,
         v2_m_s=v2,
-        dt_air_c=dt_air,
+        dt_air_c=None,
         dt_stator_over_air_c=dt1_p,
-        dt_stator_c=dt1,
-        stator_temp_c=t_stator,
-        dt_rotor_over_air_c=dt1_p,
-        dt_rotor_c=dt1,
-        rotor_temp_c=t_stator,
+        dt_stator_c=None,
+        stator_temp_c=None,
+        dt_rotor_over_air_c=None,
+        dt_rotor_c=None,
+        rotor_temp_c=None,
         class_limit_c=class_limit,
-        air_flow_required_m3_s=0.0,
-        air_flow_actual_m3_s=0.0,
-        air_head_pa=0.0,
+        air_flow_required_m3_s=None,
+        air_flow_actual_m3_s=None,
+        air_head_pa=None,
     )
     return StageOutcome(value=res, steps=tuple(steps), checks=tuple(checks))
 
@@ -1348,7 +1378,7 @@ def calc_mechanical_cage(
     kk1, kk2 = (1.0, 4.0) if choices.k_mk_pair == (1.0, 13.0) else choices.k_mk_pair
     m_struct = kk1 * (dims.dn1_mm**2) * dims.l1_mm * 1e-6 + kk2 * (dims.dn1_mm**1.6) * 1e-3
     m_total = m_m1 + m_al + m_steel + m_i1 + m_struct
-    inertia = 0.60 * (dims.dn2_mm**4) * dims.l2_mm * 1e-12
+    inertia = choices.k_j_inertia * (dims.dn2_mm**4) * dims.l2_mm * 1e-12
 
     steps.extend(
         [

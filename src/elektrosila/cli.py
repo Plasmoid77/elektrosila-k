@@ -41,7 +41,9 @@ def _print_summary(result: MotorCalculationResult, written: list[Path]) -> None:
     if result.starting:
         print(f"Ip/In={result.starting.i_start_ratio:.2f}  Mp/Mn={result.starting.m_start_ratio:.2f}")
     if result.thermal:
-        print(f"T_stator={result.thermal.stator_temp_c:.1f} C  T_rotor={result.thermal.rotor_temp_c:.1f} C")
+        t_st = f"{result.thermal.stator_temp_c:.1f} C" if result.thermal.stator_temp_c is not None else "NOT_EVALUATED"
+        t_rt = f"{result.thermal.rotor_temp_c:.1f} C" if result.thermal.rotor_temp_c is not None else "N/A"
+        print(f"T_stator={t_st}  T_rotor={t_rt}")
     if result.mechanical:
         print(f"Mass={result.mechanical.total_mass_kg:.1f} kg  J={result.mechanical.inertia_kg_m2:.2f} kg*m^2")
     for p in written:

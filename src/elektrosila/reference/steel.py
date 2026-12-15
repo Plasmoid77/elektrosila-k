@@ -106,7 +106,10 @@ def _tooth_h_zero_kz(grade: str, b_t: float) -> float:
         raise ValueError(f"Steel {grade} tooth: B={b_t:.4f} T below tabulated floor {lo:.2f} T")
     if b_t <= hi + 1e-9:
         return _interp_grid(grade, "tooth", b_t, "tooth")
-    return curves.evaluate_curve(_SATURATION_CURVE[grade], b_t).value
+    h_hi = _interp_grid(grade, "tooth", hi, "tooth")
+    sat_val = curves.evaluate_curve(_SATURATION_CURVE[grade], b_t).value
+    # Guarantee monotone transition across table/graph junction (e.g. steel 2013 at 1.80 T)
+    return max(h_hi, sat_val)
 
 
 def _actual_tooth_b(grade: str, b_apparent_t: float, k_z: float) -> float:

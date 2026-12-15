@@ -54,7 +54,36 @@ def _table_9_5_load_factors(dn1: float, poles: int) -> tuple[float, float]:
     raise ValueError(f"Table 9-5 unsupported Dn1={dn1}, 2p={poles}")
 
 
+def _is_strict_int(val: object) -> bool:
+    return isinstance(val, int) and not isinstance(val, bool)
+
+
+def _is_finite_real(val: object) -> bool:
+    return isinstance(val, (int, float)) and not isinstance(val, bool) and math.isfinite(val)
+
+
 def _validate_physical_choices(choices: DesignChoices) -> str | None:
+    strict_positive_ints = (
+        ("shaft_height_mm", choices.shaft_height_mm),
+        ("z1", choices.z1),
+        ("z2", choices.z2),
+        ("coil_pitch_slots", choices.coil_pitch_slots),
+        ("parallel_branches", choices.parallel_branches),
+        ("conductors_per_slot", choices.conductors_per_slot),
+        ("stator_ca", choices.stator_ca),
+        ("stator_cb", choices.stator_cb),
+        ("stator_width_conductors", choices.stator_width_conductors),
+        ("rotor_elementary_count", choices.rotor_elementary_count),
+    )
+    for name, val in strict_positive_ints:
+        if val is not None and (not _is_strict_int(val) or val <= 0):
+            return f"Параметр {name}={val!r} должен быть положительным целым числом"
+
+    if choices.stator_layers is not None and (not _is_strict_int(choices.stator_layers) or choices.stator_layers not in (1, 2)):
+        return f"Параметр stator_layers={choices.stator_layers!r} должен быть целым 1 или 2"
+    if choices.winding_insertion not in ("manual", "machine"):
+        return f"winding_insertion={choices.winding_insertion!r} должен быть 'manual' или 'machine'"
+
     positive_optional = (
         ("dn1_mm", choices.dn1_mm),
         ("d1_mm", choices.d1_mm),
@@ -69,6 +98,7 @@ def _validate_physical_choices(choices: DesignChoices) -> str | None:
         ("b_z2_max_t", choices.b_z2_max_t),
         ("wedge_height_stator_mm", choices.wedge_height_stator_mm),
         ("wedge_height_rotor_mm", choices.wedge_height_rotor_mm),
+        ("rotor_slot_depth_mm", choices.rotor_slot_depth_mm),
         ("k_mx", choices.k_mx),
         ("thermal_k_air", choices.thermal_k_air),
         ("thermal_alpha1_override", choices.thermal_alpha1_override),
@@ -76,13 +106,13 @@ def _validate_physical_choices(choices: DesignChoices) -> str | None:
         ("thermal_alpha2_override", choices.thermal_alpha2_override),
     )
     for name, val in positive_optional:
-        if val is not None and (not math.isfinite(val) or val <= 0.0):
-            return f"Параметр {name}={val} должен быть положительным конечным числом"
+        if val is not None and (not _is_finite_real(val) or val <= 0.0):
+            return f"Параметр {name}={val!r} должен быть положительным конечным числом"
     for name, val in (("eta_preliminary", choices.eta_preliminary), ("cos_phi_preliminary", choices.cos_phi_preliminary)):
-        if val is not None and (not math.isfinite(val) or not (0.0 < val <= 1.0)):
-            return f"Параметр {name}={val} должен лежать в (0, 1]"
-    if choices.k_n is not None and (not math.isfinite(choices.k_n) or not (0.0 < choices.k_n <= 1.2)):
-        return f"Параметр k_n={choices.k_n} вне (0, 1.2]"
+        if val is not None and (not _is_finite_real(val) or not (0.0 < val <= 1.0)):
+            return f"Параметр {name}={val!r} должен лежать в (0, 1]"
+    if choices.k_n is not None and (not _is_finite_real(choices.k_n) or not (0.0 < choices.k_n <= 1.2)):
+        return f"Параметр k_n={choices.k_n!r} вне (0, 1.2]"
     for name, val in (
         ("m_t", choices.m_t),
         ("m_t_prime", choices.m_t_prime),
@@ -90,22 +120,20 @@ def _validate_physical_choices(choices: DesignChoices) -> str | None:
         ("thermal_lambda_eq", choices.thermal_lambda_eq),
         ("k_j_inertia", choices.k_j_inertia),
     ):
-        if not math.isfinite(val) or val <= 0.0:
-            return f"Параметр {name}={val} должен быть > 0"
-    if choices.axial_ducts_count is not None and choices.axial_ducts_count < 0:
-        return f"axial_ducts_count={choices.axial_ducts_count} не может быть отрицательным"
+        if not _is_finite_real(val) or val <= 0.0:
+            return f"Параметр {name}={val!r} должен быть > 0"
+    if choices.axial_ducts_count is not None and (not _is_strict_int(choices.axial_ducts_count) or choices.axial_ducts_count < 0):
+        return f"axial_ducts_count={choices.axial_ducts_count!r} должен быть целым >= 0"
     if choices.axial_duct_diameter_mm is not None and (
-        not math.isfinite(choices.axial_duct_diameter_mm) or choices.axial_duct_diameter_mm < 0.0
+        not _is_finite_real(choices.axial_duct_diameter_mm) or choices.axial_duct_diameter_mm < 0.0
     ):
-        return f"axial_duct_diameter_mm={choices.axial_duct_diameter_mm} не может быть отрицательным"
-    if choices.radial_ducts_count < 0:
-        return f"radial_ducts_count={choices.radial_ducts_count} не может быть отрицательным"
+        return f"axial_duct_diameter_mm={choices.axial_duct_diameter_mm!r} не может быть отрицательным"
+    if not _is_strict_int(choices.radial_ducts_count) or choices.radial_ducts_count < 0:
+        return f"radial_ducts_count={choices.radial_ducts_count!r} должен быть целым >= 0"
     if choices.radial_ducts_count > 0 and (
-        not math.isfinite(choices.radial_duct_width_mm) or choices.radial_duct_width_mm <= 0.0
+        not _is_finite_real(choices.radial_duct_width_mm) or choices.radial_duct_width_mm <= 0.0
     ):
-        return f"radial_duct_width_mm={choices.radial_duct_width_mm} должен быть > 0"
-    if choices.rotor_elementary_count is not None and choices.rotor_elementary_count <= 0:
-        return f"rotor_elementary_count={choices.rotor_elementary_count} должен быть >= 1"
+        return f"radial_duct_width_mm={choices.radial_duct_width_mm!r} должен быть > 0"
     return None
 
 
@@ -130,6 +158,14 @@ def calc_dimensions(spec: MotorSpec, choices: DesignChoices) -> StageOutcome[Dim
         return fail_out("ROTOR_TYPE", "Тип ротора", "В MVP реализована ветвь АДФР (rotor_type='wound')")
     if abs(spec.frequency_hz - 50.0) > 1e-9:
         return fail_out("FREQUENCY_50HZ", "Частота сети", f"Методика гл. 9 ограничена 50 Гц (задано {spec.frequency_hz} Гц)")
+    if choices.stator_layers is not None and choices.stator_layers != 2:
+        return fail_out("STATOR_LAYERS_ADFR", "Число слоёв обмотки статора АДФР", f"Ветвь АДФР поддерживает только двухслойную обмотку (задано {choices.stator_layers})")
+    if choices.radial_ducts_count > 0:
+        return fail_out(
+            "RADIAL_VENTILATION_NEEDED",
+            "Радиальные вентиляционные каналы",
+            f"Задано radial_ducts_count={choices.radial_ducts_count}: ветвь радиальной вентиляции ((9-119), (9-264), (5-40)) пока не поддерживается",
+        )
     if (spec.ip, spec.cooling, spec.insulation_class) != ("IP23", "IC01", "F"):
         return fail_out("PROFILE_ADFR", "Профиль АДФР", "Текущая ветвь поддерживает IP23 / IC01 / класс изоляции F")
     if spec.connection not in ("delta", "star"):
