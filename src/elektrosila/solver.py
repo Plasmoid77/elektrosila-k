@@ -95,11 +95,6 @@ def _run_cage_design_search(
         start_h = min(cat_h) if cat_h else probe_dim.value.height_mm
         heights = [h for h in catalog.ADKZ_HEIGHTS if h >= start_h][:2]
 
-    kob_grid = [base_ch.k_ob1_preliminary] if base_ch.k_ob1_preliminary is not None else [0.94, 0.92, 0.91]
-    bc1_grid = [base_ch.b_c1_t] if base_ch.b_c1_t is not None else [1.65, 1.58]
-    bz1_grid = [base_ch.b_z1_max_t] if base_ch.b_z1_max_t is not None else [1.80, 1.85]
-    bz2_grid = [base_ch.b_z2_max_t] if base_ch.b_z2_max_t is not None else [1.75, 1.70]
-
     evaluated = 0
     feasible: list[MotorCalculationResult] = []
     trace: list[dict[str, Any]] = []
@@ -107,12 +102,24 @@ def _run_cage_design_search(
     observed_statuses: set[OverallStatus] = set()
 
     for h in heights:
-        # For small ADKZ frames (h <= 71), default z2=18 gives z2/p=9 < Table 9-22 floor (10);
-        # try valid higher z2 candidates within Table 9-22 (zero extrapolation).
+        # Preserve the full main search grid for standard ADKZ frames (h > 71);
+        # for small frames (h <= 71), default z2=18 gives z2/p=9 < Table 9-22 floor (10),
+        # so expand z2 and slot-depth candidates while keeping the inner flux grid compact.
+        if h <= 71:
+            kob_grid = [base_ch.k_ob1_preliminary] if base_ch.k_ob1_preliminary is not None else [0.94, 0.92, 0.91]
+            bc1_grid = [base_ch.b_c1_t] if base_ch.b_c1_t is not None else [1.65, 1.58]
+            bz1_grid = [base_ch.b_z1_max_t] if base_ch.b_z1_max_t is not None else [1.80, 1.85]
+            bz2_grid = [base_ch.b_z2_max_t] if base_ch.b_z2_max_t is not None else [1.75, 1.70]
+        else:
+            kob_grid = [base_ch.k_ob1_preliminary] if base_ch.k_ob1_preliminary is not None else [0.94, 0.93, 0.92, 0.91]
+            bc1_grid = [base_ch.b_c1_t] if base_ch.b_c1_t is not None else [1.65, 1.58, 1.72]
+            bz1_grid = [base_ch.b_z1_max_t] if base_ch.b_z1_max_t is not None else [1.80, 1.85]
+            bz2_grid = [base_ch.b_z2_max_t] if base_ch.b_z2_max_t is not None else [1.75, 1.70, 1.80]
+
         if base_ch.z2 is not None:
             z2_grid: list[int | None] = [base_ch.z2]
         elif h <= 71:
-            z2_grid = [20, 26, 30, 34]
+            z2_grid = [30, 34, 26, 20]
         else:
             z2_grid = [None]
         depth_grid: list[float | None] = (

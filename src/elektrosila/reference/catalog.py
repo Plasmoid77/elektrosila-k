@@ -172,3 +172,7 @@ def key_gost_23360(shaft_d_mm: float) -> dict[str, Any]:
         if float(row["d_min_mm"]) < shaft_d_mm <= float(row["d_max_mm"]):
             return row
     raise ValueError(f"GOST 23360-78 key unsupported for shaft diameter d={shaft_d_mm} mm")
+
+
+def key_standard_lengths_gost_23360() -> tuple[float, ...]:
+    return tuple(float(v) for v in _load_json("keys_gost_23360.json")["standard_lengths_mm"])

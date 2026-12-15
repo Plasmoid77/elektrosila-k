@@ -1374,13 +1374,7 @@ def calc_mechanical_cage(
         * max(0.0, 0.25 * math.pi * (dims.dn2_mm**2 - dims.d2_mm**2) - dims.z2 * slot_area2)
         * 1e-6
     )
-    m_steel = (
-        7.8
-        * dims.l1_mm
-        * dims.kc
-        * (0.785 * (dims.dn1_mm**2 - dims.d2_mm**2) - dims.z1 * slot_area1 - dims.z2 * slot_area2)
-        * 1e-6
-    )
+    m_steel = m_steel_stator + m_steel_rotor
     m_i1 = (
         1.35
         * (dims.l1_mm + 20.0)

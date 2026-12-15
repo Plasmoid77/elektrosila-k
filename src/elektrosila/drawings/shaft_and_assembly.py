@@ -142,7 +142,7 @@ def build_longitudinal_assembly_drawing(result: MotorCalculationResult) -> CoreD
             rh = result.rotor_cage.ring_height_mm
             for side in (-1.0, +1.0):
                 rx0, rx1 = sorted((side * 0.5 * d.l2_mm, side * (0.5 * d.l2_mm + rw)))
-                ry0, ry1 = sorted((sgn * (r_dn2 - rh), sgn * (r_dn2 - 1.0)))
+                ry0, ry1 = sorted((sgn * (r_dn2 - rh), sgn * r_dn2))
                 lines.extend(_rect_lines(rx0, ry0, rx1, ry1, "CONTOUR"))
         elif result.rotor is not None:
             ew = result.rotor.l_turn2_mm
@@ -171,26 +171,44 @@ def build_longitudinal_assembly_drawing(result: MotorCalculationResult) -> CoreD
             lines.append(Line2D(xb - half_b, y0, xb + half_b, y1, "DIMENSIONS"))
             lines.append(Line2D(xb - half_b, y1, xb + half_b, y0, "DIMENSIONS"))
 
-    # 4. Frame cylinder & DE/NDE end-shields
-    x_shield_l = c["x_brg_l_center"] - half_b - h_env.shield_thickness_mm
-    x_shield_r = c["x_brg_r_center"] + half_b + h_env.shield_thickness_mm
-    for sgn in (+1.0, -1.0):
-        y0, y1 = sorted((sgn * r_dn1, sgn * r_frame))
-        lines.extend(_rect_lines(x_shield_l, y0, x_shield_r, y1, "CONTOUR"))
-        # Left & right end-shields connecting bearing OD to frame OD
-        sy0, sy1 = sorted((sgn * r_brg_out, sgn * r_frame))
-        lines.extend(_rect_lines(x_shield_l, sy0, x_shield_l + h_env.shield_thickness_mm, sy1, "CONTOUR"))
-        lines.extend(_rect_lines(x_shield_r - h_env.shield_thickness_mm, sy0, x_shield_r, sy1, "CONTOUR"))
+    # 4. Frame cylinder & DE/NDE end-shields with full-width bearing housing seats (zero overlap)
+    x_brg_l_out = c["x_brg_l_center"] - half_b
+    x_brg_l_in = c["x_brg_l_center"] + half_b
+    x_brg_r_in = c["x_brg_r_center"] - half_b
+    x_brg_r_out = c["x_brg_r_center"] + half_b
+    x_shield_l = x_brg_l_out - h_env.shield_thickness_mm
+    x_shield_r = x_brg_r_out + h_env.shield_thickness_mm
+    r_boss = min(r_brg_out + max(6.0, h_env.shield_thickness_mm), r_dn1 - 2.0)
+    r_shaft_bore = r_brg_in + 2.0
 
-    # 5. Mounting feet at exact shaft height y = -h
+    for sgn in (+1.0, -1.0):
+        # Frame cylinder between outer bearing planes [x_brg_l_out, x_brg_r_out] x [r_dn1, r_frame]
+        y0, y1 = sorted((sgn * r_dn1, sgn * r_frame))
+        lines.extend(_rect_lines(x_brg_l_out, y0, x_brg_r_out, y1, "CONTOUR"))
+
+        # Left & right end-shield outer walls capping the frame ends [r_shaft_bore, r_frame]
+        sy0, sy1 = sorted((sgn * r_shaft_bore, sgn * r_frame))
+        lines.extend(_rect_lines(x_shield_l, sy0, x_brg_l_out, sy1, "CONTOUR"))
+        lines.extend(_rect_lines(x_brg_r_out, sy0, x_shield_r, sy1, "CONTOUR"))
+
+        # Left & right bearing housing bosses wrapping the bearing outer ring over full axial width B
+        if r_boss > r_brg_out + 1.0:
+            by0, by1 = sorted((sgn * r_brg_out, sgn * r_boss))
+            lines.extend(_rect_lines(x_brg_l_out, by0, x_brg_l_in, by1, "CONTOUR"))
+            lines.extend(_rect_lines(x_brg_r_in, by0, x_brg_r_out, by1, "CONTOUR"))
+
+    # 5. Mounting feet strictly below frame outer cylinder at exact shaft height y = -h
     y_foot_base = -h_env.shaft_height_mm
-    if y_foot_base < -r_frame + 1e-6:
+    avail_foot_h = h_env.shaft_height_mm - r_frame
+    if avail_foot_h > 3.0:
         half_foot = 0.5 * h_env.foot_length_mm
-        foot_t = max(12.0, h_env.wall_thickness_mm * 1.2)
-        lines.extend(_rect_lines(-half_foot, y_foot_base, half_foot, y_foot_base + foot_t, "CONTOUR"))
-        # Vertical foot webs connecting baseplate up to frame cylinder
-        for sx in (-half_foot + foot_t, half_foot - foot_t):
-            lines.append(Line2D(sx, y_foot_base + foot_t, sx, -r_frame, "CONTOUR"))
+        foot_t = min(max(6.0, h_env.wall_thickness_mm * 0.8), max(2.0, avail_foot_h - 2.0))
+        y_foot_top = y_foot_base + foot_t
+        lines.extend(_rect_lines(-half_foot, y_foot_base, half_foot, y_foot_top, "CONTOUR"))
+        # Vertical foot webs connecting baseplate top cleanly up to -r_frame (0 intersection)
+        web_inset = min(foot_t, 0.25 * half_foot)
+        for sx in (-half_foot + web_inset, half_foot - web_inset):
+            lines.append(Line2D(sx, y_foot_top, sx, -r_frame, "CONTOUR"))
         lines.append(Line2D(-half_foot - 15.0, y_foot_base, half_foot + 15.0, y_foot_base, "AXIS"))
 
     # Mid-plane vertical centerline

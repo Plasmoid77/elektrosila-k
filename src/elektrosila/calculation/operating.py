@@ -22,16 +22,22 @@ from ..domain import (
 )
 from ..reference import steel
 
-_CI_PREFERRED = (0.1, 0.2, 0.25, 0.3, 0.4, 0.5, 0.6, 0.8, 1.0, 1.2, 1.25, 1.5, 2.0, 2.5, 3.0, 4.0, 5.0, 6.0, 8.0, 10.0)
+_CI_PREFERRED = (
+    0.001, 0.002, 0.0025, 0.004, 0.005, 0.008, 0.01, 0.015, 0.02, 0.025, 0.03, 0.04, 0.05, 0.06, 0.08,
+    0.1, 0.2, 0.25, 0.3, 0.4, 0.5, 0.6, 0.8, 1.0, 1.2, 1.25, 1.5, 2.0, 2.5, 3.0, 4.0, 5.0, 6.0, 8.0, 10.0, 15.0, 20.0,
+)
 
 
 def _choose_c_i(u1_v: float, xk_ohm: float) -> float:
+    if xk_ohm <= 0.0 or u1_v <= 0.0:
+        raise ValueError(f"Invalid circle-diagram scale inputs: u1_v={u1_v}, xk_ohm={xk_ohm}")
     lo = u1_v / (300.0 * xk_ohm)
     hi = u1_v / (200.0 * xk_ohm)
     for c in _CI_PREFERRED:
         if lo <= c <= hi:
             return c
-    return round(0.5 * (lo + hi), 2)
+    mid = 0.5 * (lo + hi)
+    return max(float(f"{mid:.3g}"), 1e-6)
 
 
 def solve_load_point(

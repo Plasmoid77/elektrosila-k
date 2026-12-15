@@ -50,14 +50,17 @@ def _select_bearing(
     ordered = sorted(rows, key=lambda b: (0 if int(b["series"]) == preferred_series else 1, -float(b["c_dyn_kn"])))
     p_eq = max(1.2 * radial_load_n, 1.0)  # dynamic equivalent load with shock factor K_b=1.2
     chosen = ordered[0]
-    chosen_l10h = 0.0
+    chosen_l10h = -1.0
     for b in ordered:
         c_n = float(b["c_dyn_kn"]) * 1e3
         l10h = (1e6 / (60.0 * max(rated_rpm, 1.0))) * (c_n / p_eq) ** 3
-        chosen = b
-        chosen_l10h = l10h
         if l10h >= 20000.0:
+            chosen = b
+            chosen_l10h = l10h
             break
+        if l10h > chosen_l10h:
+            chosen = b
+            chosen_l10h = l10h
     return BearingSelection(
         designation_gost=str(chosen["gost"]),
         designation_iso=str(chosen["iso"]),
@@ -99,66 +102,105 @@ def calc_construction(
     t_max = t_nom * m_ratio
 
     # 1. Stepped shaft diameters (Steel 45 GOST 1050, allowable preliminary torsion tau = 25 MPa)
+    # Require strict shoulder steps: d_ext < d_bearing < d_core.
     d_core = dims.d2_mm
     d_min_torsion = (16.0 * t_nom * 1e3 / (math.pi * 25.0)) ** (1.0 / 3.0)
     target_ext = max(d_min_torsion, 0.45 * d_core)
-    fitting_ext = [d for d in _STD_SHAFT_D if d <= 0.85 * d_core]
-    if not fitting_ext:
+    if not any(d <= 0.85 * d_core for d in _STD_SHAFT_D):
         return fail_out(
             "SHAFT_CORE_SEAT_TOO_SMALL",
             "Посадочный диаметр вала D2",
-            f"D2={d_core:.1f} мм слишком мал для стандартного выходного конца вала",
+            f"D2={d_core:.1f} мм слишком мал для стандартного ступенчатого вала dк < dп < D2",
             CheckSeverity.FAIL,
         )
-    d_ext = next((d for d in fitting_ext if d >= target_ext), fitting_ext[-1])
-    l_ext = float(min(max(5.0 * round(2.0 * d_ext / 5.0), 30.0), 210.0))
-
     bearing_bores = sorted({float(b["d_mm"]) for b in catalog.bearings_gost_8338()})
-    valid_bores = [b for b in bearing_bores if b > d_ext and b <= 0.90 * d_core]
-    if not valid_bores:
-        valid_bores = [b for b in bearing_bores if b >= d_ext and b <= 0.90 * d_core]
-    if not valid_bores:
-        valid_bores = [b for b in bearing_bores if b < d_core]
-    if not valid_bores:
+    strict_bores = [b for b in bearing_bores if b < d_core]
+    if not strict_bores:
         return fail_out(
             "SHAFT_BEARING_SEAT",
             "Посадочная шейка подшипника",
             f"Нет стандартного подшипника ГОСТ 8338-75 с d < D2={d_core:.1f} мм",
             CheckSeverity.UNSUPPORTED,
         )
-    d_bearing = valid_bores[0] if valid_bores[0] >= d_ext else valid_bores[-1]
+    max_allowed_ext = min(0.85 * d_core, strict_bores[-1] - 1e-6)
+    fitting_ext = [d for d in _STD_SHAFT_D if d <= max_allowed_ext]
+    if not fitting_ext:
+        return fail_out(
+            "SHAFT_CORE_SEAT_TOO_SMALL",
+            "Посадочный диаметр вала D2",
+            f"D2={d_core:.1f} мм слишком мал для стандартного ступенчатого вала dк < dп < D2",
+            CheckSeverity.FAIL,
+        )
+    # Candidate extension diameters >= target_ext; step up if needed to satisfy key crushing at T_nom and T_max
+    # while preserving a strict bearing shoulder step d_ext < d_bearing < d_core.
+    std_key_lengths = catalog.key_standard_lengths_gost_23360()
+    cand_exts = [d for d in fitting_ext if d >= target_ext] or [fitting_ext[-1]]
+    chosen_tuple: tuple[float, float, float, float, float, float, float, float, float] | None = None
+    for d_ext_try in cand_exts:
+        try:
+            kr = catalog.key_gost_23360(d_ext_try)
+        except ValueError:
+            continue
+        kb = float(kr["b_mm"])
+        kh = float(kr["h_mm"])
+        kt1 = float(kr["t1_mm"])
+        kl_min = float(kr["l_min_mm"])
+        kl_max = float(kr["l_max_mm"])
+        le = float(min(max(5.0 * round(2.0 * d_ext_try / 5.0), kl_min + 10.0, 30.0), 210.0))
+        allowed_kl = [L for L in std_key_lengths if kl_min <= L <= min(le - 10.0, kl_max)]
+        kl = allowed_kl[-1] if allowed_kl else kl_min
+        k_eff = max(kl - kb, 4.0)
+        sc = 2.0 * t_nom * 1e3 / (d_ext_try * max(kh - kt1, 1.0) * k_eff)
+        sc_max = 2.0 * t_max * 1e3 / (d_ext_try * max(kh - kt1, 1.0) * k_eff)
+        chosen_tuple = (d_ext_try, le, kb, kh, kt1, kl, sc, sc_max, k_eff)
+        if sc <= 100.0 and sc_max <= 180.0:
+            break
+
+    if chosen_tuple is None:
+        return fail_out(
+            "KEY_GOST_COVERAGE",
+            "Шпонка ГОСТ 23360-78",
+            f"Нет стандартной шпонки ГОСТ 23360-78 для dк={cand_exts[0]:g} мм",
+            CheckSeverity.UNSUPPORTED,
+        )
+    d_ext, l_ext, key_b, key_h, key_t1, key_len, sigma_crush, sigma_crush_max, _ = chosen_tuple
+
+    valid_bores = [b for b in strict_bores if d_ext < b <= 0.92 * d_core]
+    if not valid_bores:
+        valid_bores = [b for b in strict_bores if b > d_ext]
+    d_bearing = valid_bores[0]
 
     checks.append(
         CheckResult(
             id="SHAFT_SHOULDER_STEP",
-            title="Ступенчатость вала dк ≤ dп < D2",
-            severity=CheckSeverity.PASS if (d_ext <= d_bearing < d_core) else CheckSeverity.FAIL,
+            title="Ступенчатость вала dк < dп < D2",
+            severity=CheckSeverity.PASS if (d_ext < d_bearing < d_core) else CheckSeverity.FAIL,
             actual=f"{d_ext:g} / {d_bearing:g} / {d_core:.1f} мм",
-            limit="dк ≤ dп < D2",
+            limit="dк < dп < D2 (строгая ступень)",
             source="ГОСТ 12080, конструирование валов",
         )
     )
 
-    # 2. Keyway (GOST 23360-78) and key crushing stress
-    try:
-        key_row = catalog.key_gost_23360(d_ext)
-    except ValueError as exc:
-        return fail_out("KEY_GOST_COVERAGE", "Шпонка ГОСТ 23360-78", str(exc), CheckSeverity.UNSUPPORTED)
-    key_b = float(key_row["b_mm"])
-    key_h = float(key_row["h_mm"])
-    key_t1 = float(key_row["t1_mm"])
-    key_len = max(5.0 * round((l_ext - 10.0) / 5.0), 14.0)
-    key_eff_len = max(key_len - key_b, 4.0)
-    sigma_crush = 2.0 * t_nom * 1e3 / (d_ext * max(key_h - key_t1, 1.0) * key_eff_len)
-    checks.append(
-        CheckResult(
-            id="KEY_CRUSHING_STRESS",
-            title="Напряжение смятия шпонки σсм ≤ 100 МПа",
-            severity=CheckSeverity.PASS if sigma_crush <= 100.0 else CheckSeverity.FAIL,
-            actual=round(sigma_crush, 1),
-            limit="<= 100 МПа (Сталь 45)",
-            source="ГОСТ 23360-78",
-        )
+    # 2. Keyway (GOST 23360-78) nominal & overload crushing checks
+    checks.extend(
+        [
+            CheckResult(
+                id="KEY_CRUSHING_STRESS",
+                title="Напряжение смятия шпонки (номинал) σсм ≤ 100 МПа",
+                severity=CheckSeverity.PASS if sigma_crush <= 100.0 else CheckSeverity.FAIL,
+                actual=round(sigma_crush, 1),
+                limit="<= 100 МПа (Сталь 45)",
+                source="ГОСТ 23360-78",
+            ),
+            CheckResult(
+                id="KEY_CRUSHING_OVERLOAD",
+                title="Напряжение смятия шпонки при Tmax σсм.max ≤ 180 МПа",
+                severity=CheckSeverity.PASS if sigma_crush_max <= 180.0 else CheckSeverity.FAIL,
+                actual=round(sigma_crush_max, 1),
+                limit="<= 180 МПа (пиковая перегрузка, Сталь 45)",
+                source="ГОСТ 23360-78",
+            ),
+        ]
     )
 
     # 3. Axial bearing span & preliminary bearing dimensions
@@ -212,11 +254,16 @@ def calc_construction(
     )
 
     # 6. Static shaft deflection f <= 0.10 * delta and first critical speed n_kr >= 1.30 * n_s
-    d_eq = 0.5 * (d_bearing + d_core)
-    i_eq = math.pi * d_eq**4 / 64.0
-    deflection_mm = f_total_n * (bearing_span**3) / (48.0 * E_STEEL_MPA * i_eq)
+    # Exact piecewise Euler-Bernoulli / Mohr integral for symmetric stepped shaft:
+    # outer bearing segments [0, a] and [L-a, L] have I_b = pi*d_b^4/64; central core segment [a, L-a] has I_c = pi*d_c^4/64.
+    i_b = math.pi * d_bearing**4 / 64.0
+    i_c = math.pi * d_core**4 / 64.0
+    l_core_eff = min(max(dims.l2_mm, 0.0), bearing_span)
+    a_seg = 0.5 * (bearing_span - l_core_eff)
+    compliance_mm_per_n = (8.0 * (a_seg**3) / i_b + (bearing_span**3 - 8.0 * (a_seg**3)) / i_c) / (48.0 * E_STEEL_MPA)
+    deflection_mm = f_total_n * compliance_mm_per_n
     deflection_limit_mm = 0.10 * dims.delta_mm
-    f_grav_mm = g_rotor_n * (bearing_span**3) / (48.0 * E_STEEL_MPA * i_eq)
+    f_grav_mm = g_rotor_n * compliance_mm_per_n
     n_crit_rpm = (30.0 / math.pi) * math.sqrt(9810.0 / max(f_grav_mm, 1e-9))
     crit_ratio = n_crit_rpm / dims.sync_rpm
 
@@ -290,28 +337,51 @@ def calc_construction(
         u_per_plane_g_mm=round(u_per_plane, 1),
     )
 
-    # 10. Frame & end-shield envelope
-    wall_t = max(8.0, round(0.035 * dims.dn1_mm))
+    # 10. Frame & end-shield envelope (guarantee strict radial clearance below frame for mounting feet)
+    r_dn1 = 0.5 * dims.dn1_mm
+    h_axis = float(dims.height_mm)
+    radial_avail = h_axis - r_dn1
+    max_wall_for_feet = max(4.0, math.floor(0.55 * radial_avail)) if radial_avail > 6.0 else max(4.0, math.floor(0.5 * max(radial_avail, 4.0)))
+    wall_t = float(min(max(6.0, round(0.035 * dims.dn1_mm)), max_wall_for_feet))
     shield_t = max(10.0, round(0.03 * dims.dn1_mm))
     frame_od = dims.dn1_mm + 2.0 * wall_t
+    foot_clearance_mm = h_axis - 0.5 * frame_od
+    checks.append(
+        CheckResult(
+            id="HOUSING_FOOT_CLEARANCE",
+            title="Габарит корпуса и лап Rкорп < h",
+            severity=CheckSeverity.PASS if foot_clearance_mm >= 4.0 else CheckSeverity.FAIL,
+            actual=f"Rкорп={0.5 * frame_od:.1f} мм, h={h_axis:g} мм (запас {foot_clearance_mm:.1f} мм)",
+            limit="h - Rкорп >= 4.0 мм",
+            source="ГОСТ 13267 / габариты станины",
+        )
+    )
     frame_mat = "Чугун СЧ20 ГОСТ 1412-85" if dims.height_mm <= 250 else "Сталь Ст3сп ГОСТ 380-2005 (сварная)"
     foot_len = round(bearing_span * 0.72, 1)
     housing = HousingEnvelope(
         frame_outer_d_mm=frame_od,
         wall_thickness_mm=wall_t,
-        shaft_height_mm=float(dims.height_mm),
+        shaft_height_mm=h_axis,
         foot_length_mm=foot_len,
         overall_length_mm=total_length,
         shield_thickness_mm=shield_t,
         material=frame_mat,
     )
 
-    # 11. ESKD Bill of Materials (GOST 2.106)
+    # 11. ESKD Bill of Materials (GOST 2.106) reconciled to mechanical mass balance
     kind_ru = "АДКЗ" if spec.rotor_type == "cage" else "АДФР"
     base_des = f"ЭСК-{kind_ru}-{spec.p2_kw:g}-{spec.voltage_v:g}"
     m_stator_steel = mechanical.stator_steel_kg if mechanical.stator_steel_kg > 0.0 else 0.58 * mechanical.active_steel_kg
-    m_frame_est = max(0.55 * mechanical.structural_kg, 2.0)
-    m_shield_est = max(0.18 * mechanical.structural_kg, 0.8)
+    m_key_kg = round(7.85 * key_b * key_h * key_len * 1e-6, 3)
+    rem_struct = mechanical.structural_kg - m_shaft_kg - 2.0 * brg.mass_kg - m_key_kg
+    if rem_struct >= 3.0:
+        m_frame_est = 0.60 * rem_struct
+        m_shield_est = 0.175 * rem_struct
+        m_aux_est = 0.05 * rem_struct
+    else:
+        m_frame_est = max(0.55 * mechanical.structural_kg, 1.5)
+        m_shield_est = max(0.18 * mechanical.structural_kg, 0.5)
+        m_aux_est = max(0.05 * mechanical.structural_kg, 0.3)
     rotor_winding_name = "Клетка ротора литая (А5)" if spec.rotor_type == "cage" else "Обмотка фазного ротора"
     rotor_winding_mat = "Алюминий А5 ГОСТ 11069" if spec.rotor_type == "cage" else f"Медь М1 ({rotor_wound.bar_id if rotor_wound else 'стержни'})"
 
@@ -323,16 +393,16 @@ def calc_construction(
         BomItem(5, f"{base_des}.005", rotor_winding_name, rotor_winding_mat, 1, round(mechanical.rotor_copper_kg + mechanical.rotor_insulation_kg, 2), round(mechanical.rotor_copper_kg + mechanical.rotor_insulation_kg, 2)),
         BomItem(6, f"{base_des}.006", "Станина (корпус) с лапами", frame_mat, 1, round(m_frame_est, 2), round(m_frame_est, 2), f"h={dims.height_mm} мм"),
         BomItem(7, f"{base_des}.007", "Щит подшипниковый (DE / NDE)", "Чугун СЧ20 ГОСТ 1412-85", 2, round(m_shield_est, 2), round(2.0 * m_shield_est, 2)),
-        BomItem(8, f"ГОСТ 8338-75", f"Подшипник {brg.designation_gost} (ISO {brg.designation_iso})", "ШХ15 ГОСТ 801", 2, brg.mass_kg, round(2.0 * brg.mass_kg, 3), f"{brg.d_mm:g}×{brg.outer_d_mm:g}×{brg.width_mm:g} мм"),
-        BomItem(9, "ГОСТ 23360-78", f"Шпонка призматическая {key_b:g}×{key_h:g}×{key_len:g}", "Сталь 45 ГОСТ 1050", 1, round(7.85 * key_b * key_h * key_len * 1e-6, 3), round(7.85 * key_b * key_h * key_len * 1e-6, 3)),
+        BomItem(8, "ГОСТ 8338-75", f"Подшипник {brg.designation_gost} (ISO {brg.designation_iso})", "ШХ15 ГОСТ 801", 2, brg.mass_kg, round(2.0 * brg.mass_kg, 3), f"{brg.d_mm:g}×{brg.outer_d_mm:g}×{brg.width_mm:g} мм"),
+        BomItem(9, "ГОСТ 23360-78", f"Шпонка призматическая {key_b:g}×{key_h:g}×{key_len:g}", "Сталь 45 ГОСТ 1050", 1, m_key_kg, m_key_kg),
     ]
     if spec.rotor_type == "wound":
         bom_items.append(
-            BomItem(10, f"{base_des}.008", "Узел контактных колец и щёткодержателей", "Бронза / электрографит", 1, round(max(0.04 * mechanical.structural_kg, 2.0), 2), round(max(0.04 * mechanical.structural_kg, 2.0), 2), f"Uк={rotor_wound.ring_voltage_v:.0f} В" if rotor_wound else "")
+            BomItem(10, f"{base_des}.008", "Узел контактных колец и щёткодержателей", "Бронза / электрографит", 1, round(m_aux_est, 2), round(m_aux_est, 2), f"Uк={rotor_wound.ring_voltage_v:.0f} В" if rotor_wound else "")
         )
     else:
         bom_items.append(
-            BomItem(10, f"{base_des}.008", "Вентилятор наружного обдува и кожух", "Алюминий / сталь 08кп", 1, round(max(0.05 * mechanical.structural_kg, 0.5), 2), round(max(0.05 * mechanical.structural_kg, 0.5), 2), "IC0141")
+            BomItem(10, f"{base_des}.008", "Вентилятор наружного обдува и кожух", "Алюминий / сталь 08кп", 1, round(m_aux_est, 2), round(m_aux_est, 2), "IC0141")
         )
 
     shaft_res = ShaftResult(
@@ -365,7 +435,7 @@ def calc_construction(
         [
             CalculationStep("t_nom", "Номинальный крутящий момент Tн", "9550·P2 / nн", t_nom, "Н·м", "механика"),
             CalculationStep("shaft_dims", "Диаметры ступеней вала dк / dп / D2", "ГОСТ 12080 / ГОСТ 8338", f"{d_ext:g} / {d_bearing:g} / {d_core:.1f}", "мм", "§6-2"),
-            CalculationStep("shaft_deflection", "Статический прогиб вала f", "(Gр+Fм)·Lп^3/(48·E·Iэкв)", deflection_mm, "мм", "§6-2"),
+            CalculationStep("shaft_deflection", "Статический прогиб вала f (ступенчатый)", "((Gр+Fм)/48E)·[8a^3/Iп+(Lп^3-8a^3)/Iс]", deflection_mm, "мм", "§6-2"),
             CalculationStep("shaft_ncrit", "Критическая частота вращения nкр", "(30/π)√(g/fст)", n_crit_rpm, "об/мин", "§6-2"),
             CalculationStep("bearing_l10h", f"Подшипник {brg.designation_gost}/{brg.designation_iso}, ресурс L10h", "(10^6/(60n))·(C/P)^3", brg.life_l10h_hours, "ч", "ГОСТ 8338-75"),
             CalculationStep("balancing", f"Балансировка ротора ({grade})", "Uпер = 0,5·mр·(1000G/ω)", u_per_plane, "г·мм", "ГОСТ ИСО 1940-1"),

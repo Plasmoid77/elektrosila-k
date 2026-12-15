@@ -7,13 +7,23 @@ import sys
 from pathlib import Path
 
 from .design import design_motor, load_project, verify_motor
-from .domain import DesignChoices, MotorCalculationResult, MotorSpec, OverallStatus
-from .reports import write_bom_csv, write_bom_markdown, write_json, write_markdown
+from .domain import CheckResult, CheckSeverity, DesignChoices, MotorCalculationResult, MotorSpec, OverallStatus
+from .reports import (
+    run_normcontrol,
+    write_bom_csv,
+    write_bom_markdown,
+    write_json,
+    write_markdown,
+    write_normcontrol_markdown,
+)
 
 
-def _write_outputs(result: MotorCalculationResult, out_dir: Path, *, pdf: bool, dxf: bool) -> list[Path]:
+def _write_outputs(
+    result: MotorCalculationResult, out_dir: Path, *, pdf: bool, dxf: bool
+) -> tuple[list[Path], list[CheckResult]]:
     out_dir.mkdir(parents=True, exist_ok=True)
     written: list[Path] = []
+    dxf_written: list[Path] = []
     md_path = out_dir / "report.md"
     json_path = out_dir / "result.json"
     write_markdown(result, md_path)
@@ -35,13 +45,18 @@ def _write_outputs(result: MotorCalculationResult, out_dir: Path, *, pdf: bool, 
         if dxf:
             from .drawings.dxf import export_construction_dxf_sheets, export_dxf_sheets
 
-            written.extend(export_dxf_sheets(result, out_dir))
+            dxf_written.extend(export_dxf_sheets(result, out_dir))
             if result.construction is not None:
-                written.extend(export_construction_dxf_sheets(result, out_dir))
-    return written
+                dxf_written.extend(export_construction_dxf_sheets(result, out_dir))
+            written.extend(dxf_written)
+    norm_checks = run_normcontrol(result, dxf_paths=dxf_written)
+    norm_path = out_dir / "normcontrol.md"
+    write_normcontrol_markdown(result, norm_checks, norm_path)
+    written.append(norm_path)
+    return written, norm_checks
 
 
-def _print_summary(result: MotorCalculationResult, written: list[Path]) -> None:
+def _print_summary(result: MotorCalculationResult, written: list[Path], norm_checks: list[CheckResult]) -> None:
     print(f"Status: {result.status.value}")
     if result.operating:
         op = result.operating.nominal
@@ -65,6 +80,10 @@ def _print_summary(result: MotorCalculationResult, written: list[Path]) -> None:
             f"f={sh.deflection_mm:.4f}/{sh.deflection_limit_mm:.4f} mm  "
             f"Bal={result.construction.balancing.grade}"
         )
+    norm_bad = [c.id for c in norm_checks if c.severity in (CheckSeverity.FAIL, CheckSeverity.ERROR, CheckSeverity.UNSUPPORTED)]
+    norm_ok_cnt = sum(1 for c in norm_checks if c.severity == CheckSeverity.PASS)
+    norm_status = "PASS" if not norm_bad else f"FAIL ({', '.join(norm_bad)})"
+    print(f"Normcontrol: {norm_status} ({norm_ok_cnt}/{len(norm_checks)})")
     for p in written:
         print(f"  wrote: {p}")
 
@@ -112,9 +131,12 @@ def main(argv: list[str] | None = None) -> int:
             print(f"ERROR: failed to load project {args.project}: {exc}", file=sys.stderr)
             return 2
         res = verify_motor(spec, choices)
-        written = _write_outputs(res, args.out_dir, pdf=args.pdf, dxf=args.dxf)
-        _print_summary(res, written)
-        return 0 if res.status in (OverallStatus.PASS, OverallStatus.PASS_WITH_WARNINGS) else 2
+        written, norm_checks = _write_outputs(res, args.out_dir, pdf=args.pdf, dxf=args.dxf)
+        _print_summary(res, written, norm_checks)
+        norm_ok = not any(
+            c.severity in (CheckSeverity.FAIL, CheckSeverity.ERROR, CheckSeverity.UNSUPPORTED) for c in norm_checks
+        )
+        return 0 if (res.status in (OverallStatus.PASS, OverallStatus.PASS_WITH_WARNINGS) and norm_ok) else 2
 
     if args.command == "design":
         default_ip = "IP44" if args.rotor_type == "cage" else "IP23"
@@ -137,9 +159,12 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Search status: {run.status} (evaluated={run.candidates_evaluated}, feasible={run.feasible_count})")
         if run.best is None:
             return 2
-        written = _write_outputs(run.best, args.out_dir, pdf=args.pdf, dxf=args.dxf)
-        _print_summary(run.best, written)
-        return 0
+        written, norm_checks = _write_outputs(run.best, args.out_dir, pdf=args.pdf, dxf=args.dxf)
+        _print_summary(run.best, written, norm_checks)
+        norm_ok = not any(
+            c.severity in (CheckSeverity.FAIL, CheckSeverity.ERROR, CheckSeverity.UNSUPPORTED) for c in norm_checks
+        )
+        return 0 if norm_ok else 2
 
     if args.command == "tui":
         from .tui.app import ElektrosilaApp

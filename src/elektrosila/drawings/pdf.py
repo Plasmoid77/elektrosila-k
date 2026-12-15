@@ -551,6 +551,7 @@ def _export_generic_a3_sheet(
     notes_text: str,
     sheet_no: int,
     total_sheets: int,
+    warning_banner: str = "",
 ) -> None:
     import matplotlib
 
@@ -586,15 +587,35 @@ def _export_generic_a3_sheet(
     mid_x, mid_y = 0.5 * (xmin + xmax), 0.5 * (ymin + ymax)
     center = (212.0 - scale * mid_x, 178.0 - scale * mid_y)
     _render_core_to_ax(ax, dwg, center=center, scale=scale)
+    if warning_banner:
+        ax.text(
+            212.0,
+            A3_H - 12.0,
+            warning_banner,
+            ha="center",
+            va="top",
+            color="#B00020",
+            fontproperties=_get_font_props(10.5),
+            bbox={"boxstyle": "round,pad=0.35", "facecolor": "#FFF0F0", "edgecolor": "#B00020", "linewidth": 1.0},
+        )
     ax.text(28.0, 16.0, notes_text, ha="left", va="bottom", fontproperties=_get_font_props(8.0))
     fig.savefig(path, format="pdf")
     plt.close(fig)
+
+
+def _lookup_fit(con, substr: str, default: str) -> str:
+    for entry in con.fits:
+        if substr.lower() in entry.joint.lower():
+            return entry.fit
+    return default
 
 
 def export_construction_pdf_sheets(result: MotorCalculationResult, out_dir: Path) -> list[Path]:
     """Export ESKD A3 manufacturing sheet for shaft (shaft_A3.pdf) and longitudinal assembly (assembly_longitudinal_A3.pdf)."""
     if result.construction is None or result.dimensions is None:
         return []
+    from ..domain import OverallStatus
+
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
     con = result.construction
@@ -602,14 +623,30 @@ def export_construction_pdf_sheets(result: MotorCalculationResult, out_dir: Path
     brg = con.bearing_de
     kind_ru = "АДКЗ" if result.spec.rotor_type == "cage" else "АДФР"
     base_des = f"ЭСК-{kind_ru}-{result.spec.p2_kw:g}-{result.spec.voltage_v:g}"
+    failed_banner = (
+        ""
+        if result.status in (OverallStatus.PASS, OverallStatus.PASS_WITH_WARNINGS)
+        else f"ВНИМАНИЕ: РАСЧЁТ НЕ ПРОШЁЛ ПОВЕРКУ ({result.status.value}) — НЕ ДЛЯ ПРОИЗВОДСТВА"
+    )
 
     shaft_dwg = build_shaft_drawing(result)
     long_dwg = build_longitudinal_assembly_drawing(result)
 
+    fit_ext = _lookup_fit(con, "выходной конец вала", "k6")
+    fit_brg = _lookup_fit(con, "внутреннее кольцо подшипника", "k6")
+    fit_core_full = _lookup_fit(con, "сердечник ротора", "H7/k6")
+    fit_core_shaft = fit_core_full.split("/")[-1]
+    fit_key_full = _lookup_fit(con, "шпоночное соединение", "N9/h9")
+    fit_key_groove = fit_key_full.split("/")[0]
+    defl_cmp = "≤" if sh.deflection_mm <= sh.deflection_limit_mm else "> (НЕ ПРОЙДЕНО!)"
+
     shaft_notes = (
-        f"Вал ротора ({sh.material}):  dк = {sh.d_extension_mm:g} k6   dп = {sh.d_bearing_mm:g} k6   D2 = {sh.d_core_seat_mm:.1f} k6\n"
-        f"Lобщ = {sh.total_length_mm:.1f} мм   Пролёт опор Lп = {sh.bearing_span_mm:.1f} мм   Шпонка {sh.key_b_mm:g}×{sh.key_h_mm:g}×{sh.key_length_mm:g} N9 ГОСТ 23360-78\n"
-        f"Прогиб f = {sh.deflection_mm:.4f} мм ≤ {sh.deflection_limit_mm:.4f} мм   nкр = {sh.critical_speed_rpm:.0f} об/мин   nσ = {sh.fatigue_safety_factor:.2f}"
+        f"Вал ротора ({sh.material}):  dк = {sh.d_extension_mm:g} {fit_ext}   "
+        f"dп = {sh.d_bearing_mm:g} {fit_brg}   D2 = {sh.d_core_seat_mm:.1f} {fit_core_shaft}\n"
+        f"Lобщ = {sh.total_length_mm:.1f} мм   Пролёт опор Lп = {sh.bearing_span_mm:.1f} мм   "
+        f"Шпонка {sh.key_b_mm:g}×{sh.key_h_mm:g}×{sh.key_length_mm:g} {fit_key_groove} ГОСТ 23360-78\n"
+        f"Прогиб f = {sh.deflection_mm:.4f} мм {defl_cmp} {sh.deflection_limit_mm:.4f} мм   "
+        f"nкр = {sh.critical_speed_rpm:.0f} об/мин   nσ = {sh.fatigue_safety_factor:.2f}"
     )
     shaft_mass = next((f"{item.total_mass_kg:.1f} кг" for item in con.bom if item.pos == 3), "—")
     p_shaft = out / "shaft_A3.pdf"
@@ -623,14 +660,16 @@ def export_construction_pdf_sheets(result: MotorCalculationResult, out_dir: Path
         notes_text=shaft_notes,
         sheet_no=1,
         total_sheets=2,
+        warning_banner=failed_banner,
     )
 
+    bom_total_mass = sum(item.total_mass_kg for item in con.bom)
     long_notes = (
         f"Общий продольный разрез {kind_ru}:  h = {result.dimensions.height_mm} мм   Dкорп = {con.housing.frame_outer_d_mm:.0f} мм   Lобщ = {con.housing.overall_length_mm:.0f} мм\n"
         f"Подшипники DE/NDE: ГОСТ {brg.designation_gost} (ISO {brg.designation_iso}), L10h = {brg.life_l10h_hours:.0f} ч\n"
         f"Балансировка ротора: класс {con.balancing.grade} (Uпер = {con.balancing.u_per_plane_g_mm:.1f} г·мм/плоскость, ГОСТ ИСО 1940-1)"
     )
-    total_mass = f"{result.mechanical.total_mass_kg:.1f} кг" if result.mechanical else "—"
+    total_mass = f"{bom_total_mass:.1f} кг" if bom_total_mass > 0.0 else "—"
     p_long = out / "assembly_longitudinal_A3.pdf"
     _export_generic_a3_sheet(
         p_long,
@@ -642,5 +681,6 @@ def export_construction_pdf_sheets(result: MotorCalculationResult, out_dir: Path
         notes_text=long_notes,
         sheet_no=2,
         total_sheets=2,
+        warning_banner=failed_banner,
     )
     return [p_shaft, p_long]

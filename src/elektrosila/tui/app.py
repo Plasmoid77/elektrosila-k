@@ -11,8 +11,15 @@ from textual.containers import Horizontal, Vertical
 from textual.widgets import Button, DataTable, Footer, Header, Input, Label, Static, TabbedContent, TabPane
 
 from ..design import design_motor, load_project, verify_motor
-from ..domain import DesignChoices, MotorCalculationResult, MotorSpec
-from ..reports import write_bom_csv, write_bom_markdown, write_json, write_markdown
+from ..domain import CheckSeverity, DesignChoices, MotorCalculationResult, MotorSpec
+from ..reports import (
+    run_normcontrol,
+    write_bom_csv,
+    write_bom_markdown,
+    write_json,
+    write_markdown,
+    write_normcontrol_markdown,
+)
 
 
 class ElektrosilaApp(App[None]):
@@ -196,16 +203,21 @@ class ElektrosilaApp(App[None]):
             if self.last_result.construction is not None:
                 write_bom_markdown(self.last_result, out_dir / "bom.md")
                 write_bom_csv(self.last_result, out_dir / "bom.csv")
+            dxf_written: list[Path] = []
             if self.last_result.geometry is not None:
                 from ..drawings.dxf import export_construction_dxf_sheets, export_dxf_sheets
                 from ..drawings.pdf import export_construction_pdf_sheets, export_pdf_sheets
 
                 export_pdf_sheets(self.last_result, out_dir)
-                export_dxf_sheets(self.last_result, out_dir)
+                dxf_written.extend(export_dxf_sheets(self.last_result, out_dir))
                 if self.last_result.construction is not None:
                     export_construction_pdf_sheets(self.last_result, out_dir)
-                    export_construction_dxf_sheets(self.last_result, out_dir)
-            self.query_one("#status_line", Static).update(f"Экспортировано в {out_dir.resolve()}")
+                    dxf_written.extend(export_construction_dxf_sheets(self.last_result, out_dir))
+            norm_checks = run_normcontrol(self.last_result, dxf_paths=dxf_written)
+            write_normcontrol_markdown(self.last_result, norm_checks, out_dir / "normcontrol.md")
+            norm_bad = [c.id for c in norm_checks if c.severity in (CheckSeverity.FAIL, CheckSeverity.ERROR, CheckSeverity.UNSUPPORTED)]
+            norm_tag = "НОРМОКОНТРОЛЬ PASS" if not norm_bad else f"НОРМОКОНТРОЛЬ FAIL: {', '.join(norm_bad)}"
+            self.query_one("#status_line", Static).update(f"Экспортировано в {out_dir.resolve()} | {norm_tag}")
         except Exception as exc:
             self.query_one("#status_line", Static).update(f"Ошибка экспорта: {exc}")
 

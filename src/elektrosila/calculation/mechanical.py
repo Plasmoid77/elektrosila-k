@@ -61,13 +61,7 @@ def calc_mechanical(
         * max(0.0, 0.25 * math.pi * (dims.dn2_mm**2 - dims.d2_mm**2) - dims.z2 * slot_area2 - ducts_area)
         * 1e-6
     )
-    m_steel = (
-        7.8
-        * l1_steel
-        * dims.kc
-        * (0.785 * (dims.dn1_mm**2 - dims.d2_mm**2) - dims.z1 * slot_area1 - dims.z2 * slot_area2 - ducts_area)
-        * 1e-6
-    )
+    m_steel = m_steel_stator + m_steel_rotor
 
     bil1_2 = 0.6
     m_i1 = (
